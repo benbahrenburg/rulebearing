@@ -120,8 +120,8 @@ tree-sitter-c-sharp = "=0.23.5"
 # `rb-node`, the Node binding (plan 0003, Step 22): the N-API glue and its build script. Pinned to
 # exact versions. All MIT.
 napi = { version = "=3.16.2", default-features = false, features = ["napi8", "serde-json"] }
-napi-derive = "=3.7.1"
-napi-build = "=2.6.0"
+napi-derive = "=3.7.2"
+napi-build = "=2.7.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
