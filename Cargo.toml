@@ -76,7 +76,7 @@ oxc_semantic = "=0.157.0"
 oxc_span = "=0.157.0"
 # `yarn_pnp` resolves through a Yarn Plug'n'Play manifest for `externalModuleResolutionStrategy:
 # yarn-pnp` (plan 0001, sub-wave 1C); it adds the BSD-2-Clause `pnp` crate.
-oxc_resolver = { version = "=11.24.3", features = ["yarn_pnp"] }
+oxc_resolver = { version = "=11.25.0", features = ["yarn_pnp"] }
 # Path patterns are regular expressions with linear-time matching only (docs/adr/0016). MIT/Apache-2.0.
 regex = "1"
 # Workspace and initial-source globs, as picomatch matches them. MIT (dual Unlicense).
@@ -120,8 +120,8 @@ tree-sitter-c-sharp = "=0.23.5"
 # `rb-node`, the Node binding (plan 0003, Step 22): the N-API glue and its build script. Pinned to
 # exact versions. All MIT.
 napi = { version = "=3.16.2", default-features = false, features = ["napi8", "serde-json"] }
-napi-derive = "=3.7.1"
-napi-build = "=2.6.0"
+napi-derive = "=3.7.2"
+napi-build = "=2.7.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
