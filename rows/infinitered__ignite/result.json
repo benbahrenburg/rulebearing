@@ -1,0 +1,23 @@
+{
+  "repo": "infinitered/ignite",
+  "sha": "e829d2f922c5568a59a77bfb6232aeb500be3f13",
+  "role": "oracle",
+  "tool": "dependency-cruiser",
+  "status": "ok",
+  "detail": "dependency-cruiser@17.0.2",
+  "incumbent": {
+    "wall_seconds": 0.3,
+    "max_rss_kb": 106720,
+    "exit_code": 0
+  },
+  "rulebearing": {
+    "wall_seconds": 0.04,
+    "max_rss_kb": 24076,
+    "exit_code": 0
+  },
+  "regression": {
+    "current": 0.04,
+    "baseline": 0.04,
+    "baseline_sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1"
+  }
+}
