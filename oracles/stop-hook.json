@@ -1,0 +1,25 @@
+{
+  "repository": "dotnet/aspnetcore",
+  "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
+  "tool": "rulebearing 0.1.3",
+  "command": "rulebearing cruise --from-hook --mode source --cache --affected HEAD",
+  "extension": ".cs",
+  "edits": 200,
+  "seed": 42,
+  "seconds": {
+    "p50": 1.845,
+    "p95": 1.964,
+    "p99": 1.991,
+    "mean": 1.857,
+    "min": 1.188,
+    "max": 2.028
+  },
+  "thresholdSeconds": 2.0,
+  "runner": {
+    "os": "Linux 7.0.0-1024-azure",
+    "machine": "x86_64",
+    "cpus": 4,
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "memoryBytes": 16759398400
+  }
+}
