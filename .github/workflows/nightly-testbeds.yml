@@ -69,6 +69,8 @@ jobs:
         run: |
           sha="$(git log -1 --format=%s origin/testbeds-results 2>/dev/null | grep -oE '[0-9a-f]{40}$' || true)"
           if [ -z "$sha" ]; then echo "baseline: no previous committed summary"; exit 0; fi
+          # The same commit timed twice differs by noise alone, so there is nothing to compare.
+          if [ "$sha" = "$GITHUB_SHA" ]; then echo "baseline: $sha is the commit under test"; exit 0; fi
           git worktree add --detach "$RUNNER_TEMP/baseline" "$sha"
           (cd "$RUNNER_TEMP/baseline" && cargo build --release -p rb-cli)
           mkdir -p baseline
