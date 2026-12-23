@@ -309,6 +309,7 @@ const DECLARING: &[&str] = &[
     "event_declaration",
     "variable_declarator",
     "parameter",
+    "receiver_parameter",
     "type_parameter",
     "catch_declaration",
     "declaration_expression",
@@ -576,22 +577,18 @@ impl<'s> Walk<'s> {
             .any(|c| c.kind() == "modifier" && self.text(c) == "const")
     }
 
-    /// Whether a constructor declaration in class `class` is a C# 14 extension block: a real
-    /// constructor is named after its class.
-    fn is_extension_block(&self, node: Node<'_>, class: &str) -> bool {
-        node.child_by_field_name("name")
-            .is_some_and(|n| self.text(n) == "extension")
-            && class != "extension"
-    }
-
-    /// The methods an extension block declares.
+    /// The methods a C# 14 extension block declares.
     fn extension_block_members(&self, node: Node<'_>) -> Vec<String> {
-        let Some(body) = node.child_by_field_name("body") else {
+        let mut outer = node.walk();
+        let Some(body) = node
+            .named_children(&mut outer)
+            .find(|c| c.kind() == "extension_body")
+        else {
             return Vec::new();
         };
         let mut cursor = body.walk();
         body.named_children(&mut cursor)
-            .filter(|c| c.kind() == "local_function_statement")
+            .filter(|c| c.kind() == "method_declaration")
             .filter_map(|f| f.child_by_field_name("name"))
             .map(|n| self.text(n).to_owned())
             .collect()
@@ -693,10 +690,9 @@ impl<'s> Walk<'s> {
                     let mut inner = child.walk();
                     for member in child.named_children(&mut inner) {
                         match member.kind() {
-                            // A C# 14 `extension(T receiver) { ... }` block, which
-                            // tree-sitter-c-sharp 0.23 reads as a constructor named `extension`
-                            // holding local functions: each is an extension method.
-                            "constructor_declaration" if self.is_extension_block(member, &name) => {
+                            // A C# 14 `extension(T receiver) { ... }` block: each method in it
+                            // is an extension method.
+                            "extension_declaration" => {
                                 extensions.extend(self.extension_block_members(member));
                             }
                             "constructor_declaration" => constructor = true,
@@ -983,6 +979,18 @@ impl<'s> Walk<'s> {
                     }),
                 });
             }
+            // The receiver is the first parameter of every method in the block.
+            "receiver_parameter" => {
+                Self::push_children(node, stack, |_, child| {
+                    Some(Context {
+                        position: match child {
+                            "attribute_list" => Position::Attribute,
+                            _ => Position::Signature,
+                        },
+                        ..context
+                    })
+                });
+            }
             "attribute" => {
                 if let Some(name) = node.child_by_field_name("name") {
                     let arguments = self.record(
@@ -1206,6 +1214,24 @@ mod tests {
         assert!(
             !block.declarations[0].constructor,
             "an extension block is no constructor"
+        );
+        assert!(block.declarations[0].bodies);
+        // The receiver's type is a signature reference; its name and the block's keyword are none.
+        let receiver = parse(
+            "static class B { extension([Seen] Thing value) { public Other Get() => default; } }",
+        )?;
+        let read: Vec<(String, Position, bool)> = receiver
+            .references
+            .iter()
+            .map(|r| (r.segments[0].0.clone(), r.kind, r.member))
+            .collect();
+        assert_eq!(
+            read,
+            [
+                ("Other".into(), Position::Signature, true),
+                ("Seen".into(), Position::Attribute, true),
+                ("Thing".into(), Position::Signature, true),
+            ]
         );
         let called: Vec<&str> = facts.calls.iter().map(|c| c.name.as_str()).collect();
         assert_eq!(called, ["Again", "Chain", "Twice"]);
