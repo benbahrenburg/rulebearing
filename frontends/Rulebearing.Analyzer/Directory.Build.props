@@ -18,7 +18,7 @@
     <!-- The Roslyn the analyzer compiles against: the oldest it supports, so the .NET 8 SDK and
          Visual Studio 2022 17.8 load it. -->
     <RoslynVersion>4.8.0</RoslynVersion>
-    <YamlDotNetVersion>16.3.0</YamlDotNetVersion>
+    <YamlDotNetVersion>18.1.2</YamlDotNetVersion>
     <XunitVersion>2.9.3</XunitVersion>
     <XunitRunnerVersion>3.1.5</XunitRunnerVersion>
     <TestSdkVersion>18.10.1</TestSdkVersion>

@@ -74,15 +74,18 @@ for committed in "$here/init/$slug"/preset-*.yaml; do
   fi
 done
 
-# The full proposal, baseline entries and all, written where a user would have it.
-if ! (cd "$checkout" && SOURCE_DATE_EPOCH=1790000000 "$bin" init --owner testbed --force) > "$out/init.log" 2>&1; then
+# The full proposal, baseline entries and all, written where a user would have it. Its baseline
+# entries expire 90 days after the day init runs, so the cruise below reads the same fixed day: by
+# the real clock every entry has expired since 2026-12-20 and the findings count again.
+epoch=1790000000
+if ! (cd "$checkout" && SOURCE_DATE_EPOCH="$epoch" "$bin" init --owner testbed --force) > "$out/init.log" 2>&1; then
   row_result failed "init did not write a passing proposal (see init.log)"
   exit 0
 fi
 cp "$checkout/rulebearing.yaml" "$out/rulebearing.yaml"
 paths=()
 while IFS= read -r path; do paths+=("$path"); done < <(init_paths)
-median_cruise "${paths[@]}"
+SOURCE_DATE_EPOCH="$epoch" median_cruise "${paths[@]}"
 status=$?
 
 if ! diff -u "$fixture" "$regenerated" > "$out/fixture.diff"; then

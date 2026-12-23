@@ -513,7 +513,7 @@ impl Reader<'_, '_> {
                         }
                     }
                     "property_declaration" => decl.members.extend(self.property(member)),
-                    "constructor_declaration" if self.extension_block(member, &decl.name) => {
+                    "extension_declaration" => {
                         decl.methods.extend(self.extension_members(member));
                     }
                     "method_declaration"
@@ -594,36 +594,31 @@ impl Reader<'_, '_> {
             .collect()
     }
 
-    /// Whether a constructor declaration is a C# 14 `extension(T receiver) { ... }` block, which
-    /// `tree-sitter-c-sharp` 0.23 reads as a constructor named `extension` holding local
-    /// functions. A real constructor is named after its class.
-    fn extension_block(&self, node: Node<'_>, class: &str) -> bool {
-        let name = node
-            .child_by_field_name("name")
-            .map(|n| self.text(n))
-            .unwrap_or_default();
-        name == "extension" && class != "extension"
-    }
-
-    /// The members of an extension block, each an extension method whose first parameter is the
-    /// block's receiver.
+    /// The methods of a C# 14 `extension(T receiver) { ... }` block, each an extension method whose
+    /// first parameter is the block's receiver. A block whose receiver has no name declares static
+    /// members, which no value is the receiver of, so none is read.
     fn extension_members(&self, node: Node<'_>) -> Vec<Method> {
-        let (receiver, _) = node
-            .child_by_field_name("parameters")
-            .map(|list| self.parameters(list))
-            .unwrap_or_default();
-        let Some(receiver) = receiver.into_iter().next() else {
+        let parts = named_children(node);
+        let Some((receiver, name)) = parts
+            .iter()
+            .find(|c| c.kind() == "receiver_parameter")
+            .and_then(|r| Some((r, r.child_by_field_name("name")?)))
+        else {
             return Vec::new();
         };
-        node.child_by_field_name("body")
-            .map(named_children)
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|c| c.kind() == "local_function_statement")
+        let name = self.text(name);
+        let ty = receiver
+            .child_by_field_name("type")
+            .and_then(|t| self.type_name(t));
+        parts
+            .iter()
+            .filter(|c| c.kind() == "extension_body")
+            .flat_map(|body| named_children(*body))
+            .filter(|c| c.kind() == "method_declaration")
             .map(|f| {
                 let mut method = self.method(f);
-                method.parameters.insert(0, receiver.name.clone());
-                method.parameter_types.insert(0, receiver.ty.clone());
+                method.parameters.insert(0, name.clone());
+                method.parameter_types.insert(0, ty.clone());
                 method.defaults.insert(0, None);
                 method.extension = true;
                 method
@@ -1470,6 +1465,11 @@ enum E { A }
             sealed.parameter_types[0].as_ref().map(|t| t.text.as_str()),
             Some("ClassesShould")
         );
+        let unnamed = parse(
+            "static class E { extension(string) { public static int Zero() => 0; } }",
+            "E.cs",
+        )?;
+        assert!(unnamed.types[0].methods.is_empty());
         Ok(())
     }
 
