@@ -126,6 +126,39 @@ def test_a_regression_is_over_the_threshold_and_the_floor_against_the_baseline()
     assert scale_table.regressions(tonight(8.0, 900, (10.0, 1000))) == [], "faster is no regression"
 
 
+def test_a_slower_median_is_a_regression_only_when_the_fastest_run_is_slower_too() -> None:
+    def night(fastest: float | None, baseline_fastest: float | None) -> dict[str, object]:
+        baseline: dict[str, object] = {"sha": BASELINE_SHA, "seconds": 32.46, "peakMb": 5612}
+        row: dict[str, object] = {"repo": "r", "mode": "", "seconds": 39.53, "peakMb": 5606}
+        if fastest is not None:
+            row["fastestSeconds"] = fastest
+        if baseline_fastest is not None:
+            baseline["fastestSeconds"] = baseline_fastest
+        return {**row, "baseline": baseline}
+
+    regressed = ["r: seconds 39.53 s, the baseline 9342f851c0ff 32.46 s on the same runner"]
+    assert scale_table.regressions(night(32.1, 31.9)) == [], "a busy runner"
+    assert scale_table.regressions(night(39.1, 31.9)) == regressed, "every run is slower"
+    assert scale_table.regressions(night(None, 31.9)) == regressed, "no fastest run recorded"
+    memory = {**night(32.1, 31.9), "peakMb": 9000}
+    assert scale_table.regressions(memory) == [
+        "r: peakMb 9000 MB, the baseline 9342f851c0ff 5612 MB on the same runner"
+    ], "memory is judged on its own"
+
+
+def test_the_fastest_run_is_carried_into_the_row_and_its_baseline(tmp_path: Path) -> None:
+    rows = tmp_path / "out"
+    row(rows, "jellyfin/jellyfin", 4.0, 990_000, baseline=(3.9, 990_000))
+    folder = rows / "jellyfin__jellyfin"
+    for name, fastest in (("rulebearing-timing.json", 3.8), ("baseline-timing.json", 3.7)):
+        timing = json.loads((folder / name).read_text())
+        (folder / name).write_text(json.dumps({**timing, "fastest_seconds": fastest}))
+    found = scale_table.measured(rows, scale_table.ROWS[5], "2")
+    assert found is not None
+    assert found["fastestSeconds"] == 3.8
+    assert found["baseline"]["fastestSeconds"] == 3.7
+
+
 def test_a_row_is_paired_with_the_baseline_timed_beside_it(tmp_path: Path) -> None:
     rows = tmp_path / "out"
     row(rows, "dotnet/aspnetcore", 800.0, 16_000_000, source=True, baseline=(790.0, 15_900_000))

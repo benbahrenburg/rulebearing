@@ -14,7 +14,7 @@
 # median kept as rulebearing-source-timing.json beside the compiled one: the scale table
 # (testbeds/bench/scale_table.py, plan 0003 Step 24) has a row for each mode.
 #
-# With $RULEBEARING_BASELINE_BIN, the baseline build is cruised after each run on this runner
+# With $RULEBEARING_BASELINE_BIN, the baseline build is cruised beside each run on this runner
 # (median_cruise in lib.sh), its medians kept as baseline-timing.json and, for a .NET row,
 # baseline-source-timing.json. The scale table's regression check compares each row with that
 # pair, because hosted runners differ by more than 20% on the same binary from one night to the next.
@@ -65,6 +65,10 @@ if [[ " $(manifest_field languages) " == *dotnet* ]]; then
   mv "$out/rulebearing-timing.json" "$out/rulebearing-compiled-timing.json"
   [ -f "$out/baseline-timing.json" ] && mv "$out/baseline-timing.json" "$out/baseline-compiled-timing.json"
   [ -f "$out/baseline.err" ] && mv "$out/baseline.err" "$out/baseline-compiled.err"
+  # The three compiled runs too, so a night's spread can be read afterwards.
+  for sample in "$out"/cruise-timing-*.json "$out"/baseline-cruise-timing-*.json; do
+    [ -f "$sample" ] && mv "$sample" "$out/compiled-$(basename "$sample")"
+  done
   if ! median_cruise --output-type json --mode source "${paths[@]}"; then
     mv "$out/rulebearing-compiled-timing.json" "$out/rulebearing-timing.json"
     row_result failed "a source-mode cruise did not complete (see cruise.out.time)"

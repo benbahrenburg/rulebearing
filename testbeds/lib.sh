@@ -117,28 +117,44 @@ json.dump({"wall_seconds": round(float(sys.argv[2]) - float(sys.argv[1]), 2),
 # $RULEBEARING_BASELINE_SHA), each run is followed by one of the baseline with the same arguments,
 # and the baseline's median is kept as $out/baseline-timing.json with its commit, so the scale
 # table's regression check compares two builds timed on one runner, as testbeds/run.sh does for
-# check-regression.sh. A baseline run that fails drops the baseline for this call, says why in
+# check-regression.sh. An untimed run warms the file cache first and the pairs alternate which build
+# goes first, so neither build is the one that always pays for a cold cache. Each timing file also
+# keeps its three runs' `fastest_seconds`: noise on a shared runner only ever adds time. A baseline run that fails drops the baseline for this call, says why in
 # $out/baseline.err, and never costs the row its own time.
 median_cruise() { # cruise arguments...
   : "${out:?}" "${checkout:?}" "${bin:?}"
-  local run status=0 baseline="${RULEBEARING_BASELINE_BIN:-}"
+  local run order build status=0 baseline="${RULEBEARING_BASELINE_BIN:-}"
   [ -n "$baseline" ] && [ ! -x "$baseline" ] && baseline=""
   rm -f "$out"/cruise-timing-*.json "$out"/baseline-cruise-timing-*.json "$out/baseline-timing.json" \
     "$out/baseline.err" "$out/baseline.out.time"
-  for run in 1 2 3; do
-    timed "$out/cruise-timing-$run.json" "$checkout" "$out/cruise.out" "$bin" cruise --no-progress "$@"
+  if [ -n "$baseline" ]; then
+    timed "$out/warm-up.json" "$checkout" "$out/cruise.out" "$bin" cruise --no-progress "$@"
     status=$?
+    rm -f "$out/warm-up.json"
     if [ "$status" -ne 0 ]; then
-      echo "median_cruise: run $run of 3 exited $status" >&2
+      echo "median_cruise: the warm-up run exited $status" >&2
       return "$status"
     fi
-    if [ -n "$baseline" ] &&
-       ! timed "$out/baseline-cruise-timing-$run.json" "$checkout" "$out/baseline.out" \
-         "$baseline" cruise --no-progress "$@"; then
-      cp "$out/baseline.out.time" "$out/baseline.err"
-      rm -f "$out"/baseline-cruise-timing-*.json
-      baseline=""
-    fi
+  fi
+  for run in 1 2 3; do
+    order="current baseline"
+    [ "$run" -eq 2 ] && order="baseline current"
+    for build in $order; do
+      if [ "$build" = current ]; then
+        timed "$out/cruise-timing-$run.json" "$checkout" "$out/cruise.out" "$bin" cruise --no-progress "$@"
+        status=$?
+        if [ "$status" -ne 0 ]; then
+          echo "median_cruise: run $run of 3 exited $status" >&2
+          return "$status"
+        fi
+      elif [ -n "$baseline" ] &&
+           ! timed "$out/baseline-cruise-timing-$run.json" "$checkout" "$out/baseline.out" \
+             "$baseline" cruise --no-progress "$@"; then
+        cp "$out/baseline.out.time" "$out/baseline.err"
+        rm -f "$out"/baseline-cruise-timing-*.json
+        baseline=""
+      fi
+    done
   done
   rm -f "$out/baseline.out"
   python3 - "$out" "${RULEBEARING_BASELINE_SHA:-}" <<'PY'
@@ -148,7 +164,8 @@ def median(prefix):
     paths = [os.path.join(out, f"{prefix}-timing-{n}.json") for n in (1, 2, 3)]
     if not all(os.path.exists(p) for p in paths):
         return None
-    return sorted((json.load(open(p)) for p in paths), key=lambda r: r["wall_seconds"])[1]
+    runs = sorted((json.load(open(p)) for p in paths), key=lambda r: r["wall_seconds"])
+    return {**runs[1], "fastest_seconds": runs[0]["wall_seconds"]}
 json.dump(median("cruise"), open(os.path.join(out, "rulebearing-timing.json"), "w"), indent=2)
 baseline = median("baseline-cruise")
 if baseline:
