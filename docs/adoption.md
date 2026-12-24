@@ -28,6 +28,13 @@ What the baseline can and cannot see:
 - **The private monorepo**, where dependency-cruiser runs today and the design's evidence comes from, is the baseline that matters most. Only the maintainer can run the script there, with `--gate` naming its current dependency-cruiser job.
 - **The Stop hook's p95** needs `--affected`, which is wave 3.
 
+## Reviews
+
+| Review | Outcome |
+| --- | --- |
+| [October 2026](adoption/2026-10-review.md) | Opened wave 4, on the owner's decision and not on the signals |
+| [December 2026](adoption/2026-12-review.md) | Closed wave 4's two months: three signals are met or nearly so, and the three about agent work are still not measured |
+
 ## No offers to other projects
 
 Rulebearing makes no unsolicited offer to another project: no issue or pull request proposing it is opened on a test bed or any other repository ([ADR-0065](adr/0065-no-unsolicited-offers-to-other-projects.md), [NFR-ADOPT-02](prd.md#nfr-adopt-02)). The evidence is published here instead. Layer 5 shows zero differences on dependency-cruiser's own repository, langfuse and FluidFramework at their pinned commits, with equal exit codes ([conformance/divergences.md](../conformance/divergences.md) lists no gate divergence). The agreement tables and the scale table are in the [README](../README.md).
