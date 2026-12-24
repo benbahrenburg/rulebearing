@@ -18,8 +18,10 @@ docs/prd.md#nfr-perf-03.
 
 A row that did not complete tonight keeps its last measurement, marked with the run it came from,
 so the table never shows a gap as zero. A regression is a time or peak more than 20% above the
-baseline's, and more than a floor (2 s, 100 MB). The baseline is the build behind the previous
-committed summary, cruised after each of tonight's runs on the same runner (baseline-timing.json,
+baseline's, and more than a floor (2 s, 100 MB). A time must be over by its median and by the
+fastest of its three runs: a slower build is slower in its fastest run too, and a busy runner only
+in some. The baseline is the build behind the previous committed summary, cruised beside each of
+tonight's runs on the same runner (baseline-timing.json,
 baseline-source-timing.json; median_cruise in testbeds/lib.sh), the pair testbeds/run.sh times
 for check-regression.sh. Two nights' times are never compared: hosted runners differ by more than
 20% on the same binary (n8n's median ran from 10.3 s to 14.5 s over five nights of one build). A
@@ -87,6 +89,24 @@ def megabytes(timing: dict[str, Any]) -> int | None:
     return round(rss / 1024) if isinstance(rss, int) else None
 
 
+def seconds(timing: dict[str, Any]) -> dict[str, float]:
+    """A timing's median, and the fastest of its runs when testbeds/lib.sh recorded it."""
+    found = {"seconds": timing["wall_seconds"]}
+    if "fastest_seconds" in timing:
+        found["fastestSeconds"] = timing["fastest_seconds"]
+    return found
+
+
+def over(now: Any, before: Any, floor: float) -> bool:  # noqa: ANN401 - JSON
+    """Whether a measurement grew by more than the threshold and the floor."""
+    return (
+        isinstance(now, (int, float))
+        and isinstance(before, (int, float))
+        and now > before * (1 + THRESHOLD)
+        and now - before > floor
+    )
+
+
 def measured(rows: Path, scale: Scale, run: str) -> dict[str, Any] | None:
     """Tonight's measurement of a row, when it completed, with the baseline timed beside it."""
     folder = rows / scale.repo.replace("/", "__")
@@ -99,7 +119,7 @@ def measured(rows: Path, scale: Scale, run: str) -> dict[str, Any] | None:
         "mode": scale.mode,
         "sha": result.get("sha", ""),
         "detail": result.get("detail", ""),
-        "seconds": timing["wall_seconds"],
+        **seconds(timing),
         "peakMb": megabytes(timing),
         "run": run,
     }
@@ -107,7 +127,7 @@ def measured(rows: Path, scale: Scale, run: str) -> dict[str, Any] | None:
     if baseline and baseline.get("exit_code") == 0:
         row["baseline"] = {
             "sha": baseline.get("sha", ""),
-            "seconds": baseline["wall_seconds"],
+            **seconds(baseline),
             "peakMb": megabytes(baseline),
         }
     return row
@@ -121,12 +141,9 @@ def regressions(current: dict[str, Any]) -> list[str]:
     found = []
     for field, floor, unit in (("seconds", FLOOR_SECONDS, "s"), ("peakMb", FLOOR_MB, "MB")):
         now, before = current.get(field), baseline.get(field)
-        if (
-            isinstance(now, (int, float))
-            and isinstance(before, (int, float))
-            and now > before * (1 + THRESHOLD)
-            and now - before > floor
-        ):
+        fastest = (current.get("fastestSeconds"), baseline.get("fastestSeconds"))
+        noise = field == "seconds" and None not in fastest and not over(*fastest, floor)
+        if over(now, before, floor) and not noise:
             found.append(
                 f"{key(current['repo'], current['mode'])}: {field} {now} {unit}, the baseline "
                 f"{str(baseline.get('sha', ''))[:12]} {before} {unit} on the same runner"

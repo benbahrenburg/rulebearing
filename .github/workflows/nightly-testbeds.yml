@@ -71,6 +71,12 @@ jobs:
           if [ -z "$sha" ]; then echo "baseline: no previous committed summary"; exit 0; fi
           # The same commit timed twice differs by noise alone, so there is nothing to compare.
           if [ "$sha" = "$GITHUB_SHA" ]; then echo "baseline: $sha is the commit under test"; exit 0; fi
+          # Nor is there when every change since is a table this workflow writes: the same sources.
+          if git diff --quiet "$sha" "$GITHUB_SHA" -- . ':!README.md' ':!site/data/coverage.json' \
+              ':!testbeds/results/scale.json' ':!testbeds/results/scale.md'; then
+            echo "baseline: $sha differs from the commit under test only in the nightly's tables"
+            exit 0
+          fi
           git worktree add --detach "$RUNNER_TEMP/baseline" "$sha"
           (cd "$RUNNER_TEMP/baseline" && cargo build --release -p rb-cli)
           mkdir -p baseline
@@ -213,7 +219,7 @@ jobs:
   # The scale rows (design § Test beds, item 3; plan 0002, Step 15): each is built, given the
   # configuration init writes, and cruised three times (testbeds/scale.sh). The median is the row's
   # Rulebearing time, and the summary job's regression check fails the night when it grows by more
-  # than 20% against the baseline build, cruised after each run on this runner: two nights' times
+  # than 20% against the baseline build, cruised beside each run on this runner: two nights' times
   # come from two runners, which differ by more than 20% on the same binary. A row that cannot
   # build or run is reported, as the incumbent rows are.
   scale:
@@ -792,7 +798,9 @@ jobs:
         run: |
           echo "::error::the scale table regressed by more than 20%; see the scale step"
           exit 1
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      # A night that regressed is the one whose numbers are wanted.
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: testbeds-summary
           path: |
