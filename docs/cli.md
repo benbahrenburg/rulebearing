@@ -131,6 +131,8 @@ rulebearing pr-comment --base origin/main -f body.md
 
 A change that moves nothing in the graph is one line and the receipt. The body never exceeds 65,000 bytes, because GitHub refuses a longer comment: the tables are shortened to fit, each says how many rows it leaves out, and the counts stay whole.
 
+The base is a fresh checkout, so a .NET solution has no assemblies there and compiled mode exits 2. For a repository with .NET, give the comment a configuration of its own that sets `languages.dotnet.mode: source` ([source-mode.md](source-mode.md)). The receipt line then says the .NET edges are approximate, which a report may be and a gate may not.
+
 The command sends nothing and exits 0 whatever it finds; `cruise` is the gate. An unknown revision or a side that cannot be cruised exits 2, and an invalid configuration exits 3. Two front-ends post the text and update it in place: the [GitHub action](../frontends/github-pr-app/README.md) and the [Azure DevOps task](../frontends/azure-devops-extension/README.md).
 
 ## Snapshots, changelog and unused rules

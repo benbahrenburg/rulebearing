@@ -20,6 +20,7 @@ Run it in a pull-request build, which on Azure Repos is a branch policy's build 
 | `comment` | `update` | `update` edits the earlier comment; `always-new` adds one per run |
 
 - **The comment is a report, not the gate.** The task succeeds whatever the comment says. Gate with `rulebearing cruise`.
+- **A repository with .NET** needs `config` to name a configuration with `languages.dotnet.mode: source`: the base commit is checked out, never built, so it has no assemblies to read. The comment's receipt line then says those edges are approximate.
 - **The thread is posted closed,** so a policy that waits for every comment to be resolved does not wait for it.
 - **Without permission to comment** the task succeeds with a warning. The report is in the build summary, where every run writes it.
 

@@ -31,6 +31,7 @@ jobs:
 
 - **The comment is a report, not the gate.** The step passes whatever the comment says. Gate with `cruise`.
 - **A pull request from a fork** gets a read-only token. The step then passes with a warning, and the report is in the job summary, where every run writes it.
+- **A repository with .NET** needs `config` to name a configuration with `languages.dotnet.mode: source`: the base commit is checked out, never built, so it has no assemblies to read. The comment's receipt line then says those edges are approximate.
 - **Only its own comment is edited.** The action finds it by the first line, `<!-- rulebearing:pr-comment v1 -->`, and by its author.
 
 `dist/` is compiled from `src/` and committed, because GitHub runs what the tag holds. After an edit, run `npm run build` here and commit the result; CI fails when it is stale. `npm test` needs the debug binary (`cargo build -p rb-cli`).

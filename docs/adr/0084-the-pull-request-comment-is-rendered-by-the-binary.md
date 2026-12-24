@@ -31,6 +31,7 @@ Plan 0004 freezes the body of the comment (a marker, the `diff` Markdown, a fix 
 
 ## Consequences
 
+- The base is a checkout that is never built, so a repository with .NET comments from source mode, through a configuration the `config` input names, and the receipt says the edges are approximate. [ADR-0011](0011-read-dotnet-assemblies-not-source.md) keeps source mode out of the gate, which the comment is not.
 - Both platforms show the same text, and one byte-compared fixture covers it.
 - `pr-comment` needs a release after 0.1.3; the front-ends fail with the binary's own message on an older one.
 - GitHub lists one action per repository, the `action.yml` at its root, which is the `cruise` action. The comment action is used by path, `benbahrenburg/rulebearing/frontends/github-pr-app@<tag>`. A listing of its own would need its own repository, which is the owner's decision.
