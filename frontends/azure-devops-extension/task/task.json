@@ -1,0 +1,53 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/azure-pipelines-task-lib/master/tasks.schema.json",
+  "id": "6f0c1c0e-6a53-4a0e-9a3b-3b7a4f1f8c52",
+  "name": "RulebearingPrComment",
+  "friendlyName": "Rulebearing pull-request comment",
+  "description": "One comment per pull request with the new architecture violations, the fix for each and the architecture diff, updated in place.",
+  "helpMarkDown": "[How to use this task](https://github.com/benbahrenburg/rulebearing/blob/main/frontends/azure-devops-extension/README.md)",
+  "category": "Utility",
+  "author": "Ben Bahrenburg",
+  "version": { "Major": 0, "Minor": 1, "Patch": 0 },
+  "instanceNameFormat": "Rulebearing pull-request comment",
+  "inputs": [
+    {
+      "name": "base",
+      "type": "string",
+      "label": "Base revision",
+      "defaultValue": "",
+      "required": false,
+      "helpMarkDown": "The revision to compare with. Default is the pull request's target branch, fetched by the task."
+    },
+    {
+      "name": "config",
+      "type": "string",
+      "label": "Configuration file",
+      "defaultValue": "",
+      "required": false,
+      "helpMarkDown": "Default is the one rulebearing finds in the working directory."
+    },
+    {
+      "name": "cache",
+      "type": "boolean",
+      "label": "Use the graph cache",
+      "defaultValue": "true",
+      "required": false,
+      "helpMarkDown": "Whether to read and write the cached graph of the base."
+    },
+    {
+      "name": "comment",
+      "type": "pickList",
+      "label": "Comment",
+      "defaultValue": "update",
+      "required": false,
+      "options": {
+        "update": "Update the comment of an earlier run",
+        "always-new": "Add a comment per run"
+      },
+      "helpMarkDown": "Whether a second run edits the first one's comment."
+    }
+  ],
+  "execution": {
+    "Node20_1": { "target": "dist/azure-devops-extension/src/main.js" }
+  }
+}

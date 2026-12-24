@@ -27,6 +27,7 @@ One binary, `rulebearing`. `rulebearing --help` and `rulebearing <command> --hel
 | `adopt` | A dependency-cruiser repository behind a green gate with a baseline, in one pull request | |
 | `baseline [paths] [--baseline-mode full\|shrink-only\|format] [--expires DATE --owner NAME --reason TEXT]` | Write the current violations to a known-violations file (default `.dependency-cruiser-known-violations.json`, `-f` to change it); [below](#baselines) | `depcruise-baseline`, which has one behaviour: `full` |
 | `diff <old.json> <new.json>`, `diff --base <ref> [paths]` | Added and removed edges, new and resolved violations and moved ratchets, as `json`, `markdown` or `agent`; [below](#diff) | |
+| `pr-comment --base <ref> [paths]` | The pull-request comment as Markdown: the diff, the `fix` for each new violation and a receipt line; [below](#the-pull-request-comment) | |
 | `snapshot [--version V]` | A summary of the architecture at a release, under `.graph/snapshots/`; [below](#snapshots-changelog-and-unused-rules) | |
 | `changelog --since V [--to V]` | New edges across boundaries, retired rules and ratchets that fell between two snapshots, as `markdown` or `json`; [below](#snapshots-changelog-and-unused-rules) | |
 | `serve --mcp`, `serve --lsp` | The query commands as MCP tools, or the findings as editor diagnostics, over standard input and output from one warm graph; [serve.md](serve.md) | |
@@ -113,6 +114,26 @@ With `--base`, both sides run the whole cruise (extraction, evaluation, ratchets
 A checkout holds what git tracks and nothing else. Edges into installed packages (`node_modules`) resolve differently there than in a working tree where the packages are installed, and a .NET solution has no assemblies to read until it is built (the base side then exits 2 with the extractor's reason). For those repositories, cruise each revision where it is installed and built, and compare the two results.
 
 `diff` is a report and exits 0, as the reporters that do not gate do ([ADR-0030](adr/0030-the-reporter-decides-the-error-count-exit.md)). `--exit-code` (`-e`) makes it gate on what the change introduced: the exit code is the number of new error-severity violations, capped at 255, and `--exit-code-mode strict` makes it 10 plus that number, as on `cruise` and `fmt`, so 2 and 3 are never a count. An input that cannot be read or is not a cruise result, an unknown revision, a folder outside a git repository with `--base`, and a side that cannot be cruised exit 2 with the reason; an invalid configuration, an output type other than the three, or a wrong number of results exit 3.
+
+## The pull-request comment
+
+`pr-comment --base <ref> [paths]` prints the comment a review needs ([ADR-0084](adr/0084-the-pull-request-comment-is-rendered-by-the-binary.md)). It makes the comparison `diff --base` makes, with the same configuration flags, cache and `--no-cache`, and writes:
+
+1. the line `<!-- rulebearing:pr-comment v1 -->`, which a second run finds the comment by;
+2. the `diff` Markdown;
+3. one line per new violation with the rule's `fix` and the `rulebearing explain` command for it;
+4. a receipt line with the version and the two commits.
+
+```sh
+rulebearing pr-comment --base origin/main              # to standard output
+rulebearing pr-comment --base origin/main -f body.md
+```
+
+A change that moves nothing in the graph is one line and the receipt. The body never exceeds 65,000 bytes, because GitHub refuses a longer comment: the tables are shortened to fit, each says how many rows it leaves out, and the counts stay whole.
+
+The base is a fresh checkout, so a .NET solution has no assemblies there and compiled mode exits 2. For a repository with .NET, give the comment a configuration of its own that sets `languages.dotnet.mode: source` ([source-mode.md](source-mode.md)). The receipt line then says the .NET edges are approximate, which a report may be and a gate may not.
+
+The command sends nothing and exits 0 whatever it finds; `cruise` is the gate. An unknown revision or a side that cannot be cruised exits 2, and an invalid configuration exits 3. Two front-ends post the text and update it in place: the [GitHub action](../frontends/github-pr-app/README.md) and the [Azure DevOps task](../frontends/azure-devops-extension/README.md).
 
 ## Snapshots, changelog and unused rules
 

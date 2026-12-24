@@ -212,6 +212,7 @@ fn dispatch(ctx: &mut Context<'_>, command: Command) -> Outcome {
         Command::Adopt(a) => cmd::adopt::run(ctx, &a),
         Command::Baseline(a) => cmd::baseline::run(ctx, &a),
         Command::Diff(a) => cmd::diff::run(ctx, &a),
+        Command::PrComment(a) => cmd::pr_comment::run(ctx, &a),
         Command::Snapshot(a) => cmd::snapshot::run(ctx, &a),
         Command::Changelog(a) => cmd::changelog::run(ctx, &a),
         Command::Import(c) => cmd::import::run(ctx, &c),

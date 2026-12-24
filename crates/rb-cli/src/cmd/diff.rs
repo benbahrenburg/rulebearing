@@ -535,8 +535,8 @@ fn base_graph(
     Ok(document)
 }
 
-/// `diff --base REF`.
-fn against_base(
+/// `diff --base REF`, and the comparison `pr-comment` renders ([`crate::cmd::pr_comment`]).
+pub(crate) fn against_base(
     ctx: &mut Context<'_>,
     args: &DiffArgs,
     reference: &str,

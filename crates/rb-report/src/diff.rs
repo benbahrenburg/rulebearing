@@ -404,7 +404,7 @@ fn position(path: &str, line: Option<u32>, column: Option<u32>) -> String {
 
 /// Text as a Markdown code span: fenced with one more backtick than the longest run inside,
 /// padded when it starts or ends with one, and with `|` escaped so a table cell stays one cell.
-fn code(text: &str) -> String {
+pub(crate) fn code(text: &str) -> String {
     let longest = text
         .split(|c| c != '`')
         .map(str::len)
@@ -420,14 +420,14 @@ fn code(text: &str) -> String {
 }
 
 /// Prose in a table cell: one line, `|` escaped.
-fn cell(text: &str) -> String {
+pub(crate) fn cell(text: &str) -> String {
     text.split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
         .replace('|', "\\|")
 }
 
-fn side_text(side: &Side) -> String {
+pub(crate) fn side_text(side: &Side) -> String {
     match (&side.revision, &side.sha) {
         (Some(r), Some(s)) => format!("{} at {}", code(r), code(s)),
         (Some(r), None) => code(r),
@@ -440,11 +440,18 @@ fn plural(n: usize, one: &str, many: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { many })
 }
 
-fn finding_table(out: &mut String, findings: &[Finding]) {
+/// The line under a table that shows only the first of its rows.
+fn left_out(out: &mut String, total: usize, rows: usize) {
+    if total > rows {
+        let _ = writeln!(out, "\n{} more not shown.", total - rows);
+    }
+}
+
+fn finding_table(out: &mut String, findings: &[Finding], rows: usize) {
     out.push_str(
         "| Id | Rule | Severity | From | To | Fix |\n| --- | --- | --- | --- | --- | --- |\n",
     );
-    for f in findings {
+    for f in findings.iter().take(rows) {
         let _ = writeln!(
             out,
             "| {} | {} | {} | {} | {} | {} |",
@@ -456,11 +463,12 @@ fn finding_table(out: &mut String, findings: &[Finding]) {
             f.fix.as_deref().map(cell).unwrap_or_default()
         );
     }
+    left_out(out, findings.len(), rows);
 }
 
-fn edge_table(out: &mut String, edges: &[Edge]) {
+fn edge_table(out: &mut String, edges: &[Edge], rows: usize) {
     out.push_str("| From | To |\n| --- | --- |\n");
-    for e in edges {
+    for e in edges.iter().take(rows) {
         let _ = writeln!(
             out,
             "| {} | {} |",
@@ -468,12 +476,19 @@ fn edge_table(out: &mut String, edges: &[Edge]) {
             code(&e.to)
         );
     }
+    left_out(out, edges.len(), rows);
 }
 
 /// The `markdown` rendering: a heading, the two sides when known, then one section per list, a
 /// table when it has entries and one line when it has none. It is the body of the pull-request
 /// comment of wave 4.
 pub fn markdown(diff: &Diff) -> String {
+    markdown_rows(diff, usize::MAX)
+}
+
+/// [`markdown`] with at most `rows` rows in each table; the counts stay whole, and a shortened
+/// table says how many rows it leaves out ([`crate::pr_comment`] fits a comment with it).
+pub(crate) fn markdown_rows(diff: &Diff, rows: usize) -> String {
     let mut out = String::from("## Architecture diff\n\n");
     let base = diff.base.as_ref().map(side_text).unwrap_or_default();
     let head = diff.head.as_ref().map(side_text).unwrap_or_default();
@@ -502,13 +517,13 @@ pub fn markdown(diff: &Diff) -> String {
     if diff.new_violations.is_empty() {
         out.push_str("No new violations.\n");
     } else {
-        finding_table(&mut out, &diff.new_violations);
+        finding_table(&mut out, &diff.new_violations, rows);
     }
     out.push_str("\n### Resolved violations\n\n");
     if diff.resolved_violations.is_empty() {
         out.push_str("No violations resolved.\n");
     } else {
-        finding_table(&mut out, &diff.resolved_violations);
+        finding_table(&mut out, &diff.resolved_violations, rows);
     }
     out.push_str("\n### Ratchets\n\n");
     if diff.ratchets.is_empty() {
@@ -516,7 +531,7 @@ pub fn markdown(diff: &Diff) -> String {
     } else {
         out.push_str("| Ratchet | Before | After |\n| --- | --- | --- |\n");
         let count = |n: Option<u64>| n.map_or_else(|| "absent".to_owned(), |n| n.to_string());
-        for r in &diff.ratchets {
+        for r in diff.ratchets.iter().take(rows) {
             let _ = writeln!(
                 out,
                 "| {} | {} | {} |",
@@ -525,18 +540,19 @@ pub fn markdown(diff: &Diff) -> String {
                 count(r.after)
             );
         }
+        left_out(&mut out, diff.ratchets.len(), rows);
     }
     out.push_str("\n### Added edges\n\n");
     if diff.added_edges.is_empty() {
         out.push_str("No edges added.\n");
     } else {
-        edge_table(&mut out, &diff.added_edges);
+        edge_table(&mut out, &diff.added_edges, rows);
     }
     out.push_str("\n### Removed edges\n\n");
     if diff.removed_edges.is_empty() {
         out.push_str("No edges removed.\n");
     } else {
-        edge_table(&mut out, &diff.removed_edges);
+        edge_table(&mut out, &diff.removed_edges, rows);
     }
     out
 }

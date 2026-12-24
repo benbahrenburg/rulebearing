@@ -1,0 +1,12 @@
+{
+  "name": "rulebearing-azure-devops-extension",
+  "private": true,
+  "description": "The Azure Pipelines task that posts rulebearing's pull-request comment and updates it in place",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "pack": "npx --yes tfx-cli@0.24.2 extension create --manifest-globs vss-extension.json --output-path ../../target/vsix/",
+    "test": "vitest run --coverage"
+  }
+}

@@ -9,6 +9,8 @@
 //!   (`wrap-html`)
 //! - Plan: [Wave 3, Steps 12 and 13](../../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#23-steps-for-sub-wave-3c-presets-lifecycle-fields-snapshot-and-changelog)
 //!   (`rules --unused`, `snapshot`, `changelog`)
+//! - Plan: [Wave 4, Step 6](../../../../docs/plans/pending/0004-wave-4-reach.md#22-steps-for-sub-wave-4b-the-pull-request-app-and-the-azure-devops-extension)
+//!   (`pr-comment`)
 //! - Requirement: [FR-CLI-01](../../../../docs/prd.md#fr-cli-01), [FR-CLI-07](../../../../docs/prd.md#fr-cli-07)
 
 pub mod adopt;
@@ -35,6 +37,7 @@ pub mod import;
 pub mod init;
 pub mod init_graph;
 pub mod place;
+pub mod pr_comment;
 pub use rb_rules::plain;
 pub mod propose;
 pub mod query;

@@ -1,0 +1,27 @@
+{
+  "manifestVersion": 1,
+  "id": "rulebearing",
+  "name": "Rulebearing",
+  "version": "0.1.0",
+  "publisher": "benbahrenburg",
+  "description": "Posts rulebearing's architecture diff on a pull request, one comment updated in place.",
+  "categories": ["Azure Pipelines"],
+  "tags": ["architecture", "dependencies", "lint"],
+  "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
+  "repository": {
+    "type": "git",
+    "uri": "https://github.com/benbahrenburg/rulebearing"
+  },
+  "content": {
+    "details": { "path": "README.md" }
+  },
+  "files": [{ "path": "task" }],
+  "contributions": [
+    {
+      "id": "rulebearing-pr-comment",
+      "type": "ms.vss-distributed-task.task",
+      "targets": ["ms.vss-distributed-task.tasks"],
+      "properties": { "name": "task" }
+    }
+  ]
+}

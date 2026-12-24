@@ -1,0 +1,12 @@
+{
+  "//": "Compiles the task and the inputs it shares with the GitHub action into task/dist/, the folder the extension packs. The root is frontends/, so the relative import holds in the output.",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "task/dist",
+    "declaration": false,
+    "sourceMap": false,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}

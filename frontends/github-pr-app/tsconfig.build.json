@@ -1,0 +1,12 @@
+{
+  "//": "Compiles src/ to dist/, which is committed because a GitHub action runs what its tag holds (docs/adr/0084-the-pull-request-comment-is-rendered-by-the-binary.md).",
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": false,
+    "sourceMap": false,
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}

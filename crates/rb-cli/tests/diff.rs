@@ -750,3 +750,59 @@ fn base_runs_no_git_hook() -> Result {
     let _ = std::fs::remove_dir_all(&dir);
     Ok(())
 }
+
+/// `pr-comment` in the two-commit repository, with its commits written as `BASE` and `HEAD`.
+///
+/// Plan: [Wave 4, Step 6](../../../docs/plans/pending/0004-wave-4-reach.md#22-steps-for-sub-wave-4b-the-pull-request-app-and-the-azure-devops-extension).
+#[test]
+fn the_pull_request_comment_is_committed_and_deterministic() -> Result {
+    let (dir, first, second) = repository("pr-comment")?;
+    let out = run(&dir, &["pr-comment", "--base", "HEAD~1"])?;
+    assert_eq!(out.status.code(), Some(0), "{}", text(&out.stderr));
+    let body = text(&out.stdout)
+        .replace(&first, "BASE")
+        .replace(&second, "HEAD")
+        .replace(env!("CARGO_PKG_VERSION"), "VERSION");
+    snapshot("expected-pr-comment.md", &body)?;
+    // The same bytes from the cached base, and without the cache, and into a file.
+    let again = run(&dir, &["pr-comment", "--base", "HEAD~1"])?;
+    assert_eq!(again.stdout, out.stdout, "two runs differ");
+    let file = run(
+        &dir,
+        &[
+            "pr-comment",
+            "--base",
+            "HEAD~1",
+            "--no-cache",
+            "-f",
+            "comment.md",
+            ".",
+        ],
+    )?;
+    assert_eq!(file.status.code(), Some(0), "{}", text(&file.stderr));
+    assert!(file.stdout.is_empty());
+    assert_eq!(std::fs::read(dir.join("comment.md"))?, out.stdout);
+
+    let unchanged = run(&dir, &["pr-comment", "--base", "HEAD"])?;
+    assert_eq!(unchanged.status.code(), Some(0));
+    assert!(
+        text(&unchanged.stdout)
+            .contains("\nNo new violations, and no change to the architecture.\n")
+    );
+
+    let unknown = run(&dir, &["pr-comment", "--base", "no-such-branch"])?;
+    assert_eq!(unknown.status.code(), Some(2));
+    assert!(
+        text(&unknown.stderr)
+            .starts_with("rulebearing pr-comment: unknown revision `no-such-branch`"),
+        "{}",
+        text(&unknown.stderr)
+    );
+    assert_eq!(
+        run(&dir, &["pr-comment"])?.status.code(),
+        Some(3),
+        "--base is required"
+    );
+    std::fs::remove_dir_all(&dir)?;
+    Ok(())
+}
