@@ -1,5 +1,5 @@
 // ESLint flat config for every TypeScript and JavaScript package in the repository:
-// wrappers/npm, adapters/vitest and frontends/eslint-plugin-rulebearing, plus the Node scripts of
+// wrappers/npm, adapters/vitest and the packages under frontends/, plus the Node scripts of
 // the conformance harness (conformance/*/harness) and the test-bed runner (testbeds/).
 // Conventions: CLAUDE.md, TypeScript conventions. Gate: docs/adr/0023-documentation-link-and-lint-gates.md.
 // Run through the one entry point: `cargo xtask lint` (or `npm run lint`).

@@ -118,6 +118,9 @@ pub enum Command {
     /// Added and removed edges, new and resolved violations and moved ratchets between two
     /// results, or between a revision and the working tree
     Diff(crate::cmd::diff::DiffArgs),
+    /// The pull-request comment: what the change did against its base, with the fix for each new
+    /// violation, as Markdown to post; nothing is sent
+    PrComment(crate::cmd::pr_comment::PrCommentArgs),
     /// Summarise the architecture at a release into .graph/snapshots, for changelog and
     /// rules --unused
     Snapshot(crate::cmd::snapshot::SnapshotArgs),

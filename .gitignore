@@ -9,6 +9,8 @@ Cargo.lock.orig
 coverage.info
 /adapters/vitest/coverage/
 /site/coverage/
+/frontends/github-pr-app/coverage/
+/frontends/azure-devops-extension/coverage/
 /crates/rb-node/coverage/
 # pytest-cov data (pyproject.toml, [tool.pytest.ini_options])
 .coverage
@@ -21,6 +23,8 @@ coverage.info
 /mutants.out.old/
 node_modules/
 dist/
+# The pull-request comment action runs what is committed (docs/adr/0084); CI fails when it is stale.
+!/frontends/github-pr-app/dist/
 bin/
 # The npm wrapper's launcher entry point is source, not build output (plan 0001, Step 19).
 !/wrappers/npm/bin/

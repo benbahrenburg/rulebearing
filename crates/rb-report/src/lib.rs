@@ -45,6 +45,7 @@ pub mod markdown;
 pub mod mermaid;
 pub mod metrics;
 pub mod plantuml;
+pub mod pr_comment;
 pub mod sarif;
 pub mod style;
 pub mod teamcity;

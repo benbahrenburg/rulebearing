@@ -1,0 +1,38 @@
+# The Rulebearing pull-request comment: runs `rulebearing pr-comment` and posts its output on the pull
+# request, updating the comment of an earlier run in place.
+#
+# Plan: docs/plans/pending/0004-wave-4-reach.md, Step 7. Decision:
+# docs/adr/0084-the-pull-request-comment-is-rendered-by-the-binary.md. Requirement: docs/prd.md#fr-reach-02.
+# The binary comes from the root action or any install that puts `rulebearing` on the PATH.
+name: Rulebearing pull-request comment
+description: One comment per pull request with the new architecture violations, the fix for each and the architecture diff, updated in place.
+author: Ben Bahrenburg
+branding:
+  icon: message-square
+  color: blue
+
+inputs:
+  base:
+    description: The revision to compare with. Default is the pull request's base commit, fetched when the checkout does not have it.
+    required: false
+    default: ""
+  config:
+    description: The configuration file. Default is the one rulebearing finds in the working directory.
+    required: false
+    default: ""
+  cache:
+    description: Whether to read and write the cached graph of the base (`true` or `false`).
+    required: false
+    default: "true"
+  comment:
+    description: "`update` edits the comment of an earlier run; `always-new` adds one per run."
+    required: false
+    default: update
+  github-token:
+    description: "The token that comments. It needs `pull-requests: write`."
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: node24
+  main: dist/main.js

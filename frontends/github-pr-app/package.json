@@ -1,0 +1,11 @@
+{
+  "name": "rulebearing-github-pr-app",
+  "private": true,
+  "description": "The GitHub action that posts rulebearing's pull-request comment and updates it in place",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --coverage"
+  }
+}

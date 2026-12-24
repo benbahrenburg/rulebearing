@@ -262,6 +262,29 @@ jobs:
         env:
           RULEBEARING_BINARY: ${{ github.workspace }}/target/debug/rulebearing
 
+  # The pull-request comment front-ends (plan 0004, Steps 7 and 8; docs/adr/0084): each suite runs
+  # the binary built here twice against a local server and finds one comment. The action's dist/ is
+  # committed, so a stale copy fails; the Azure DevOps extension is packed, never published.
+  pr-comment:
+    name: pr-comment
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: cargo build --locked -p rb-cli
+      - run: rm -rf dist && npm run build && npm test
+        working-directory: frontends/github-pr-app
+      - name: the committed dist/ is current
+        run: test -z "$(git status --porcelain frontends/github-pr-app/dist | tee /dev/stderr)"
+      - run: npm run build && npm test && npm run pack
+        working-directory: frontends/azure-devops-extension
+
   # The test adapters and the pip wrapper, each at its own 70% line floor (docs/adr/0018), against
   # the binary built here (plan 0002, Step 14): the rulebearing/vitest suite, the pytest plugin, and
   # the pip wrapper, whose smoke test builds a wheel, installs it into a new venv and runs

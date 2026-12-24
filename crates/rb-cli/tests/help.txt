@@ -34,6 +34,8 @@ Commands:
   baseline    Write the current violations to a known-violations file, as depcruise-baseline does
   diff        Added and removed edges, new and resolved violations and moved ratchets between two
               results, or between a revision and the working tree
+  pr-comment  The pull-request comment: what the change did against its base, with the fix for each
+              new violation, as Markdown to post; nothing is sent
   snapshot    Summarise the architecture at a release into .graph/snapshots, for changelog and rules
               --unused
   changelog   The architecture between two snapshots in words: new edges across boundaries, retired
