@@ -1,0 +1,58 @@
+# The pull-request comment action on a real pull request (plan 0004, Step 7; docs/prd.md#fr-reach-02): the
+# action as committed runs twice with the binary built here, and the pull request must end with one
+# comment, the second run having updated the first's. It runs only when a pull request changes the
+# action or what it prints, so other pull requests get no comment.
+name: pr-comment-live
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/pr-comment.yml
+      - frontends/github-pr-app/**
+      - crates/rb-report/src/pr_comment.rs
+      - crates/rb-cli/src/cmd/pr_comment.rs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-comment-live-${{ github.ref }}
+
+jobs:
+  live:
+    # A fork's token is read-only, so there is nothing to prove there.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    name: one comment, updated in place
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # Posts and edits the one comment on the pull request that started the run.
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - run: cargo build --locked -p rb-cli
+      - run: echo "$GITHUB_WORKSPACE/target/debug" >> "$GITHUB_PATH"
+      - uses: ./frontends/github-pr-app
+        with:
+          config: frontends/github-pr-app/test/live.yaml
+      - name: the first comment
+        id: first
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: scripts/pr-comment-ids.sh "$NUMBER" >> "$GITHUB_OUTPUT"
+      - uses: ./frontends/github-pr-app
+        with:
+          config: frontends/github-pr-app/test/live.yaml
+      - name: still one comment, the same one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          FIRST: ${{ steps.first.outputs.ids }}
+        run: |
+          second="$(scripts/pr-comment-ids.sh "$NUMBER")"
+          echo "first ids=$FIRST, second $second"
+          [[ "$FIRST" =~ ^[0-9]+$ ]] && [ "$second" = "ids=$FIRST" ]
