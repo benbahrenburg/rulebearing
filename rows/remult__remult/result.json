@@ -1,0 +1,18 @@
+{
+  "repo": "remult/remult",
+  "sha": "f3ff339959ac19bdedb64161be8722d9a3ef8213",
+  "role": "oracle",
+  "tool": "dependency-cruiser",
+  "status": "ok",
+  "detail": "dependency-cruiser@13.1.5",
+  "incumbent": {
+    "wall_seconds": 0.53,
+    "max_rss_kb": 106616,
+    "exit_code": 0
+  },
+  "rulebearing": {
+    "wall_seconds": 0.02,
+    "max_rss_kb": 17940,
+    "exit_code": 0
+  }
+}

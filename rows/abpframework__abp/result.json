@@ -1,0 +1,15 @@
+{
+  "repo": "abpframework/abp",
+  "sha": "e402e7e305002ebdd3a5befef743c65bd9ac9c92",
+  "role": "greenfield",
+  "tool": "none",
+  "status": "ok",
+  "detail": "init's proposal cruises back with exit 0; the fixture is unchanged",
+  "incumbent": null,
+  "rulebearing": {
+    "wall_seconds": 6.72,
+    "max_rss_kb": 1190088,
+    "exit_code": 0,
+    "fastest_seconds": 6.67
+  }
+}
