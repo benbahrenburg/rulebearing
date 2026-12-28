@@ -2,7 +2,7 @@
 
 An import into a package goes through the package's `src/index.ts`.
 
-- Plan: [plan 0005, Step 3](../../../docs/plans/pending/0005-guard-catalogue.md#step-3-the-convention-recipes-5a)
+- Plan: [plan 0005, Step 3](../../../docs/plans/implemented/0005-guard-catalogue.md#step-3-the-convention-recipes-5a)
 - Source: the guard cookbook ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-RULE-10](../../../docs/prd.md#fr-rule-10)
 

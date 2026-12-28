@@ -1,7 +1,7 @@
 //! `extends: rulebearing:quality` alone: each of its rules fires on the guard catalogue's graph for
 //! that guard, none is vacuous there, and its examples and lint are clean.
 //!
-//! - Plan: [plan 0005, Step 7](../../../docs/plans/pending/0005-guard-catalogue.md#step-7-the-preset-decision-and-if-taken-rulebearingquality-5c)
+//! - Plan: [plan 0005, Step 7](../../../docs/plans/implemented/0005-guard-catalogue.md#step-7-the-preset-decision-and-if-taken-rulebearingquality-5c)
 //! - Decisions: [ADR-0086](../../../docs/adr/0086-rulebearing-quality-is-an-opt-in-preset.md),
 //!   [ADR-0007](../../../docs/adr/0007-vacuous-rules-fail-by-default.md)
 //! - Requirements: [FR-CFG-06](../../../docs/prd.md#fr-cfg-06), [FR-REACH-04](../../../docs/prd.md#fr-reach-04)

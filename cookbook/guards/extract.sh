@@ -11,7 +11,7 @@
 #   cookbook/guards/extract.sh
 #
 # The binary is $RB, or target/release/rulebearing. Needs jq and the .NET SDK 10.
-# Plan: docs/plans/pending/0005-guard-catalogue.md, Step 8. Requirements:
+# Plan: docs/plans/implemented/0005-guard-catalogue.md, Step 8. Requirements:
 # docs/prd.md#fr-rule-03, docs/prd.md#fr-rule-04, docs/prd.md#fr-rule-05.
 # Decision: docs/adr/0011-read-dotnet-assemblies-not-source.md.
 set -euo pipefail

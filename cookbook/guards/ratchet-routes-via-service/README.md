@@ -2,7 +2,7 @@
 
 A count of edges that may only fall. Route files reach the database through the service layer, and the direct edges that remain are counted against a budget file.
 
-- Plan: [plan 0005, Step 4](../../../docs/plans/pending/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
+- Plan: [plan 0005, Step 4](../../../docs/plans/implemented/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
 - Source: the guard cookbook's budgets and exceptions section ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-RULE-06](../../../docs/prd.md#fr-rule-06)
 - Decision: [ADR-0029](../../../docs/adr/0029-ratchets-enforced-by-cruise-and-reported-in-the-summary.md)

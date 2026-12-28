@@ -1,6 +1,6 @@
 # Which quality guards become a preset
 
-The measurements behind [ADR-0086](../../docs/adr/0086-rulebearing-quality-is-an-opt-in-preset.md). Six quality guards of the catalogue are not in `rulebearing:recommended`. Each was run without its layout-specific paths over the three layer 5 oracles, to see whether it could ship as a bundled rule ([plan 0005, Step 7](../../docs/plans/pending/0005-guard-catalogue.md#step-7-the-preset-decision-and-if-taken-rulebearingquality-5c)).
+The measurements behind [ADR-0086](../../docs/adr/0086-rulebearing-quality-is-an-opt-in-preset.md). Six quality guards of the catalogue are not in `rulebearing:recommended`. Each was run without its layout-specific paths over the three layer 5 oracles, to see whether it could ship as a bundled rule ([plan 0005, Step 7](../../docs/plans/implemented/0005-guard-catalogue.md#step-7-the-preset-decision-and-if-taken-rulebearingquality-5c)).
 
 A guard qualifies if it is never vacuous on the three oracles and needs no path that only the repository knows.
 

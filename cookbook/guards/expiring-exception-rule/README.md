@@ -2,7 +2,7 @@
 
 A temporary rule with an owner and a date. Until the date it is an ordinary rule; the day after, the run fails until someone deletes or renews it.
 
-- Plan: [plan 0005, Step 4](../../../docs/plans/pending/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
+- Plan: [plan 0005, Step 4](../../../docs/plans/implemented/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
 - Source: the guard cookbook's budgets and exceptions section ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-CFG-07](../../../docs/prd.md#fr-cfg-07)
 - Decisions: [ADR-0030](../../../docs/adr/0030-the-reporter-decides-the-error-count-exit.md), [ADR-0031](../../../docs/adr/0031-a-saved-result-carries-what-the-exit-code-counts.md)

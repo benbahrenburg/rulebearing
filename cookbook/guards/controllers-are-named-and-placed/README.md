@@ -2,7 +2,7 @@
 
 A class that derives from `ControllerBase` ends in `Controller` and lives in the controllers namespace.
 
-- Plan: [plan 0005, Step 8](../../../docs/plans/pending/0005-guard-catalogue.md#step-8-the-element-slice-and-diagram-recipes-5d-after-wave-2s-engine)
+- Plan: [plan 0005, Step 8](../../../docs/plans/implemented/0005-guard-catalogue.md#step-8-the-element-slice-and-diagram-recipes-5d-after-wave-2s-engine)
 - Source: the guard cookbook ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-RULE-03](../../../docs/prd.md#fr-rule-03)
 

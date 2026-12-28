@@ -1,8 +1,8 @@
 //! The guard catalogue's files against the schemas they claim to follow.
 //!
-//! - Plan: [plan 0005 § 1.3](../../../docs/plans/pending/0005-guard-catalogue.md#13-requirements-traceability)
+//! - Plan: [plan 0005 § 1.3](../../../docs/plans/implemented/0005-guard-catalogue.md#13-requirements-traceability)
 //!   (the skeleton validates against `schema/config-v1.json`; each converted file against
-//!   dependency-cruiser's) and [§ 1.9](../../../docs/plans/pending/0005-guard-catalogue.md#19-risks)
+//!   dependency-cruiser's) and [§ 1.9](../../../docs/plans/implemented/0005-guard-catalogue.md#19-risks)
 //!   (a graph that drifts from what an extractor writes)
 //! - Decisions: [ADR-0004](../../../docs/adr/0004-graph-document-is-cruise-result-superset.md),
 //!   [ADR-0005](../../../docs/adr/0005-native-config-superset-and-compat.md)

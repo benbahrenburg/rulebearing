@@ -2,7 +2,7 @@
 
 Production code never imports a test, a fixture or a mock.
 
-- Plan: [plan 0005, Step 2](../../../docs/plans/pending/0005-guard-catalogue.md#step-2-the-code-quality-recipes-5a)
+- Plan: [plan 0005, Step 2](../../../docs/plans/implemented/0005-guard-catalogue.md#step-2-the-code-quality-recipes-5a)
 - Source: the guard cookbook ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-RULE-01](../../../docs/prd.md#fr-rule-01)
 

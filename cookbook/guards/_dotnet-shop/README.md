@@ -2,7 +2,7 @@
 
 Source for the graphs of the element, slice and diagram recipes. [`extract.sh`](../extract.sh) builds each project and extracts its assembly; the graphs are committed in the fixtures, so running a recipe needs no .NET SDK.
 
-- Plan: [plan 0005, Step 8](../../../docs/plans/pending/0005-guard-catalogue.md#step-8-the-element-slice-and-diagram-recipes-5d-after-wave-2s-engine)
+- Plan: [plan 0005, Step 8](../../../docs/plans/implemented/0005-guard-catalogue.md#step-8-the-element-slice-and-diagram-recipes-5d-after-wave-2s-engine)
 - Decision: [ADR-0011](../../../docs/adr/0011-read-dotnet-assemblies-not-source.md)
 
 | Project | Recipe |

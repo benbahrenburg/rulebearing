@@ -6,7 +6,7 @@
 //! - Requirements: [NFR-DOC-01](../../docs/prd.md#nfr-doc-01), [NFR-QUAL-02](../../docs/prd.md#nfr-qual-02)
 //!
 //! [`guards_doc`] holds `docs/guards.md` to the guard catalogue's fixtures
-//! ([plan 0005, Step 5](../../docs/plans/pending/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)).
+//! ([plan 0005, Step 5](../../docs/plans/implemented/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)).
 //!
 //! Two jobs: [`doclinks`] checks that every relative link between documents and from a doc
 //! comment resolves, and the binary in `main.rs` is the one lint entry point for all four

@@ -42,7 +42,7 @@
 #
 # The binary is $RB, or target/release/rulebearing. Needs jq. Exits 1 on the first fixture that
 # differs, 2 on a usage error.
-# Plan: docs/plans/pending/0005-guard-catalogue.md, Steps 1 and 4. Requirements:
+# Plan: docs/plans/implemented/0005-guard-catalogue.md, Steps 1 and 4. Requirements:
 # docs/prd.md#fr-rule-01, docs/prd.md#fr-rule-06, docs/prd.md#fr-rule-09, docs/prd.md#fr-cfg-07.
 # Decisions: docs/adr/0008-exit-code-contract.md (the exit codes),
 # docs/adr/0021-agent-surface-cli-first.md (public commands only),
