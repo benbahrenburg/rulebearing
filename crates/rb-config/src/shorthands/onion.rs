@@ -73,6 +73,7 @@ pub fn layers(entry: &OnionShorthand) -> Result<LayersShorthand, ConfigError> {
         fix: entry.fix.clone(),
         severity: entry.severity,
         layers,
+        language: entry.language.clone(),
         considering: Some(entry.considering.clone().unwrap_or(Considering::All)),
         ignore_dependency: entry.ignore_dependency.clone(),
         complete: entry.complete,

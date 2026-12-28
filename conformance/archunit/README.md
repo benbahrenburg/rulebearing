@@ -9,7 +9,7 @@ ArchUnit's own tests are the specification for the Java element rules, slices, l
 | `graphs/archunit.json`, `graphs/jdk.json` | the fixtures extracted, and the 23 JDK types the rules name, so `rb-rules` never reads a class file ([ADR-0010](../../docs/adr/0010-crate-layout-and-extractor-boundary.md)) |
 | `ported/<TestClass>.yaml`, `diagrams/` | the cases, one file per upstream test class, and the PlantUML diagrams they name |
 | [ported.json](ported.json), [unported.json](unported.json) | the ratchet counts, and every rule with no case, with its reason |
-| `examples/` | ArchUnit's example projects compiled, their rules as configurations, and the violations its integration test expects |
+| `examples/` | ArchUnit's example projects compiled, their rules as configurations, and the violations its integration test expects; `examples/tests/` is the tests those rules come from, unchanged |
 | [scripts/port.sh](scripts/port.sh) | regenerates all of the above |
 | `tools/` | the recorder that runs inside ArchUnit's tests, and the scripts that turn a recording into cases |
 | `attribution/` | the measurement of how class files lead back to source files |
@@ -83,13 +83,21 @@ Two violations that ArchUnit reports are not reported here. The test names both,
 | `FrozenRulesTest.no_classes_should_depend_on_service` | `ServiceType` depends on itself | an enum's array of its own constants is not a dependency on another type |
 | `NamingConventionTest.controllers_should_be_suffixed` | `UseCaseOneThreeController$1` | `javac` makes this class for a `switch` over an enum; classes the compiler makes have no row ([ADR-0043](../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md)) |
 
+## The importer
+
+The same recordings hold `rulebearing import archunit` to account, in two ways:
+
+- **The example tests, imported.** `gate3_examples.rs` imports `examples/tests/`, ArchUnit's own Java, runs the rules it gets over the compiled classes and compares the violations with `examples/expected.json`. 64 of the 75 tests are imported and find exactly what ArchUnit finds. The other 11 are refused, and the test lists each with the reason the importer gives.
+- **The corpus.** `crates/rb-cli/tests/import_corpus_java.rs` looks for the Java of each ported element rule in ArchUnit's test sources, imports it and compares the result with the ported rule. 1063 of 1289 are found and every one is imported to its ported rule. The other 226 are built by the test in a way that leaves no chain with that description to find.
+
 ## Running it
 
 ```sh
 scripts/gate3-check.sh                                       # hashes, licences and counts
 cargo test -p rb-rules --test gate3 -- --nocapture           # every ported case
 cargo test -p rb-extract-java --test gate3_graphs            # the graphs are current
-cargo test -p rb-cli --test gate3_examples                   # the example projects
+cargo test -p rb-cli --test gate3_examples                   # the example projects, ported and imported
+cargo test -p rb-cli --test import_corpus_java -- --nocapture # ArchUnit's own tests, imported
 scripts/conformance-ratchet.sh 3                             # the unported count did not grow
 JAVA_HOME=<a JDK 21> conformance/archunit/scripts/port.sh    # regenerate; on a PIN bump or a change to tools/
 ```

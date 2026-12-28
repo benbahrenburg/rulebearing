@@ -22,11 +22,13 @@ use std::error::Error;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+mod element_form;
+
+use element_form::{normal, normal_selector};
 use rb_cli::cmd::import::archunit::{Chain, Expect, Mapped, Program, Root};
 use rb_cli::cmd::import::csharp;
 use rb_cli::cmd::import::types::Index;
 use rb_cli::cmd::import::yaml::Node;
-use rb_config::elements::{Concept, Expr, Objects, Operand, Selector};
 use rb_model::GraphDocument;
 use serde_json::{Value, json};
 
@@ -162,51 +164,6 @@ fn helper_fields(chain: &str, types: &BTreeMap<String, Vec<String>>) -> String {
         }
     }
     fields
-}
-
-/// An expression with `all` inside `all` and `any` inside `any` flattened (both fold orders
-/// mean the same), and an assembly named by its simple name (`resideInAssembly` matches either).
-fn normal(expr: &Expr) -> Expr {
-    let flat = |items: &[Expr], any: bool| {
-        let mut out = Vec::new();
-        for item in items.iter().map(normal) {
-            match item {
-                Expr::Any(inner) if any => out.extend(inner),
-                Expr::All(inner) if !any => out.extend(inner),
-                other => out.push(other),
-            }
-        }
-        out
-    };
-    match expr {
-        Expr::All(items) => Expr::All(flat(items, false)),
-        Expr::Any(items) => Expr::Any(flat(items, true)),
-        Expr::Not(inner) => Expr::Not(Box::new(normal(inner))),
-        Expr::Test(test) => {
-            let mut test = test.clone();
-            test.operand = match &test.operand {
-                Operand::Names(names) if test.concept == Concept::ResideInAssembly => {
-                    Operand::Names(
-                        names
-                            .iter()
-                            .map(|n| n.split(',').next().unwrap_or(n).to_owned())
-                            .collect(),
-                    )
-                }
-                Operand::Objects(Objects::Selector(selector)) => {
-                    Operand::Objects(Objects::Selector(Box::new(normal_selector(selector))))
-                }
-                other => other.clone(),
-            };
-            Expr::Test(test)
-        }
-    }
-}
-
-fn normal_selector(selector: &Selector) -> Selector {
-    let mut selector = selector.clone();
-    selector.where_ = selector.where_.as_ref().map(normal);
-    selector
 }
 
 /// The ported rule and the imported body as parsed element rules, compared on what they select

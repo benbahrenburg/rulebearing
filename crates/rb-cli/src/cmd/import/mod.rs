@@ -5,6 +5,7 @@
 //!   ("migration is a command, not a rewrite")
 //! - Plan: [Wave 2, Step 11](../../../../../docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#211-step-11-the-three-importers-and-oracle-agreement-2f),
 //!   and the decision rule "How `import archunit` reads C#" in [§ 1.7](../../../../../docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#17-decisions-this-wave-must-make)
+//!   and [0006, Step 8](../../../../../docs/plans/pending/0006-java-archunit.md#step-8-import-archunit-for-java-archunitproperties-the-freeze-store-6e) for Java
 //! - Decisions: [ADR-0005](../../../../../docs/adr/0005-native-config-superset-and-compat.md),
 //!   [ADR-0006](../../../../../docs/adr/0006-embedded-quickjs-config-evaluator.md) (`ESLint` configurations
 //!   are evaluated in the sandbox), [ADR-0013](../../../../../docs/adr/0013-ruff-parser-for-python.md)
@@ -13,6 +14,7 @@
 //! | Module | Reads |
 //! | --- | --- |
 //! | [`archunit`] | ArchUnitNET and NetArchTest test projects (C#, through `tree-sitter-c-sharp`) |
+//! | [`java`] | `ArchUnit` tests (Java, through `tree-sitter-java`), `archunit.properties` and the store of frozen violations |
 //! | [`import_linter`] | `.importlinter`, `setup.cfg`, `pyproject.toml` |
 //! | [`eslint`] | flat and legacy `ESLint` configurations |
 //! | [`yaml`] | (writes) the ordered, commented YAML every importer produces |
@@ -27,14 +29,15 @@ pub mod archunit;
 pub mod csharp;
 pub mod eslint;
 pub mod import_linter;
+pub mod java;
 pub mod netarchtest;
 pub mod pattern;
 pub mod types;
 pub mod yaml;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-use clap::{Args, Subcommand};
+use clap::{Args, Subcommand, ValueEnum};
 use rb_config::load::LoadOptions;
 use rb_config::read::Syntax;
 use thiserror::Error;
@@ -48,7 +51,8 @@ pub const SCHEMA: &str = "https://benbahrenburg.github.io/rulebearing/schema/con
 /// `import`.
 #[derive(Debug, Clone, Subcommand)]
 pub enum ImportCommand {
-    /// ArchUnitNET and NetArchTest tests (C#) as element and slice rules, the C# kept as comments
+    /// ArchUnit (Java), ArchUnitNET and NetArchTest (C#) tests as rules, their source kept as
+    /// comments
     Archunit(ArchunitArgs),
     /// import-linter contracts (.importlinter, setup.cfg, pyproject.toml) as rules
     #[command(name = "import-linter")]
@@ -57,20 +61,36 @@ pub enum ImportCommand {
     Eslint(FromArgs),
 }
 
+/// The language of the tests `import archunit` reads.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+pub enum TestLanguage {
+    /// ArchUnit
+    Java,
+    /// ArchUnitNET and NetArchTest
+    Csharp,
+}
+
 /// `import archunit`.
 #[derive(Debug, Clone, Args)]
 pub struct ArchunitArgs {
-    /// The directory of C# test files to read
+    /// The directory of Java or C# test files to read
     #[arg(value_name = "DIR")]
     pub dir: String,
-    /// More directories whose C# declarations resolve `typeof(X)` (default: the solution folder
-    /// above DIR, the nearest one holding a .sln or .slnx, else DIR itself)
+    /// The language of the tests (default: the one DIR holds files of)
+    #[arg(long, value_name = "LANGUAGE")]
+    pub language: Option<TestLanguage>,
+    /// More directories whose declarations resolve the names a test uses (default: for C# the
+    /// solution folder above DIR, the nearest one holding a .sln or .slnx; for Java the outermost
+    /// folder above DIR with a Maven or Gradle build; else DIR itself)
     #[arg(long, value_name = "DIR")]
     pub sources: Vec<String>,
     /// A saved cruise result whose code layer names the types a test refers to, the referenced
     /// ones included, for types no source read declares (a package's interfaces)
     #[arg(long, value_name = "FILE")]
     pub graph: Option<String>,
+    /// The archunit.properties of Java tests (default: the one in src/test/resources beside DIR)
+    #[arg(long, value_name = "FILE")]
+    pub properties: Option<String>,
     /// Write the configuration to FILE instead of stdout
     #[arg(long, value_name = "FILE")]
     pub out: Option<String>,
@@ -172,13 +192,68 @@ fn archunit_command(ctx: &Context<'_>, args: &ArchunitArgs) -> Result<yaml::Docu
             args.dir
         )));
     }
-    let sources: Vec<_> = args.sources.iter().map(|s| ctx.resolve(s)).collect();
-    archunit::import(&archunit::Request {
-        dir,
-        shown: pattern::relative(&args.dir),
-        sources,
-        graph: args.graph.as_ref().map(|g| ctx.resolve(g)),
-        cwd: ctx.cwd.clone(),
+    let shown = pattern::relative(&args.dir);
+    let sources: Vec<PathBuf> = args.sources.iter().map(|s| ctx.resolve(s)).collect();
+    let graph = args.graph.as_ref().map(|g| ctx.resolve(g));
+    let language = match args.language {
+        Some(language) => language,
+        None => language_of(&dir, &shown)?,
+    };
+    match language {
+        TestLanguage::Java => java::import(&java::Request {
+            dir,
+            shown,
+            sources,
+            graph,
+            properties: args.properties.as_ref().map(|p| ctx.resolve(p)),
+            written: args
+                .out
+                .as_ref()
+                .filter(|out| *out != "-")
+                .and_then(|out| ctx.resolve(out).parent().map(Path::to_path_buf))
+                .unwrap_or_else(|| ctx.cwd.clone()),
+            cwd: ctx.cwd.clone(),
+        }),
+        TestLanguage::Csharp if args.properties.is_some() => Err(ImportError::Invalid(
+            "--properties names ArchUnit's archunit.properties, which C# tests do not have".into(),
+        )),
+        TestLanguage::Csharp => archunit::import(&archunit::Request {
+            dir,
+            shown,
+            sources,
+            graph,
+            cwd: ctx.cwd.clone(),
+        }),
+    }
+}
+
+/// The language of the files a directory holds.
+fn language_of(dir: &Path, shown: &str) -> Result<TestLanguage, ImportError> {
+    match (
+        java::walk(dir).is_empty(),
+        types::walk(dir, "cs").is_empty(),
+    ) {
+        (false, true) => Ok(TestLanguage::Java),
+        (true, false) => Ok(TestLanguage::Csharp),
+        (false, false) => Err(ImportError::Invalid(format!(
+            "{shown} holds Java and C#; say which to read with --language java or --language csharp"
+        ))),
+        (true, true) => Err(ImportError::Invalid(format!(
+            "{shown} holds no .java or .cs file"
+        ))),
+    }
+}
+
+/// A saved cruise result.
+fn graph_document(graph: &Path) -> Result<rb_model::GraphDocument, ImportError> {
+    let shown = graph.to_string_lossy().into_owned();
+    let text = std::fs::read_to_string(graph).map_err(|e| ImportError::Read {
+        file: shown.clone(),
+        reason: e.to_string(),
+    })?;
+    serde_json::from_str(&text).map_err(|e| ImportError::Parse {
+        file: shown,
+        reason: e.to_string(),
     })
 }
 

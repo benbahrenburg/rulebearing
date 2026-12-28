@@ -654,6 +654,33 @@ fn the_same_keys_read_a_dotnet_graph() -> Result<()> {
     Ok(())
 }
 
+/// A member the code layer does not list is where the type it is called on is, and one of the JDK
+/// is in no file.
+#[test]
+fn a_member_outside_the_run_is_in_the_file_of_its_owner() -> Result<()> {
+    let mut document = graph(SHOP)?;
+    let code = document.code.as_mut().ok_or("no code layer")?;
+    let mut access = code.accesses.first().ok_or("no access")?.clone();
+    access.from = "com.shop.plain.Plain.<init>()".into();
+    access.to = "com.shop.core.Order.unlisted".into();
+    code.accesses.push(access.clone());
+    access.to = "java.lang.System.out".into();
+    code.accesses.push(access);
+    let accessing = |name: &str, path: &str| -> Result<Vec<String>> {
+        let one = json!({ "all": [{ "haveFullName": name }, { "resideInPathMatching": path }] });
+        satisfying(
+            &document,
+            &json!({ "kind": "type" }),
+            &json!({ "accessAny": { "kind": "field", "where": one } }),
+        )
+    };
+    let unlisted = "com.shop.core.Order.unlisted";
+    assert_eq!(accessing(unlisted, "core/Order[.]java$")?, ["Plain"]);
+    assert_eq!(accessing(unlisted, "plain/")?, [""; 0]);
+    assert_eq!(accessing("java.lang.System.out", "")?, [""; 0]);
+    Ok(())
+}
+
 /// A member of the JDK or a library is known by its name, its owner, its parameters and what it
 /// is; a test on anything else holds for none, and neither does its negation.
 #[test]

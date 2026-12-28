@@ -282,6 +282,8 @@ pub enum Concept {
     OnlyHaveDependents,
     TransitivelyDependOn,
     DependOnUpperPackages,
+    // Rulebearing's own (ADR-0088): the path of the source file.
+    ResideInPathMatching,
 }
 
 /// Every concept: its canonical name (the key with `are` / `be` and the negation removed), its
@@ -795,6 +797,12 @@ pub const VOCABULARY: &[(&str, Concept, ValueKind, bool)] = &[
         "dependOnUpperPackages",
         Concept::DependOnUpperPackages,
         ValueKind::Flag,
+        true,
+    ),
+    (
+        "resideInPathMatching",
+        Concept::ResideInPathMatching,
+        ValueKind::Pattern,
         true,
     ),
 ];

@@ -1,0 +1,318 @@
+# Imported from src/test/java by `rulebearing import archunit`.
+# Each rule is preceded by the Java it came from; a rule that cannot be translated is kept, commented out, with the reason.
+# 17 rules read: 14 imported, 3 commented out (1 for the test's own Java, 1 ignored upstream).
+# 1 tests check no rule (they check the architecture in Java) and stay, commented out.
+# 4 frozen violations read from src/test/resources/frozen. An exception names a class or a member, so it covers every violation of the rule by it, where ArchUnit freezes each line.
+# The store also has a rule not found here: classes should be tidy
+# Some tests leave test classes out and some do not; here all rules read the same classes, which is not what these rules' tests do: layers, onion, free-of-cycles.
+# No equivalent for these settings of src/test/resources/archunit.properties: cycles.maxNumberToDetect=50, freeze.store.default.allowStoreUpdate=false
+$schema: https://benbahrenburg.github.io/rulebearing/schema/config-v1.json
+languages:
+  java:
+    packages: [com.shop..]
+options:
+  knownViolations:
+    - type: element
+      to: com.shop.domain.Order
+      rule:
+        name: nothing-uses-the-data
+        severity: error
+      reason: frozen
+    - type: element
+      to: com.shop.domain.Order$Line
+      rule:
+        name: nothing-uses-the-data
+        severity: error
+      reason: frozen
+rules:
+  elements:
+    # noClasses().that().resideInAPackage("..domain..")
+    #   .should().dependOnClassesThat().resideInAnyPackage(WEB, "..data..").because("the domain is " + "the centre")
+    #   @ArchTest   [ArchitectureTest.java:37]
+    - name: domain-does-not-know-the-web
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:37"
+      because: "the domain is the centre"
+      select:
+        kind: type
+        language: java
+        where:
+          all:
+            - doNotResideInPathMatching: "(^|/)src/test/"
+            - resideInPackage: "..domain.."
+      should:
+        not:
+          dependOnAny:
+            kind: type
+            language: java
+            where:
+              resideInPackage: ["..web..", "..data.."]
+    # priority(Priority.HIGH).classes().that().implement(OrderRepository.class).or().haveSimpleNameEndingWith("Repository")
+    #   .should().resideInAPackage("..data..").andShould().notBePublic().as("Repositories live in the data package").allowEmptyShould(true)
+    #   @ArchTest   [ArchitectureTest.java:43]
+    - name: repositories-live-in-the-data-package
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:43"
+      priority: high
+      allowEmpty: true
+      select:
+        kind: type
+        language: java
+        where:
+          all:
+            - doNotResideInPathMatching: "(^|/)src/test/"
+            - any:
+                - all:
+                    - implementInterface:
+                        kind: type
+                        language: java
+                        where:
+                          haveFullName: com.shop.data.OrderRepository
+                    - areNotInterfaces: true
+                - haveNameEndingWith: Repository
+      should:
+        all:
+          - resideInPackage: "..data.."
+          - notBePublic: true
+    # fields().that().areNotStatic().and().areDeclaredInClassesThat().resideOutsideOfPackage("..dto..")
+    #   .should().bePrivate().orShould().haveModifier(JavaModifier.PROTECTED)
+    #   @ArchTest   [ArchitectureTest.java:49]
+    - name: fields-are-private
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:49"
+      select:
+        kind: field
+        language: java
+        where:
+          all:
+            - areDeclaredIn:
+                kind: type
+                language: java
+                where:
+                  doNotResideInPathMatching: "(^|/)src/test/"
+            - all:
+                - areNotStatic: true
+                - areDeclaredIn:
+                    kind: type
+                    language: java
+                    where:
+                      doNotResideInPackage: "..dto.."
+      should:
+        any:
+          - bePrivate: true
+          - haveModifier: [protected]
+    # classes().that().areAnnotatedWith(Table.class)
+    #   .should().onlyBeAccessed().byClassesThat(resideInAPackage("..data..").or(simpleNameEndingWith("Job")))
+    #   @ArchTest   [ArchitectureTest.java:54]
+    - name: tables
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:54"
+      select:
+        kind: type
+        language: java
+        where:
+          all:
+            - doNotResideInPathMatching: "(^|/)src/test/"
+            - haveAnyAttributes:
+                kind: type
+                language: java
+                where:
+                  haveFullName: com.shop.data.Table
+      should:
+        onlyBeAccessedBy:
+          kind: type
+          language: java
+          where:
+            any:
+              - resideInPathMatching: "(^|/)src/test/"
+              - any:
+                  - resideInPackage: "..data.."
+                  - haveNameEndingWith: Job
+    # NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING
+    #   @ArchTest   [ArchitectureTest.java:58]
+    - name: logging
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:58"
+      because: "a project that logs through SLF4J or Log4j configures its loggers in one place"
+      fix: "Declare the logger with the logging API the project uses (SLF4J, Log4j) instead of java.util.logging."
+      select:
+        kind: type
+        language: java
+        where:
+          doNotResideInPathMatching: "(^|/)src/test/"
+      should:
+        notAccessField:
+          mode: set
+          field:
+            kind: field
+            language: java
+            where:
+              haveType:
+                kind: type
+                language: java
+                where:
+                  resideInPackage: java.util.logging..
+    # classes()
+    #   .should().beTopLevelClasses()
+    #   @ArchTest   [ArchitectureTest.java:81]
+    # ignored upstream
+    # - name: switched-off
+    #   comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:81"
+    #   select:
+    #     kind: type
+    #     language: java
+    #     where:
+    #       doNotResideInPathMatching: "(^|/)src/test/"
+    #   should:
+    #     beTopLevelClasses: true
+    # classes().that(new DescribedPredicate<JavaClass>("are big") { @Override public boolean test(JavaClass input) { return input.getMethods().size() > 10; } })
+    #   .should().bePackagePrivate()
+    #   @ArchTest   [ArchitectureTest.java:87]
+    # stays in ArchUnit: the test's own Java, `new DescribedPredicate<JavaClass>("are big") { @Override public boolean test(JavaClass input) { retu…`
+    # - name: own-predicate
+    #   comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:87"
+    # notNamed("doIt")
+    #   check(classes)   [ArchitectureTest.java:96]
+    - name: methods-are-called-what-they-do
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:96"
+      select:
+        kind: method
+        language: java
+        where:
+          all:
+            - areDeclaredIn:
+                kind: type
+                language: java
+                where:
+                  doNotResideInPathMatching: "(^|/)src/test/"
+            - areNoConstructors: true
+      should:
+        notHaveNameMatching: "^(?:doIt)$"
+    # notNamed("run\\d+(?=x)")
+    #   check(classes)   [ArchitectureTest.java:97]
+    # not imported: `run\d+(?=x)` is a pattern the linear-time engine does not run
+    # - name: methods-are-called-what-they-do-2
+    #   comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:97"
+    # freeze(noClasses()
+    #   .should().dependOnClassesThat().resideInAPackage("..data.."))
+    #   check(classes)   [FrozenTest.java:24]
+    # frozen with 4 violations: 3 are 2 entries of options.knownViolations
+    #   not read: the data is used by something the test worked out itself
+    - name: nothing-uses-the-data
+      comment: "imported from src/test/java/com/shop/architecture/FrozenTest.java:24"
+      select:
+        kind: type
+        language: java
+        where:
+          resideInPackage: com.shop.domain..
+      should:
+        not:
+          dependOnAny:
+            kind: type
+            language: java
+            where:
+              resideInPackage: "..data.."
+    # freeze(noClasses()
+    #   .should().bePublic().as("Nothing is public"))
+    #   check(classes)   [FrozenTest.java:29]
+    # frozen, but the store has no rule of this description
+    - name: nothing-is-public
+      comment: "imported from src/test/java/com/shop/architecture/FrozenTest.java:29"
+      select:
+        kind: type
+        language: java
+        where:
+          resideInPackage: com.shop.domain..
+      should:
+        not:
+          bePublic: true
+    # com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes().that().belongToAnyOf(Order.class)
+    #   .should().onlyHaveDependentClassesThat().resideInAPackage("..web..")
+    #   check(classes)   [FrozenTest.java:34]
+    - name: only-the-web-uses-orders
+      comment: "imported from src/test/java/com/shop/architecture/FrozenTest.java:34"
+      select:
+        kind: type
+        language: java
+        where:
+          all:
+            - resideInPackage: com.shop.domain..
+            - belongToAnyOf:
+                kind: type
+                language: java
+                where:
+                  haveFullName: com.shop.domain.Order
+      should:
+        onlyHaveDependents:
+          kind: type
+          language: java
+          where:
+            any:
+              - not:
+                  resideInPackage: com.shop.domain..
+              - resideInPackage: "..web.."
+    # classes().that().haveNameMatching(".*Controller")
+    #   .should().resideInAPackage("com.shop.web..")
+    #   @ArchTest   [NamingRules.java:10]
+    #   taken in by ArchitectureTest.naming
+    - name: controllers
+      comment: "imported from src/test/java/com/shop/architecture/NamingRules.java:10"
+      select:
+        kind: type
+        language: java
+        where:
+          all:
+            - doNotResideInPathMatching: "(^|/)src/test/"
+            - haveFullNameMatching: "^(?:.*Controller)$"
+      should:
+        resideInPackage: com.shop.web..
+    # there_are_not_too_many()   [ArchitectureTest.java:105]
+    # stays in ArchUnit: the test checks the architecture in Java, not with a rule
+    # - name: there-are-not-too-many
+    #   comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:105"
+  slices:
+    # slices().matching("com.shop.(*)..")
+    #   .should().beFreeOfCycles()
+    #   @ArchTest   [ArchitectureTest.java:73]
+    - name: free-of-cycles
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:73"
+      matching: "com.shop.(*).."
+      should: beFreeOfCycles
+  layers:
+    # layeredArchitecture().consideringOnlyDependenciesInLayers().layer("Web").definedBy(WEB).layer("Data").definedBy("..data..").whereLayer("Web").mayNotBeAccessedByAnyLayer().ignoreDependency(OrderRepository.class, Order.class)
+    #   @ArchTest   [ArchitectureTest.java:61]
+    - name: layers
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:61"
+      language: java
+      layers:
+        - name: Web
+          package: "..web.."
+          mayNotBeAccessedByAnyLayer: true
+        - name: Data
+          package: "..data.."
+      considering: layers
+      ignoreDependency:
+        - from: "^com\\.shop\\.data\\.OrderRepository$"
+          to: "^com\\.shop\\.domain\\.Order$"
+  onion:
+    # onionArchitecture().domainModels("..domain..").applicationServices("..app..").adapter("web", WEB).withOptionalLayers(true)
+    #   @ArchTest   [ArchitectureTest.java:68]
+    - name: onion
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:68"
+      language: java
+      domainModels:
+        package: "..domain.."
+      applicationServices:
+        package: "..app.."
+      adapters:
+        web:
+          package: "..web.."
+      optional: true
+  diagrams:
+    # classes()
+    #   .should(adhereToPlantUmlDiagram(ArchitectureTest.class.getResource("shop.puml"), consideringOnlyDependenciesInDiagram()))
+    #   @ArchTest   [ArchitectureTest.java:76]
+    - name: diagram
+      comment: "imported from src/test/java/com/shop/architecture/ArchitectureTest.java:76"
+      select:
+        kind: type
+        language: java
+        where:
+          doNotResideInPathMatching: "(^|/)src/test/"
+      adhereTo: src/test/resources/com/shop/architecture/shop.puml
+      considering: diagram
