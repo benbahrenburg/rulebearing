@@ -8,18 +8,20 @@
 //! - Requirement: [FR-CFG-05](../../../docs/prd.md#fr-cfg-05)
 //!
 //! Both work on one file as written, not on the merged result of its `extends` chain, so a
-//! converted file still extends what it extended. dependency-cruiser to native moves the rule
+//! converted file still extends what it extended. The chain is read only to see which sides of a
+//! rule it supplies. dependency-cruiser to native moves the rule
 //! lists under `rules.dependencies` and changes nothing else; native to dependency-cruiser
 //! substitutes `defines`, expands the shorthands, and drops what dependency-cruiser has no place
 //! for, listing every drop.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
 use serde_json::{Map, Value};
 
 use crate::normalize::{CROSS_LANGUAGE_KEYS, EDGE_KEYS, GRAPH_KEY, NATIVE_RULE_KEYS};
-use crate::{ConfigError, defines, native, shorthands};
+use crate::{ConfigError, LoadOptions, defines, extends, load, native, shorthands};
 
 /// Something native-to-dependency-cruiser conversion left out.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,6 +46,7 @@ pub fn to_dependency_cruiser(
     base_dir: &Path,
 ) -> Result<(Map<String, Value>, Vec<Dropped>), ConfigError> {
     let mut canonical = native::to_canonical(native_file)?;
+    let inherited = Inherited::read(&canonical, base_dir)?;
     let mut dropped = Vec::new();
     if canonical.contains_key("defines") {
         defines::apply_defines(&mut canonical, base_dir)?;
@@ -129,10 +132,77 @@ pub fn to_dependency_cruiser(
                         });
                     }
                 }
+                write_required_sides(rule, list, &inherited, &mut dropped);
             }
         }
     }
     Ok((canonical, dropped))
+}
+
+/// The keys the files in `extends` give each named rule, by list and name; `None` when one of
+/// them cannot be read here.
+struct Inherited(Option<BTreeMap<(String, String), BTreeSet<String>>>);
+
+impl Inherited {
+    fn read(canonical: &Map<String, Value>, base_dir: &Path) -> Result<Self, ConfigError> {
+        let mut keys: BTreeMap<_, BTreeSet<String>> = BTreeMap::new();
+        for spec in extends::entries(canonical)? {
+            let Ok((base, _)) = load::merged_after(&spec, base_dir, &LoadOptions::default(), &[])
+            else {
+                return Ok(Self(None));
+            };
+            for list in ["forbidden", "required"] {
+                let rules = base.get(list).and_then(Value::as_array);
+                for rule in rules.into_iter().flatten().filter_map(Value::as_object) {
+                    if let Some(name) = rule.get("name").and_then(Value::as_str) {
+                        keys.entry((list.to_owned(), name.to_owned()))
+                            .or_default()
+                            .extend(rule.keys().cloned());
+                    }
+                }
+            }
+        }
+        Ok(Self(Some(keys)))
+    }
+}
+
+/// Writes the sides the native format lets a rule leave out and dependency-cruiser's schema
+/// requires. `{}` selects what an absent side does, so nothing is dropped and nothing is reported.
+///
+/// dependency-cruiser merges a named rule over the one it extends key by key, so a side the
+/// extended rule has is left to it: `{}` there would replace it and match everything.
+fn write_required_sides(
+    rule: &mut Map<String, Value>,
+    list: &str,
+    inherited: &Inherited,
+    dropped: &mut Vec<Dropped>,
+) {
+    let name = rule.get("name").and_then(Value::as_str).unwrap_or_default();
+    // `allowed` entries and unnamed rules are never merged.
+    let merges = list != "allowed" && !name.is_empty();
+    let key = (list.to_owned(), name.to_owned());
+    let from_base = inherited.0.as_ref().and_then(|keys| keys.get(&key));
+    let has = |rule: &Map<String, Value>, side: &str| {
+        rule.contains_key(side) || (merges && from_base.is_some_and(|keys| keys.contains(side)))
+    };
+    let sides: &[&str] = match list {
+        "required" => &["to"],
+        _ if has(rule, "module") => &["from"],
+        _ => &["from", "to"],
+    };
+    for side in sides {
+        if has(rule, side) {
+            continue;
+        }
+        if merges && inherited.0.is_none() {
+            dropped.push(Dropped {
+                at: format!("{list}[{}].{side}", key.1),
+                reason: "absent here, and `extends` cannot be read to see whether it has the rule; dependency-cruiser refuses the rule if neither file has it, so write `{}` for every module".into(),
+            });
+            continue;
+        }
+        rule.insert((*side).to_owned(), Value::Object(Map::new()));
+    }
 }
 
 /// Leaves out the rule families and the list dependency-cruiser has no key for, by name, so that
@@ -431,6 +501,141 @@ mod tests {
                 "options.knownViolations[2].owner",
                 "options.knownViolations[2].reason"
             ]
+        );
+        Ok(())
+    }
+
+    /// dependency-cruiser's schema requires `module` and `from` of a dependents rule, `module` and
+    /// `to` of a `required` one, and `from` and `to` of every other.
+    #[test]
+    fn a_side_left_out_is_written_empty_where_dependency_cruiser_requires_it()
+    -> Result<(), ConfigError> {
+        let native_file = object(json!({ "rules": { "dependencies": {
+            "forbidden": [
+                { "name": "hub", "module": { "path": "^src/", "numberOfDependentsMoreThan": 40 } },
+                { "name": "cycle", "to": { "circular": true } },
+                { "name": "orphan", "from": { "orphan": true } },
+                { "name": "kept", "module": { "numberOfDependentsLessThan": 2 }, "from": { "path": "^a" } }
+            ],
+            "allowed": [{ "from": { "path": "^a" } }],
+            "required": [{ "name": "r", "module": { "path": "^m" } }]
+        } } }));
+        let (dc, dropped) = to_dependency_cruiser(&native_file, Path::new("."))?;
+        assert!(dropped.is_empty(), "{dropped:?}");
+        assert_eq!(
+            Value::Object(dc),
+            json!({
+                "forbidden": [
+                    { "name": "hub", "module": { "path": "^src/", "numberOfDependentsMoreThan": 40 }, "from": {} },
+                    { "name": "cycle", "from": {}, "to": { "circular": true } },
+                    { "name": "orphan", "from": { "orphan": true }, "to": {} },
+                    { "name": "kept", "module": { "numberOfDependentsLessThan": 2 }, "from": { "path": "^a" } }
+                ],
+                "allowed": [{ "from": { "path": "^a" }, "to": {} }],
+                "required": [{ "name": "r", "module": { "path": "^m" }, "to": {} }]
+            })
+        );
+        Ok(())
+    }
+
+    /// A patch of an extended rule keeps that rule's sides: `{}` would replace them.
+    #[test]
+    fn a_side_the_extended_rule_has_is_left_to_it() -> Result<(), Box<dyn std::error::Error>> {
+        let dir = std::env::temp_dir().join(format!("rb-convert-sides-{}", std::process::id()));
+        std::fs::create_dir_all(&dir)?;
+        std::fs::write(
+            dir.join("base.json"),
+            json!({
+                "forbidden": [
+                    { "name": "edge", "from": { "path": "^a" }, "to": { "path": "^b" } },
+                    { "name": "hub", "module": { "numberOfDependentsMoreThan": 4 }, "from": { "path": "^a" } },
+                    { "name": "half", "from": { "path": "^a" } }
+                ],
+                "required": [{ "name": "must", "module": { "path": "^m" }, "to": { "path": "^t" } }]
+            })
+            .to_string(),
+        )?;
+        let file = |extends: Value| {
+            object(json!({ "extends": extends, "rules": { "dependencies": {
+                "forbidden": [
+                    { "name": "edge", "severity": "warn" },
+                    { "name": "hub", "severity": "warn" },
+                    { "name": "half", "severity": "warn" },
+                    { "name": "new", "to": { "circular": true } },
+                    { "to": { "path": "^c" } }
+                ],
+                "allowed": [{ "to": { "path": "^d" } }],
+                "required": [{ "name": "must", "severity": "warn" }]
+            } } }))
+        };
+        let read = to_dependency_cruiser(&file(json!("./base.json")), &dir);
+        let unread = to_dependency_cruiser(&file(json!(["./base.json", "./missing.json"])), &dir);
+        std::fs::remove_dir_all(&dir)?;
+
+        let (dc, dropped) = read?;
+        assert!(dropped.is_empty(), "{dropped:?}");
+        assert_eq!(
+            dc["forbidden"],
+            json!([
+                { "name": "edge", "severity": "warn" },
+                { "name": "hub", "severity": "warn" },
+                { "name": "half", "severity": "warn", "to": {} },
+                { "name": "new", "from": {}, "to": { "circular": true } },
+                { "from": {}, "to": { "path": "^c" } }
+            ])
+        );
+        assert_eq!(
+            dc["allowed"],
+            json!([{ "from": {}, "to": { "path": "^d" } }])
+        );
+        assert_eq!(
+            dc["required"],
+            json!([{ "name": "must", "severity": "warn" }])
+        );
+
+        // With a file missing, a named rule is left as written and each absent side is reported.
+        let (dc, dropped) = unread?;
+        assert_eq!(
+            dc["forbidden"][3],
+            json!({ "name": "new", "to": { "circular": true } })
+        );
+        assert_eq!(
+            dc["forbidden"][4],
+            json!({ "from": {}, "to": { "path": "^c" } })
+        );
+        assert_eq!(
+            dc["allowed"],
+            json!([{ "from": {}, "to": { "path": "^d" } }])
+        );
+        let at: Vec<&str> = dropped.iter().map(|d| d.at.as_str()).collect();
+        assert_eq!(
+            at,
+            [
+                "forbidden[edge].from",
+                "forbidden[edge].to",
+                "forbidden[hub].from",
+                "forbidden[hub].to",
+                "forbidden[half].from",
+                "forbidden[half].to",
+                "forbidden[new].from",
+                "required[must].to"
+            ]
+        );
+        Ok(())
+    }
+
+    /// The preset is dropped from `extends`, so a patch of its rule has no sides left. Written as
+    /// `{}` they would match everything; left out, dependency-cruiser refuses the file by name.
+    #[test]
+    fn a_patch_of_a_dropped_preset_s_rule_does_not_widen_it() -> Result<(), ConfigError> {
+        let native_file = object(json!({
+            "extends": "rulebearing:recommended",
+            "rules": { "dependencies": { "forbidden": [{ "name": "no-circular", "severity": "warn" }] } }
+        }));
+        let (dc, _) = to_dependency_cruiser(&native_file, Path::new("."))?;
+        assert_eq!(
+            dc["forbidden"],
+            json!([{ "name": "no-circular", "severity": "warn" }])
         );
         Ok(())
     }

@@ -20,7 +20,7 @@ rules:
         fix: "Break the cycle: move the shared code into a module both sides import, or invert one edge behind an interface. Type-only imports do not count."
         severity: error
         from: {}
-        to: { circular: true, dependencyTypesNot: [type-only] }
+        to: { circular: true, viaOnly: { dependencyTypesNot: [type-only] } }
       - name: not-to-unresolvable
         comment: "An import that resolves to nothing fails at run time or hides a missing package."
         fix: "Fix the specifier, or add the package to package.json; for a path alias, check tsConfig and enhancedResolveOptions."

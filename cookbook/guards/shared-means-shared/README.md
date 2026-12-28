@@ -25,4 +25,4 @@ The forbidden example is an edge that starts at a shared module, which then has 
 
 ## Differences from the cookbook
 
-`examples` is added. `from: {}` is added: dependency-cruiser's configuration schema requires it beside `module`, so the converted file loads there.
+`examples` is added. The converted file has `from: {}`, which dependency-cruiser's configuration schema requires beside `module`.

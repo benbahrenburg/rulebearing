@@ -8,9 +8,11 @@
       "severity": "error",
       "to": {
         "circular": true,
-        "dependencyTypesNot": [
-          "type-only"
-        ]
+        "viaOnly": {
+          "dependencyTypesNot": [
+            "type-only"
+          ]
+        }
       }
     },
     {
