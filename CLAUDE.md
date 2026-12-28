@@ -160,6 +160,7 @@ cargo test -p rb-rules --test gate2 --test gate2_netarchtest -- --nocapture   # 
 RB_UPDATE_SNAPSHOTS=1 cargo test -p rb-extract-dotnet --test gate2_graphs --test netarchtest_graphs   # regenerate the gate 2 graphs
 python3 conformance/archunitnet/tools/port.py          # regenerate the ported ArchUnitNET cases and counts
 cookbook/guards/run.sh --all                            # the guard catalogue: every recipe fixture, byte-compared (RB_UPDATE_SNAPSHOTS=1 rewrites)
+cookbook/guards/extract.sh                              # regenerate the element, slice and diagram recipes' graphs from _dotnet-shop and _python-svc (needs the .NET SDK)
 cookbook/questions/run.sh --all                         # the docs site's question pages: test, convert, cruise and import-linter import, byte-compared
 testbeds/oracles/python.sh <owner/repo>                 # the Python oracle: import-linter against the imported contracts
 adapters/dotnet/test.sh && wrappers/nuget/smoke.sh      # the .NET adapters at their coverage floor; the dotnet tool installs and runs

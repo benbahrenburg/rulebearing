@@ -117,12 +117,12 @@ fn every_graph_is_a_cruise_result() -> Result {
         let graph = json(&dir.join("graph.json"))?;
         let found = errors(&ours, &graph);
         assert!(found.is_empty(), "{}: {found:?}", dir.display());
-        // A .NET edge carries dependency types upstream does not have (`framework`), so only our
-        // schema can hold it.
-        let dotnet = |m: &Value| m["language"] == "dotnet";
+        // Upstream has no .NET dependency type (`framework`) and no Python module system (`py`), so
+        // only our schema can hold those graphs.
+        let beyond_upstream = |m: &Value| m["language"] == "dotnet" || m["language"] == "python";
         if graph["modules"]
             .as_array()
-            .is_some_and(|m| m.iter().any(dotnet))
+            .is_some_and(|m| m.iter().any(beyond_upstream))
         {
             continue;
         }
@@ -139,7 +139,7 @@ fn every_graph_is_a_cruise_result() -> Result {
         let found = errors(&schema, &value);
         assert!(found.is_empty(), "{}: {found:?}", dir.display());
     }
-    assert!(upstream_checked >= 24, "only {upstream_checked} graphs");
+    assert!(upstream_checked >= 23, "only {upstream_checked} graphs");
     Ok(())
 }
 

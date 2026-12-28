@@ -26,4 +26,4 @@ There is only an `allowed` example. `rulebearing test` builds each example as on
 
 ## Differences from the cookbook
 
-The `fix` drops the claim that a barrel file is the usual cause, because the rule excludes `index.ts`. `examples` is added.
+The `fix` drops the claim that a barrel file is the usual cause, because the rule excludes `index.ts`. `examples` is added. `from: {}` is added: dependency-cruiser's configuration schema requires it beside `module`, so the converted file loads there.
