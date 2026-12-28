@@ -167,6 +167,7 @@ cookbook/guards/run.sh --all                            # the guard catalogue: e
 cookbook/guards/extract.sh                              # regenerate the element, slice and diagram recipes' graphs from _dotnet-shop and _python-svc (needs the .NET SDK)
 cookbook/questions/run.sh --all                         # the docs site's question pages: test, convert, cruise and import-linter import, byte-compared
 testbeds/oracles/python.sh <owner/repo>                 # the Python oracle: import-linter against the imported contracts
+testbeds/oracles/java.sh <owner/repo>                   # a Java oracle: its ArchUnit tests against the imported rules (needs the row's JDK)
 adapters/dotnet/test.sh && wrappers/nuget/smoke.sh      # the .NET adapters at their coverage floor; the dotnet tool installs and runs
 rulebearing docs --format reference --out docs/reference/element-rules.md   # the generated element-rule reference
 cargo test -p rb-extract-ts --test extract_fixtures -- --nocapture   # layer 1 alone: prints passed/total/ratio

@@ -72,6 +72,8 @@ const NO_SEALED: Capability = Unanswerable("the language cannot forbid subclassi
 const NO_SUCH_ACCESS: Capability = Unanswerable("the language has no such access level");
 const NO_NESTING_KIND: Capability = Unanswerable("how a nested type is declared is not recorded");
 const NO_THROWS: Capability = Unanswerable("the language has no checked exceptions");
+/// Every extractor records the file a declaration is in.
+const SOURCE_PATH: Capability = Mapped("the path of the source file it is declared in");
 
 /// How a TypeScript or JavaScript module answers a concept.
 fn typescript(concept: Concept) -> Capability {
@@ -98,6 +100,7 @@ fn typescript(concept: Concept) -> Capability {
         | Concept::HaveAssemblyQualifiedNameContaining
         | Concept::ResideInAssembly
         | Concept::ResideInAssemblyMatching => NO_ASSEMBLIES,
+        Concept::ResideInPathMatching => SOURCE_PATH,
         Concept::ResideInNamespace | Concept::ResideInNamespaceMatching => {
             Mapped("the namespace is the module's path")
         }
@@ -181,6 +184,7 @@ fn python(concept: Concept) -> Capability {
         | Concept::HaveAssemblyQualifiedNameContaining
         | Concept::ResideInAssembly
         | Concept::ResideInAssemblyMatching => NO_ASSEMBLIES,
+        Concept::ResideInPathMatching => SOURCE_PATH,
         Concept::ResideInNamespace | Concept::ResideInNamespaceMatching => {
             Mapped("the namespace is the dotted module path")
         }
@@ -269,6 +273,7 @@ fn dotnet(concept: Concept) -> Capability {
             Unanswerable("`internal` is visible in the assembly, not in the namespace")
         }
         Concept::MemberClasses => Mapped("a nested type"),
+        Concept::ResideInPathMatching => SOURCE_PATH,
         Concept::InnerClasses | Concept::AnonymousClasses | Concept::LocalClasses => {
             Unanswerable("a nested type is always a static member of its outer type")
         }
@@ -376,6 +381,7 @@ fn java(concept: Concept) -> Capability {
         | Concept::HaveAssemblyQualifiedNameContaining
         | Concept::ResideInAssembly
         | Concept::ResideInAssemblyMatching => NO_ASSEMBLIES,
+        Concept::ResideInPathMatching => SOURCE_PATH,
         Concept::ResideInNamespace | Concept::ResideInNamespaceMatching => {
             Mapped("the namespace is the package")
         }
@@ -501,7 +507,7 @@ pub const fn applicability(concept: Concept, kind: Kind) -> Applicability {
     let types = is_type_kind(kind);
     let member = kind.is_member();
     match concept {
-        // Every object has an identity, a name, a full name, a namespace and dependencies.
+        // Every object has an identity, a name, a full name, a namespace, a file and dependencies.
         Concept::Identity
         | Concept::Exist
         | Concept::HaveName
@@ -516,6 +522,7 @@ pub const fn applicability(concept: Concept, kind: Kind) -> Applicability {
         | Concept::HaveFullNameContaining
         | Concept::ResideInNamespace
         | Concept::ResideInNamespaceMatching
+        | Concept::ResideInPathMatching
         | Concept::DependOnAny
         | Concept::OnlyDependOn
         | Concept::ResideInPackage
@@ -995,6 +1002,7 @@ mod tests {
             Concept::HaveFullNameMatching,
             Concept::ResideInNamespace,
             Concept::ResideInNamespaceMatching,
+            Concept::ResideInPathMatching,
             Concept::DependOnAny,
             Concept::OnlyDependOn,
         ] {

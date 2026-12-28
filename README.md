@@ -142,7 +142,7 @@ rulebearing cruise --output-type agent
 Existing rules come across as a command, not a rewrite, with the original kept as a comment beside each rule:
 
 ```sh
-rulebearing import archunit tests/Architecture.Tests --out rulebearing.yaml      # ArchUnitNET or NetArchTest chains
+rulebearing import archunit tests/Architecture.Tests --out rulebearing.yaml      # ArchUnitNET, NetArchTest or ArchUnit chains
 rulebearing import import-linter --from pyproject.toml --out rulebearing.yaml     # or .importlinter, setup.cfg
 rulebearing import eslint --from eslint.config.js --out rulebearing.yaml          # no-restricted-paths, eslint-plugin-boundaries
 ```
@@ -286,7 +286,7 @@ Stop hook on dotnet/aspnetcore in source mode: p95 1.949 s over 200 edits on 4 C
 
 ### Oracle agreement: migrated rules against the incumbent
 
-For the .NET and Python oracles the question is sharper than whether the tools agree on a graph: does a team's existing rule set, migrated with `rulebearing import archunit` or `rulebearing import import-linter`, give the verdict the incumbent gives, test by test and contract by contract. The harness in [testbeds/oracles](testbeds/README.md#oracle-harness) runs both sides at the pinned commit and writes one file per repository; `stays` is a test or contract the importer leaves with the incumbent (a custom predicate or contract type), `not imported` one it could not translate, each with its reason in the file. The table is generated from those files by `python3 testbeds/oracles/table.py --readme README.md`, and CI fails when it is stale.
+For the .NET, Java and Python oracles the question is sharper than whether the tools agree on a graph: does a team's existing rule set, migrated with `rulebearing import archunit` or `rulebearing import import-linter`, give the verdict the incumbent gives, test by test and contract by contract. The harness in [testbeds/oracles](testbeds/README.md#oracle-harness) runs both sides at the pinned commit and writes one file per repository; `stays` is a test or contract the importer leaves with the incumbent (a custom predicate or contract type), `not imported` one it could not translate, each with its reason in the file. The table is generated from those files by `python3 testbeds/oracles/table.py --readme README.md`, and CI fails when it is stale.
 
 <!-- oracles:start -->
 | Repository | Incumbent | Compared | Agree | Disagree | Stays | Not imported | Errors | Graph (grimp vs Rulebearing) | Result |
@@ -297,6 +297,7 @@ For the .NET and Python oracles the question is sharper than whether the tools a
 | [evolutionary-architecture/evolutionary-architecture-by-example](testbeds/results/evolutionary-architecture__evolutionary-architecture-by-example.json) | netarchtest | 16 | 2 | 0 | 0 | 14 | 0 |  | agrees |
 | [google/langextract](testbeds/results/google__langextract.json) | import-linter | 3 | 3 | 0 | 0 | 0 | 0 | 127 vs 154, 0 unexplained | agrees |
 | [HKUDS/DeepTutor](testbeds/results/HKUDS__DeepTutor.json) | import-linter | 3 | 3 | 0 | 0 | 0 | 0 | 3485 vs 3613, 0 unexplained | agrees |
+| [jhipster/jhipster-lite](testbeds/results/jhipster__jhipster-lite.json) | archunit | 16 | 9 | 0 | 1 | 6 | 0 |  | agrees |
 | [karaoke-dev/karaoke](testbeds/results/karaoke-dev__karaoke.json) | archunitnet | 5 | 0 | 0 | 0 | 5 | 0 |  | nothing compared: every row stays or is not imported |
 | [kedro-org/kedro](testbeds/results/kedro-org__kedro.json) | import-linter | 4 | 4 | 0 | 0 | 0 | 0 | 222 vs 230, 0 unexplained | agrees |
 | [langgenius/dify](testbeds/results/langgenius__dify.json) | import-linter | 37 | 37 | 0 | 0 | 0 | 0 | 6429 vs 8581, 0 unexplained | agrees |
@@ -312,6 +313,8 @@ For the .NET and Python oracles the question is sharper than whether the tools a
 | [phongnguyend/Practical.CleanArchitecture](testbeds/results/phongnguyend__Practical.CleanArchitecture.json) | netarchtest | 5 | 5 | 0 | 0 | 0 | 0 |  | agrees |
 | [seddonym/import-linter](testbeds/results/seddonym__import-linter.json) | import-linter | 2 | 2 | 0 | 0 | 0 | 0 | 84 = 84 | agrees |
 | [sqlfluff/sqlfluff](testbeds/results/sqlfluff__sqlfluff.json) | import-linter | 4 | 4 | 0 | 0 | 0 | 0 | 985 = 985 | agrees |
+| [thombergs/buckpal](testbeds/results/thombergs__buckpal.json) | archunit | 2 | 1 | 0 | 1 | 0 | 0 |  | agrees |
+| [TNG/ArchUnit-Examples](testbeds/results/TNG__ArchUnit-Examples.json) | archunit | 108 | 97 | 0 | 5 | 6 | 0 |  | agrees |
 | [wemake-services/wemake-python-styleguide](testbeds/results/wemake-services__wemake-python-styleguide.json) | import-linter | 6 | 6 | 0 | 0 | 0 | 0 | 530 = 530 | agrees |
 <!-- oracles:end -->
 

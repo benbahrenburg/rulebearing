@@ -17,6 +17,10 @@
 //! | nothing, on a layer that is not `optional` | when no rule above selects it, `<name>:L-is-not-empty`, which is vacuous while the layer is empty |
 //! | `complete: true`, on the shorthand | `<name>:every-type-is-in-a-layer`, or `every-module-…` when the layers are paths |
 //!
+//! `language` is copied to every rule: `from.language` of a dependency rule, `select.language` of an
+//! element rule. A repository with a language that has no packages needs it, because a rule over
+//! packages has no answer there ([ADR-0014](../../../../docs/adr/0014-no-invented-cross-language-edges.md)).
+//!
 //! Code may be in two layers. What is also in `L` or in an allowed layer is allowed, so a rule
 //! leaves those out (`namespaceNot`) unless the two patterns cannot match one text.
 
@@ -254,12 +258,15 @@ fn rule(entry: &LayersShorthand, suffix: &str) -> Map<String, Value> {
 fn forbidden(
     entry: &LayersShorthand,
     suffix: &str,
-    from: Value,
+    mut from: Value,
     to: Value,
     allow_empty: bool,
     graph: Option<&GraphFilter>,
 ) -> Value {
     let mut rule = rule(entry, suffix);
+    if let Some(language) = &entry.language {
+        from["language"] = json!(language);
+    }
     rule.insert("from".into(), from);
     rule.insert("to".into(), to);
     super::lifecycle(
@@ -360,11 +367,14 @@ fn checked<'a>(
 fn element(
     entry: &LayersShorthand,
     suffix: &str,
-    select: Value,
+    mut select: Value,
     should: Value,
     allow_empty: bool,
 ) -> Value {
     let mut rule = rule(entry, suffix);
+    if let Some(language) = &entry.language {
+        select["language"] = json!(language);
+    }
     rule.insert("select".into(), select);
     rule.insert("should".into(), should);
     super::lifecycle(
@@ -573,6 +583,50 @@ mod tests {
 
     fn names(rules: &[Value]) -> Vec<&str> {
         rules.iter().filter_map(|r| r["name"].as_str()).collect()
+    }
+
+    #[test]
+    fn the_language_is_said_by_every_expanded_rule() -> Result<(), Box<dyn std::error::Error>> {
+        let rules = expand(&entry(json!({
+            "name": "clean", "language": "java", "considering": "all", "complete": true,
+            "layers": [
+                { "name": "web", "package": "com.web.." },
+                { "name": "app", "package": "com.app..", "mayOnlyBeAccessedByLayers": ["web"],
+                  "mayNotAccessAnyLayer": true }
+            ]
+        }))?)?;
+        assert_eq!(rules.forbidden.len(), 3);
+        assert!(
+            rules
+                .forbidden
+                .iter()
+                .all(|r| r["from"]["language"] == "java")
+        );
+        // What a layer depends on is not narrowed: a library's package is in no language.
+        assert!(
+            rules
+                .forbidden
+                .iter()
+                .all(|r| r["to"].get("language").is_none())
+        );
+        assert_eq!(
+            names(&rules.elements),
+            ["clean:web-is-not-empty", "clean:every-type-is-in-a-layer"]
+        );
+        assert!(
+            rules
+                .elements
+                .iter()
+                .all(|r| r["select"]["language"] == "java")
+        );
+        let ranked = expand(&entry(json!({
+            "name": "ranked", "language": ["java", "dotnet"], "layers": ["^a/", "^b/"]
+        }))?)?;
+        assert_eq!(
+            ranked.forbidden[0]["from"],
+            json!({ "path": "^b/", "language": ["java", "dotnet"] })
+        );
+        Ok(())
     }
 
     #[test]

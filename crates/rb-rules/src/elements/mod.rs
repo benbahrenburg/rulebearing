@@ -833,6 +833,37 @@ mod tests {
     }
 
     #[test]
+    fn a_path_is_the_file_an_object_is_declared_in() -> Result<(), Box<dyn std::error::Error>> {
+        let mut document = document();
+        let code = document.code.as_mut().ok_or("no code layer")?;
+        code.types[1].location.file = Some("test/b.cs".to_owned());
+        let selected = |predicate: serde_json::Value| {
+            let rules = parse_elements(&json!([{
+                "name": "r", "select": { "kind": "type", "where": predicate },
+                "should": { "haveName": "nothing" }, "allowEmpty": true
+            }]))?;
+            let names: Vec<String> = evaluate(&Architecture::new(&document), &rules[0])?
+                .results
+                .iter()
+                .map(|r| r.object.clone())
+                .collect();
+            Ok::<_, Box<dyn std::error::Error>>(names)
+        };
+        let tests = json!({ "resideInPathMatching": "(^|/)test/" });
+        assert_eq!(selected(tests.clone())?, ["App.Repository"]);
+        assert_eq!(selected(json!({ "not": tests }))?, ["App.Service"]);
+        assert_eq!(
+            selected(json!({ "doNotResideInPathMatching": "^a[.]cs$" }))?,
+            ["App.Repository"]
+        );
+        // What the run only references has no file, so no path matches it.
+        let on = |path: &str| json!({ "dependOnAnyTypesThat": { "kind": "type", "where": { "resideInPathMatching": path } } });
+        assert_eq!(selected(on("^test/"))?, ["App.Service"]);
+        assert!(selected(on("Lib"))?.is_empty());
+        Ok(())
+    }
+
+    #[test]
     fn every_diagram_a_rule_reads_is_listed_once() -> Result<(), Box<dyn std::error::Error>> {
         let elements = parse_elements(&json!([
             { "name": "a", "select": { "kind": "class" },

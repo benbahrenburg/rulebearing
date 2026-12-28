@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared by testbeds/oracles/python.sh and dotnet.sh: a manifest row's fields and its clone.
+# Shared by testbeds/oracles/python.sh, dotnet.sh and java.sh: a manifest row's fields and its clone.
 #
 # Plan: docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md, Step 11 (the oracle
 # harness). Requirement: docs/prd.md#nfr-conf-03. Sourced, not run.

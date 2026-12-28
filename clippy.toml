@@ -3,6 +3,7 @@
 # Adding a name here is not an `allow`: the lint still catches every real identifier.
 doc-valid-idents = [
     "..",
+    "ArchUnit",
     "ArchUnitNET",
     "CommonJS",
     "CodeView",

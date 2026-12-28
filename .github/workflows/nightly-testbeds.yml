@@ -6,7 +6,7 @@
 #
 # A row that fails to clone, build or run is reported as `error` and never fails the run
 # (§ 1.7, Reliability); a Rulebearing timing regression over 20%, against the build behind the
-# previous committed summary timed on the same runner, fails it, and so does a .NET or Python
+# previous committed summary timed on the same runner, fails it, and so does a .NET, Java or Python
 # oracle whose imported rules disagree with its incumbent (plan 0002, Step 11), and the greenfield
 # init proof when init's proposal for semantic-kernel or autogen no longer passes (Step 15). The
 # scale rows (aspnetcore, jellyfin, home-assistant) time Rulebearing alone. Rulebearing runs
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m pip install --quiet pyyaml
       # Rows with an incumbent tool get a runner each; the rest are recorded by the summary job,
-      # the ArchUnit rows among them: their tests run inside the repository's own build.
+      # the ArchUnit rows among them: oracle-java runs their tests and compares them.
       - id: rows
         run: |
           rows="$(python3 -c 'import json, yaml; print(json.dumps([r["repo"] for r in yaml.safe_load(open("testbeds/manifest.yaml"))["rows"] if r["tool"] not in ("none", "archunit")]))')"
@@ -456,6 +456,7 @@ jobs:
     outputs:
       python: ${{ steps.rows.outputs.python }}
       dotnet: ${{ steps.rows.outputs.dotnet }}
+      java: ${{ steps.rows.outputs.java }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m pip install --quiet pyyaml
@@ -468,6 +469,7 @@ jobs:
           print("python=" + json.dumps([r["repo"] for r in rows if r["tool"] == "import-linter"]))
           print("dotnet=" + json.dumps([r["repo"] for r in rows
                                         if r["tool"] in ("netarchtest", "archunitnet") and r["repo"] not in suites]))
+          print("java=" + json.dumps([r["repo"] for r in rows if r["tool"] == "archunit" and r.get("test")]))
           PY
 
   # Exit 1 from a harness script is a disagreement and fails the night; exit 2 is a row that could
@@ -584,10 +586,63 @@ jobs:
             testbeds/out/${{ steps.slug.outputs.slug }}/*.log
           if-no-files-found: warn
 
+  # Plan 0006, Step 9: each Java oracle's ArchUnit tests under its own build against the imported
+  # rules. The runner image carries a Temurin JDK for each `jdk` the manifest names and says where in
+  # JAVA_HOME_<jdk>_X64, which java.sh reads.
+  oracle-java:
+    name: oracle ${{ matrix.repo }}
+    needs: [oracle-rows, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: ${{ fromJSON(needs.oracle-rows.outputs.java) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --quiet pyyaml
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rulebearing-binary
+          path: target/release
+      - run: chmod +x target/release/rulebearing
+      - id: slug
+        env:
+          REPO: ${{ matrix.repo }}
+        run: echo "slug=${REPO//\//__}" >> "$GITHUB_OUTPUT"
+      - env:
+          REPO: ${{ matrix.repo }}
+        run: |
+          status=0
+          testbeds/oracles/java.sh "$REPO" testbeds/out || status=$?
+          # testbeds/README.md#oracle-harness: 1 (a disagreement or an error) and any unexpected
+          # code fail; 2 (not comparable) and 3 (nothing compared) are reported, never agreement.
+          case "$status" in
+            0) ;;
+            2) echo "::warning::$REPO: the oracle could not be compared (see its result file)" ;;
+            3) echo "::warning::$REPO: nothing compared; every row stays or is not imported" ;;
+            *) exit 1 ;;
+          esac
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: oracle-${{ steps.slug.outputs.slug }}
+          path: |
+            testbeds/results/${{ steps.slug.outputs.slug }}.json
+            testbeds/out/${{ steps.slug.outputs.slug }}/*.yaml
+            testbeds/out/${{ steps.slug.outputs.slug }}/*.xml
+            testbeds/out/${{ steps.slug.outputs.slug }}/reports/*.xml
+            testbeds/out/${{ steps.slug.outputs.slug }}/*.log
+            testbeds/out/${{ steps.slug.outputs.slug }}/*.err
+          if-no-files-found: warn
+
   summary:
     name: summary and regression check
     needs:
-      [run, layer-5, greenfield-init, scale, stop-hook, oracle-python, oracle-dotnet, conformance, ci-jobs]
+      [run, layer-5, greenfield-init, scale, stop-hook, oracle-python, oracle-dotnet, oracle-java, conformance, ci-jobs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 15

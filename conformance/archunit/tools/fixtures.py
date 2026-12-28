@@ -6,7 +6,8 @@ From a built ArchUnit checkout and the rules `scripts/port.sh` recorded in it:
 - `fixtures/classes/`, the classes the recorded rules were checked against and the test classes
   those name, as ArchUnit's own build compiled them, with their sources in `fixtures/src/`;
 - `examples/<build>/`, the classes and sources of `archunit-example/example-plain`, one build for
-  each of its packages;
+  each of its packages, and `examples/tests/`, its tests as they are written, with their settings
+  and frozen violations: what `import archunit` reads;
 - `SHA256SUMS` in both folders;
 - the JDK's own class files among them, into a folder outside this repository, with a source file
   for each that holds its package only: `graphs/jdk.json` is the graph of that folder.
@@ -133,7 +134,11 @@ def write_examples(checkout: Path) -> None:
                 }
     diagram = "shopping_example.puml"
     copies[diagram] = plain / "src/test/resources/com/tngtech/archunit/exampletest" / diagram
-    copy(copies, ROOT / "examples", list(BUILDS))
+    for part in ("java/com/tngtech/archunit/exampletest", "resources"):
+        for file in (plain / "src/test" / part).rglob("*"):
+            if file.is_file() and not set(file.parts) & {"extension", "META-INF", "log4j2.xml"}:
+                copies[f"tests/{file.relative_to(plain).as_posix()}"] = file
+    copy(copies, ROOT / "examples", [*BUILDS, "tests"])
 
 
 def write_jdk(names: set[str], modules: Path, out: Path) -> None:

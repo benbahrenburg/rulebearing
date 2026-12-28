@@ -44,6 +44,7 @@ pub(super) const fn is_known_outside(concept: Concept) -> bool {
             | Concept::HaveFullNameContaining
             | Concept::ResideInNamespace
             | Concept::ResideInNamespaceMatching
+            | Concept::ResideInPathMatching
             | Concept::ResideInPackage
             | Concept::DeclaredIn
             | Concept::Constructor
@@ -94,6 +95,19 @@ pub(super) fn namespaces<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Vec<
                 m.namespaces.iter().flatten().map(String::as_str).collect()
             }
         },
+    }
+}
+
+/// The source file the object is declared in; none for what the run only references. A member the
+/// code layer does not list is where the type it is called on is.
+fn path<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Option<&'a str> {
+    match object {
+        Object::Outside(o) => e
+            .architecture()
+            .types
+            .get(o.owner)
+            .and_then(|t| t.location.file.as_deref()),
+        _ => object.file(),
     }
 }
 
@@ -392,6 +406,7 @@ pub fn test<'a>(
         | Concept::HaveFullNameMatching
         | Concept::HaveAssemblyQualifiedNameMatching
         | Concept::ResideInNamespaceMatching
+        | Concept::ResideInPathMatching
         | Concept::ResideInPackage
         | Concept::ResideInAssemblyMatching => {
             let Operand::Pattern(pattern) = &test.operand else {
@@ -402,6 +417,9 @@ pub fn test<'a>(
                 Concept::HaveFullNameMatching => vec![key.to_owned()],
                 Concept::HaveAssemblyQualifiedNameMatching => {
                     assembly_qualified_name(e, object).into_iter().collect()
+                }
+                Concept::ResideInPathMatching => {
+                    path(e, object).into_iter().map(str::to_owned).collect()
                 }
                 Concept::ResideInNamespaceMatching | Concept::ResideInPackage => {
                     namespaces(e, object)

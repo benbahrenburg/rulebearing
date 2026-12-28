@@ -22,7 +22,7 @@ for folder in fixtures examples; do
   grep -q "Apache License" "$folder/LICENSE" || fail "$folder/LICENSE is not the Apache-2.0 licence"
   grep -q "ArchUnit" "$folder/NOTICE" || fail "$folder/NOTICE is not ArchUnit's"
   (cd "$folder" && shasum -a 256 --check --status SHA256SUMS) || fail "$folder: the files do not match SHA256SUMS"
-  diff <(cd "$folder" && find . -type f \( -name '*.class' -o -name '*.java' -o -name '*.puml' \) | cut -c3- | LC_ALL=C sort) \
+  diff <(cd "$folder" && find . -type f \( -name '*.class' -o -name '*.java' -o -name '*.puml' -o -path './tests/*' \) | cut -c3- | LC_ALL=C sort) \
     <(cut -c67- "$folder/SHA256SUMS" | LC_ALL=C sort) >&2 \
     || fail "$folder/SHA256SUMS does not list exactly the files of ArchUnit's under $folder"
 done

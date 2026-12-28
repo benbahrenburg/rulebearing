@@ -12,8 +12,8 @@
 //! this replaced: YAML 1.2 booleans (`yes` and `no` stay strings), `<<` an ordinary key, the last of
 //! two equal keys wins, an unknown tag is an error, and `.inf` and `.nan` reach `serde_json` as
 //! `null`. Errors are one line, without a source snippet, because the callers wrap them in their
-//! own named reason. The parser's budget bounds every document, with its node, event and scalar
-//! limits raised to the size of the text ([ADR-0081](../../../docs/adr/0081-the-yaml-budget-scales-with-the-text.md)):
+//! own named reason. The parser's budget bounds every document, with its node, event, scalar
+//! and comment limits raised to the size of the text ([ADR-0081](../../../docs/adr/0081-the-yaml-budget-scales-with-the-text.md)):
 //! a document that uses no alias always fits, however large, and an alias bomb or a deep nest is
 //! an error, never a hang or a panic.
 
@@ -26,7 +26,7 @@ use serde_saphyr::{DuplicateKeyPolicy, MergeKeyPolicy, NonFiniteFloatPolicy, Opt
 pub use serde_saphyr::Error;
 
 /// The parser's default budget with the limits that count a document's size raised to `length`
-/// bytes of text. Every node and every event takes at least a byte of text, or two events a
+/// bytes of text. Every node, comment and event takes at least a byte of text, or two events a
 /// collection of at least two bytes, so text without aliases cannot breach them; only expanding
 /// an alias can ([ADR-0081](../../../docs/adr/0081-the-yaml-budget-scales-with-the-text.md)).
 #[must_use]
@@ -35,6 +35,8 @@ pub fn budget(length: usize) -> Budget {
     budget.max_nodes = budget.max_nodes.max(length);
     budget.max_events = budget.max_events.max(length.saturating_mul(2));
     budget.max_total_scalar_bytes = budget.max_total_scalar_bytes.max(length);
+    budget.max_total_comment_bytes = budget.max_total_comment_bytes.max(length);
+    budget.max_buffered_comment_events = budget.max_buffered_comment_events.max(length);
     budget
 }
 
@@ -263,6 +265,17 @@ mod tests {
         let message = parse("a: [1, 2\n").map_or_else(|e| e.to_string(), |_| String::new());
         assert!(!message.contains('\n'), "{message}");
         assert!(message.contains("line 1"), "{message}");
+    }
+
+    #[test]
+    fn a_long_run_of_comments_between_two_keys_is_read() -> Result<(), Error> {
+        let run = "  # a line of commented-out configuration\n".repeat(5_000);
+        let text = format!("# head\n{run}rules:\n{run}  - name: a\n{run}  - name: b\n{run}");
+        assert_eq!(
+            parse(&text)?,
+            json!({"rules": [{"name": "a"}, {"name": "b"}]})
+        );
+        Ok(())
     }
 
     #[test]

@@ -95,6 +95,7 @@ rules:
 ```
 
 - A layer is given by one of `package` (package identifiers: `com.shop.web..` is that package and every one below it), `packages` (regular expressions over the package or namespace) and `path` (regular expressions over the module's path, for any language).
+- `language: java` (or a list) says whose code the entry judges. A repository that also holds TypeScript or JavaScript needs it on layers given by package, because those modules have no package: without it the run is exit 3, as for a hand-written `from.namespace` without `from.language`. `onion` has the same key.
 - The constraints are `mayOnlyBeAccessedByLayers`, `mayNotBeAccessedByAnyLayer`, `mayOnlyAccessLayers` and `mayNotAccessAnyLayer`. Each becomes one `forbidden` rule per pair it closes, named `<entry>:<layer>-accessed-by-<other>` or `<entry>:<layer>-accesses-<other>`; `rulebearing config expand` prints them.
 - A layer that holds nothing fails the run unless it is `optional`. `complete: true` asks that everything be in a layer, except what `completeIgnoring` names.
 - In an onion the domain models depend on nothing, the domain services on the models, the application services on both, and an adapter on all three but on no other adapter. It judges every dependency unless `considering` says otherwise, so code in no ring may use no ring. A ring that is left out takes no part.

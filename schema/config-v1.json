@@ -2851,6 +2851,10 @@
           ],
           "description": "`resideInPackage`, negated. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
         },
+        "notResideInPathMatching": {
+          "description": "`resideInPathMatching`, negated. .NET: the path of the source file it is declared in. TypeScript: the path of the source file it is declared in. JavaScript: the path of the source file it is declared in. Python: the path of the source file it is declared in. Java: the path of the source file it is declared in.",
+          "type": "string"
+        },
         "notTransitivelyDependOn": {
           "anyOf": [
             {
@@ -3036,6 +3040,10 @@
             }
           ],
           "description": "`resideInPackage`. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
+        },
+        "resideInPathMatching": {
+          "description": "`resideInPathMatching`. .NET: the path of the source file it is declared in. TypeScript: the path of the source file it is declared in. JavaScript: the path of the source file it is declared in. Python: the path of the source file it is declared in. Java: the path of the source file it is declared in.",
+          "type": "string"
         },
         "setterVisibility": {
           "description": "The property's setter has this visibility (`HavePublicSetter` and its twins). Per value: `public`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected-internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private-protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
@@ -4848,6 +4856,10 @@
           ],
           "description": "`resideInPackage`, negated. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
         },
+        "doNotResideInPathMatching": {
+          "description": "`resideInPathMatching`, negated. .NET: the path of the source file it is declared in. TypeScript: the path of the source file it is declared in. JavaScript: the path of the source file it is declared in. Python: the path of the source file it is declared in. Java: the path of the source file it is declared in.",
+          "type": "string"
+        },
         "doNotTransitivelyDependOn": {
           "anyOf": [
             {
@@ -5581,6 +5593,10 @@
             }
           ],
           "description": "`resideInPackage`. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
+        },
+        "resideInPathMatching": {
+          "description": "`resideInPathMatching`. .NET: the path of the source file it is declared in. TypeScript: the path of the source file it is declared in. JavaScript: the path of the source file it is declared in. Python: the path of the source file it is declared in. Java: the path of the source file it is declared in.",
+          "type": "string"
         },
         "setterVisibility": {
           "description": "The property's setter has this visibility (`HavePublicSetter` and its twins). Per value: `public`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected-internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private-protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
@@ -6476,6 +6492,17 @@
             "$ref": "#/$defs/IgnoredEdges"
           },
           "type": "array"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OneOrMany_Language"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The language or languages whose code is judged; copied to `from.language` or\n`select.language` of every expanded rule. A layer given by package needs it in a repository\nthat also holds a language without packages, as a hand-written rule needs `from.language`."
         },
         "layers": {
           "description": "Either path patterns from the highest layer to the lowest, where a lower layer may not\ndepend on a higher one; or named layers, each with what may access it and what it may\naccess.",
@@ -7652,6 +7679,17 @@
             "$ref": "#/$defs/IgnoredEdges"
           },
           "type": "array"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OneOrMany_Language"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The language or languages whose code is judged, as for `layers`."
         },
         "name": {
           "description": "The rule name; the expanded rules are named as those of named `layers` are, with the\nlayers `domainModels`, `domainServices`, `applicationServices` and `adapter-<name>`.",

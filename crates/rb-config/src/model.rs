@@ -1114,6 +1114,11 @@ pub struct LayersShorthand {
     /// depend on a higher one; or named layers, each with what may access it and what it may
     /// access.
     pub layers: Vec<LayerEntry>,
+    /// The language or languages whose code is judged; copied to `from.language` or
+    /// `select.language` of every expanded rule. A layer given by package needs it in a repository
+    /// that also holds a language without packages, as a hand-written rule needs `from.language`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<OneOrMany<rb_model::Language>>,
     /// Named layers only: which dependencies count. Default `layers`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub considering: Option<Considering>,
@@ -1257,6 +1262,9 @@ pub struct OnionShorthand {
     /// The same for each adapter, by name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub adapters: BTreeMap<String, Ring>,
+    /// The language or languages whose code is judged, as for `layers`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<OneOrMany<rb_model::Language>>,
     /// Every ring may be empty.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub optional: bool,

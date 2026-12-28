@@ -1,0 +1,5 @@
+@startuml
+[Web] <<..web..>>
+[Domain] <<..domain..>>
+[Web] --> [Domain]
+@enduml

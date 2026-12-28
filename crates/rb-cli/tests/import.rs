@@ -253,6 +253,94 @@ fn archunit_fixtures_match_their_expected_yaml() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+#[test]
+fn java_fixtures_match_their_expected_yaml() -> Result<(), Box<dyn Error>> {
+    for (case, tests) in [("shop", "src/test/java"), ("rules", "src/main/java")] {
+        let dir = fixtures().join("archunit-java").join(case);
+        snapshot(
+            &dir,
+            &["import", "archunit", tests],
+            &dir.join("expected.yaml"),
+        )?;
+    }
+    Ok(())
+}
+
+#[test]
+fn a_java_rule_of_another_module_is_named_from_the_working_directory() -> Result<(), Box<dyn Error>>
+{
+    let dir = temp("archunit-modules")?;
+    let write = |path: &str, text: &str| -> Result<(), Box<dyn Error>> {
+        let path = dir.join(path);
+        std::fs::create_dir_all(path.parent().ok_or("no folder")?)?;
+        Ok(std::fs::write(path, text)?)
+    };
+    write("settings.gradle", "include 'app', 'rules'\n")?;
+    write("app/build.gradle", "")?;
+    write("app/package.json", "{}")?;
+    write("rules/build.gradle", "")?;
+    write(
+        "rules/src/main/java/com/shop/Rules.java",
+        "package com.shop;\nimport com.tngtech.archunit.junit.ArchTest;\nclass Rules {\n  @ArchTest\n  static final Object named = classes().should().haveSimpleNameNotContaining(\"X\");\n}\n",
+    )?;
+    write(
+        "app/src/test/java/com/shop/AppTest.java",
+        "package com.shop;\nimport com.tngtech.archunit.junit.ArchTest;\n@AnalyzeClasses(packages = \"com.shop\")\nclass AppTest {\n  @ArchTest\n  static final Object all = ArchTests.in(Rules.class);\n}\n",
+    )?;
+    let app = dir.join("app");
+    let out = run(&app, &["import", "archunit", "src/test/java"])?;
+    let stdout = String::from_utf8(out.stdout)?;
+    assert!(
+        stdout.contains("imported from ../rules/src/main/java/com/shop/Rules.java:5"),
+        "{stdout}"
+    );
+    // A run in a folder of Node packages does not read what npm installed.
+    assert!(
+        stdout.contains("  exclude:\n    path: \"(^|/)node_modules/\""),
+        "{stdout}"
+    );
+    Ok(())
+}
+
+#[test]
+fn the_language_of_architecture_tests_is_asked_for_when_a_folder_holds_two()
+-> Result<(), Box<dyn Error>> {
+    let dir = temp("archunit-two")?;
+    std::fs::write(
+        dir.join("RulesTest.java"),
+        "import com.tngtech.archunit.junit.ArchTest;\nclass RulesTest {\n  @ArchTest\n  static final Object diagram = classes().should(adhereToPlantUmlDiagram(\"shop.puml\", consideringAllDependencies()));\n}\n",
+    )?;
+    std::fs::write(dir.join("Rules.cs"), "class Rules {}\n")?;
+    std::fs::write(dir.join("shop.puml"), "@startuml\n[A] <<..a..>>\n@enduml\n")?;
+    let both = run(&dir, &["import", "archunit", "."])?;
+    assert_eq!(both.status.code(), Some(3));
+    assert!(String::from_utf8_lossy(&both.stderr).contains("--language java"));
+    // A path in the configuration is relative to the file it is written to.
+    let java = ["import", "archunit", ".", "--language", "java"];
+    let stdout = String::from_utf8(run(&dir, &java)?.stdout)?;
+    assert!(stdout.contains("adhereTo: shop.puml"), "{stdout}");
+    std::fs::create_dir(dir.join("config"))?;
+    let mut to_file = java.to_vec();
+    to_file.extend(["--out", "config/rules.yaml"]);
+    assert_eq!(run(&dir, &to_file)?.status.code(), Some(0));
+    let written = std::fs::read_to_string(dir.join("config/rules.yaml"))?;
+    assert!(written.contains("adhereTo: \"../shop.puml\""), "{written}");
+    // What only Java tests have is refused for C#.
+    let csharp = ["import", "archunit", ".", "--language", "csharp"];
+    let mut with_properties = csharp.to_vec();
+    with_properties.extend(["--properties", "archunit.properties"]);
+    let refused = run(&dir, &with_properties)?;
+    assert_eq!(refused.status.code(), Some(3));
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("which C# tests do not have"));
+    let mut absent = java.to_vec();
+    absent.extend(["--properties", "archunit.properties"]);
+    let refused = run(&dir, &absent)?;
+    assert_eq!(refused.status.code(), Some(3));
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("archunit.properties"));
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}
+
 /// Found by the .NET oracle harness on phongnguyend/Practical.CleanArchitecture, whose
 /// repository also holds TypeScript: an imported `resideInAssembly` rule over every language made
 /// the run exit 3. Each imported rule selects .NET objects only, as the test it came from does.
@@ -313,7 +401,7 @@ fn imported_archunit_rules_select_dotnet_in_a_mixed_language_graph() -> Result<(
 }
 
 #[test]
-fn archunit_writes_to_a_file_and_refuses_a_folder_without_csharp() -> Result<(), Box<dyn Error>> {
+fn archunit_writes_to_a_file_and_refuses_a_folder_without_tests() -> Result<(), Box<dyn Error>> {
     let out = temp("archunit-out")?;
     let target = out.join("nested/rulebearing.yaml");
     let dir = fixtures().join("archunit/fluent");
@@ -333,7 +421,7 @@ fn archunit_writes_to_a_file_and_refuses_a_folder_without_csharp() -> Result<(),
     assert_eq!(written, std::fs::read_to_string(dir.join("expected.yaml"))?);
     let empty = run(&out, &["import", "archunit", "nested"])?;
     assert_eq!(empty.status.code(), Some(3));
-    assert!(String::from_utf8_lossy(&empty.stderr).contains("holds no .cs file"));
+    assert!(String::from_utf8_lossy(&empty.stderr).contains("holds no .java or .cs file"));
     let missing = run(&out, &["import", "archunit", "no-such-folder"])?;
     assert_eq!(missing.status.code(), Some(3));
     let _ = std::fs::remove_dir_all(&out);

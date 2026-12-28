@@ -8,6 +8,10 @@
 //!
 //! `examples/expected.json` is what `ArchUnit` 1.5.1 found while its own integration test, which
 //! fails on any violation it does not expect, passed (`conformance/archunit/tools/examples.py`).
+//! The same is asked of the rules `import archunit` makes of those tests as `ArchUnit` ships them,
+//! in `examples/tests/`: every one is imported and finds the same, or is refused with its reason
+//! ([Step 8](../../../docs/plans/pending/0006-java-archunit.md#step-8-import-archunit-for-java-archunitproperties-the-freeze-store-6e)).
+//!
 //! An element or diagram rule is compared by the objects that violate it; a layer, onion or slice
 //! rule by the dependencies, from class to class.
 #![cfg(feature = "extract-java")]
@@ -89,6 +93,54 @@ const NOT_FOUND: &[(&str, &str, &str)] = &[
     ),
 ];
 
+/// The tests `import archunit` leaves in `ArchUnit`, and a part of the reason it writes.
+const REFUSED: &[(&str, &str)] = &[
+    (
+        "CyclicDependencyRulesTest.no_cycles_in_freely_customized_slices",
+        "no rule key says `assignedFrom`",
+    ),
+    (
+        "ModulesTest.modules_should_respect_their_declared_dependencies__use_annotation_API",
+        "the test's own Java",
+    ),
+    (
+        "ModulesTest.modules_should_respect_their_declared_dependencies__use_generic_API",
+        "the test's own Java",
+    ),
+    (
+        "ModulesTest.modules_should_respect_their_declared_dependencies__use_root_class_API",
+        "the test's own Java",
+    ),
+    (
+        "OnionArchitectureTest.onion_architecture_defined_by_annotations",
+        "a layer is given by packages here, not by a predicate",
+    ),
+    (
+        "SecurityTest.only_security_infrastructure_should_use_java_security",
+        "the JDK's own classes",
+    ),
+    (
+        "SecurityTest.only_security_infrastructure_should_use_java_security_on_whole_classpath",
+        "the JDK's own classes",
+    ),
+    (
+        "SessionBeanRulesTest.business_interface_implementations_should_be_unique",
+        "the test's own Java",
+    ),
+    (
+        "SessionBeanRulesTest.stateless_session_beans_should_not_have_state",
+        "no rule key says `is`",
+    ),
+    (
+        "SlicesIsolationTest.specific_controllers_should_only_use_their_own_slice",
+        "which slices take part is said by `where`",
+    ),
+    (
+        "ThirdPartyRulesTest.third_party_class_should_only_be_instantiated_via_workaround",
+        "no rule key says `originOwner`",
+    ),
+];
+
 /// How the objects a rule finds are to be read against what `ArchUnit` reports.
 enum Compared {
     /// The objects that violate the rule.
@@ -115,15 +167,18 @@ fn examples() -> PathBuf {
 }
 
 /// Every violation of one configuration, by the rule's name without the part a shorthand adds.
-fn run(configuration: &str) -> Result<BTreeMap<String, Vec<Value>>> {
+fn run(configuration: &Path) -> Result<BTreeMap<String, Vec<Value>>> {
     let output = Command::new(env!("CARGO_BIN_EXE_rulebearing"))
         .args(["cruise", "--no-cache", "--no-progress", "-T", "json"])
-        .args(["--config", &format!("{configuration}.yaml"), "."])
+        .arg("--config")
+        .arg(configuration)
+        .arg(".")
         .current_dir(examples())
         .output()?;
     let said = String::from_utf8_lossy(&output.stderr);
-    assert!(output.status.success(), "{configuration}: {said}");
-    assert_eq!(said, "", "{configuration}: no warning");
+    let shown = configuration.display();
+    assert!(output.status.success(), "{shown}: {said}");
+    assert_eq!(said, "", "{shown}: no warning");
     let document: Value = serde_json::from_slice(&output.stdout)?;
     let mut found: BTreeMap<String, Vec<Value>> = BTreeMap::new();
     for violation in list(&document["summary"]["violations"]) {
@@ -221,7 +276,7 @@ fn difference(test: &str, want: &Expected, found: &[Value]) -> Option<String> {
 fn the_example_rules_find_what_archunit_finds() -> Result<()> {
     let mut found = BTreeMap::new();
     for configuration in CONFIGURATIONS {
-        found.extend(run(configuration)?);
+        found.extend(run(Path::new(&format!("{configuration}.yaml")))?);
     }
     let mut differences = Vec::new();
     let mut judged = 0;
@@ -253,5 +308,150 @@ fn the_example_rules_find_what_archunit_finds() -> Result<()> {
     assert!(differences.is_empty(), "{}", differences.join("\n\n"));
     assert_eq!(judged, 72, "of 75 example tests");
     println!("gate3 examples: {judged} of 75 rules find what ArchUnit finds");
+    Ok(())
+}
+
+/// A rule the importer wrote: its name, and why it is commented out if it is.
+struct Imported {
+    name: String,
+    refused: Option<String>,
+}
+
+/// The method of an example test a line of its source is in.
+fn method_at(file: &str, line: usize) -> Result<String> {
+    let source = std::fs::read_to_string(examples().join(file))?;
+    let before: Vec<&str> = source.lines().take(line).collect();
+    let method = before
+        .iter()
+        .rev()
+        .find_map(|l| l.trim().strip_prefix("public void ")?.split('(').next())
+        .ok_or_else(|| format!("{file}:{line} is in no test method"))?;
+    let class = Path::new(file).file_stem().ok_or("no file name")?;
+    Ok(format!("{}.{method}", class.to_string_lossy()))
+}
+
+/// What the importer wrote, by the test method each rule says it came from.
+fn imported(yaml: &str) -> Result<BTreeMap<String, Vec<Imported>>> {
+    let mut out: BTreeMap<String, Vec<Imported>> = BTreeMap::new();
+    let mut said = "";
+    let mut lines = yaml.lines().peekable();
+    while let Some(line) = lines.next() {
+        let text = line.trim_start();
+        let bare = text.trim_start_matches("# ");
+        let Some(name) = bare.strip_prefix("- name: ") else {
+            said = text;
+            continue;
+        };
+        // A layer is named inside its rule.
+        if !line.starts_with("    - ") && !line.starts_with("    # - ") {
+            continue;
+        }
+        let from = lines.peek().and_then(|l| {
+            let at = l.split_once("comment: \"imported from ")?.1;
+            at.trim_end_matches('"').rsplit_once(':')
+        });
+        let (file, line) = from.ok_or_else(|| format!("{name} does not say where it is from"))?;
+        out.entry(method_at(file, line.parse()?)?)
+            .or_default()
+            .push(Imported {
+                name: name.to_owned(),
+                refused: (bare != text).then(|| said.to_owned()),
+            });
+    }
+    Ok(out)
+}
+
+/// Imports `ArchUnit`'s example tests into `folder`, and returns what was written.
+fn import(folder: &Path) -> Result<String> {
+    let written = folder.join("imported.yaml");
+    let output = Command::new(env!("CARGO_BIN_EXE_rulebearing"))
+        .args(["import", "archunit", "tests/src/test/java"])
+        .args(["--sources", ".", "--out"])
+        .arg(&written)
+        .current_dir(examples())
+        .output()?;
+    let said = String::from_utf8_lossy(&output.stderr);
+    assert!(output.status.success(), "{said}");
+    Ok(std::fs::read_to_string(written)?)
+}
+
+#[test]
+fn the_imported_example_tests_find_what_archunit_finds() -> Result<()> {
+    let folder = Path::new(env!("CARGO_TARGET_TMPDIR")).join("archunit-examples");
+    std::fs::create_dir_all(&folder)?;
+    let yaml = import(&folder)?;
+    assert_eq!(import(&folder)?, yaml, "an import is the same twice");
+    let configuration = folder.join("run.yaml");
+    std::fs::write(
+        &configuration,
+        "extends: ./imported.yaml
+languages:
+  java:
+    classes: [api/classes, layers/classes, cycles/classes, onion/classes, shopping/classes]
+    sourceRoots: [api/src, layers/src, cycles/src, onion/src, shopping/src]
+    mavenRepository: none
+    gradleCache: none
+",
+    )?;
+    let found = run(&configuration)?;
+    let rules = imported(&yaml)?;
+    let mut differences = Vec::new();
+    let mut frozen: Vec<(String, Vec<String>)> = Vec::new();
+    let mut judged = 0;
+    for (test, want) in expected()? {
+        let ours = rules.get(&test).ok_or_else(|| format!("{test} is lost"))?;
+        if let Some((_, why)) = REFUSED.iter().find(|(refused, _)| *refused == test) {
+            for rule in ours {
+                let said = rule.refused.as_deref().unwrap_or("nothing");
+                assert!(said.contains(why), "{test} is refused with: {said}");
+            }
+            continue;
+        }
+        judged += 1;
+        for rule in ours {
+            assert_eq!(rule.refused, None, "{test} is refused");
+        }
+        let violations: Vec<Value> = ours
+            .iter()
+            .filter_map(|rule| found.get(&rule.name))
+            .flatten()
+            .cloned()
+            .collect();
+        if test.starts_with("RestrictNumberOfClasses") {
+            assert_eq!(violations.len(), 2, "two classes where one is allowed");
+            continue;
+        }
+        assert!(!violations.is_empty(), "{test} finds nothing");
+        if let Some(difference) = difference(&test, &want, &violations) {
+            differences.push(format!("{test} finds {difference}"));
+        }
+        let (kept, new): (Vec<&Value>, Vec<&Value>) = violations
+            .iter()
+            .partition(|v| v["rule"]["severity"] == "ignore");
+        if !kept.is_empty() {
+            frozen.push((
+                test,
+                new.iter().map(|v| text(&v["to"]).to_owned()).collect(),
+            ));
+        }
+    }
+    // The store has no line of `OtherJpa` for this rule: it is new to `ArchUnit` as well.
+    let new = "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa";
+    assert_eq!(
+        frozen,
+        [
+            (
+                "FrozenRulesTest.no_classes_should_depend_on_service".to_owned(),
+                vec![new.to_owned()]
+            ),
+            (
+                "FrozenRulesTest.no_classes_should_use_the_EntityManager".to_owned(),
+                Vec::new()
+            ),
+        ]
+    );
+    assert!(differences.is_empty(), "{}", differences.join("\n\n"));
+    assert_eq!(judged, 75 - REFUSED.len(), "of 75 example tests");
+    println!("gate3 examples: {judged} of 75 imported tests find what ArchUnit finds");
     Ok(())
 }

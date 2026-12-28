@@ -1,0 +1,176 @@
+{
+  "repo": "jhipster/jhipster-lite",
+  "sha": "88cba4a609adc47b47aeec914e7ec4723768d854",
+  "tool": "archunit",
+  "tests": "src/test/java",
+  "status": "compared",
+  "detail": "",
+  "summary": {
+    "total": 16,
+    "agree": 9,
+    "disagree": 0,
+    "stays": 1,
+    "not-imported": 6,
+    "error": 0
+  },
+  "rules": {
+    "imported": 9,
+    "commentedOut": 7,
+    "withoutTest": []
+  },
+  "outOfScope": 0,
+  "results": [
+    {
+      "test": "tech.jhipster.lite.AnnotationArchTest.shouldHaveIntegrationTestAnnotation",
+      "java": "passed",
+      "rules": [
+        "should-have-integration-test-annotation"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.AnnotationArchTest.shouldHaveUnitTestOrComponentTestAnnotation",
+      "java": "passed",
+      "rules": [
+        "should-have-unit-test-or-component-test-annotation"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.EqualsHashcodeArchTest.shouldHaveValidEqualsHashcodeContract",
+      "java": "passed",
+      "rules": [
+        "should-have-valid-equals-hashcode-contract"
+      ],
+      "rulebearing": null,
+      "verdict": "stays",
+      "reason": "stays in ArchUnit: the test's own Java, `new DescribedPredicate<>(\"Class should implement none or both methods equals and hashcode\") { @Overr…`"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Application.shouldNotDependOnInfrastructure",
+      "java": "passed",
+      "rules": [
+        "should-not-depend-on-infrastructure"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$BoundedContexts.primaryJavaAdaptersShouldOnlyBeCalledFromSecondaries",
+      "java": "passed",
+      "rules": [
+        "primary-java-adapters-should-only-be-called-from-secondaries"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$BoundedContexts.shouldBeAnHexagonalArchitecture",
+      "java": "passed",
+      "rules": [
+        "should-be-an-hexagonal-architecture"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: `context` has a value only when the test runs"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$BoundedContexts.shouldNotDependOnOtherBoundedContextDomains",
+      "java": "passed",
+      "rules": [
+        "should-not-depend-on-other-bounded-context-domains"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: `context` has a value only when the test runs"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Domain.shouldNotDependOnOutside",
+      "java": "passed",
+      "rules": [
+        "should-not-depend-on-outside"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: `.flatMap(…)` has a value only when the test runs"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Primary.shouldNotDependOnSecondary",
+      "java": "passed",
+      "rules": [
+        "should-not-depend-on-secondary"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Primary.shouldNotHavePublicControllers",
+      "java": "passed",
+      "rules": [
+        "should-not-have-public-controllers"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Secondary.shouldNotDependOnApplication",
+      "java": "passed",
+      "rules": [
+        "should-not-depend-on-application"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Secondary.shouldNotDependOnSameContextPrimary",
+      "java": "passed",
+      "rules": [
+        "should-not-depend-on-same-context-primary"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: `context` has a value only when the test runs"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$SharedKernels.sharedPackageShouldOnlyContainSharedKernels",
+      "java": "passed",
+      "rules": [
+        "shared-package-should-only-contain-shared-kernels"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Wire.boundedContextsAndSharedKernelsShouldNotDependOnWire",
+      "java": "passed",
+      "rules": [
+        "bounded-contexts-and-shared-kernels-should-not-depend-on-wire"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: `.flatMap(…)` has a value only when the test runs"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Wire.shouldNotDependOnBoundedContextsOrSharedKernels",
+      "java": "passed",
+      "rules": [
+        "should-not-depend-on-bounded-contexts-or-shared-kernels"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: `.flatMap(…)` has a value only when the test runs"
+    },
+    {
+      "test": "tech.jhipster.lite.HexagonalArchTest$Wire.shouldNotHavePublicClasses",
+      "java": "passed",
+      "rules": [
+        "should-not-have-public-classes"
+      ],
+      "rulebearing": "passed",
+      "verdict": "agree"
+    }
+  ],
+  "agrees": true
+}
