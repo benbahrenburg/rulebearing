@@ -638,7 +638,7 @@ Source: [design § The developer relations hat](artifacts/design.md#the-develope
 Acceptance:
 - On a fixture pull request, a second run edits the existing comment rather than adding one.
 
-Source: [design § The developer relations hat](artifacts/design.md#the-developer-relations-hat-the-first-ten-minutes-and-the-brownfield-repo) | Wave: 4 | ADRs: [0021](adr/0021-agent-surface-cli-first.md)
+Source: [design § The developer relations hat](artifacts/design.md#the-developer-relations-hat-the-first-ten-minutes-and-the-brownfield-repo) | Wave: 4 (`pr-comment`), 12 (the app and the extension) | ADRs: [0021](adr/0021-agent-surface-cli-first.md), [0084](adr/0084-the-pull-request-comment-is-rendered-by-the-binary.md), [0085](adr/0085-packages-before-ci-platform-integrations.md)
 
 #### FR-REACH-03
 

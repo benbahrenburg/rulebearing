@@ -2,7 +2,7 @@
 
 - **Status:** Proposed (2026-12-24)
 - **Date:** 2026-12-24
-- **Derives from:** [plan 0004, Steps 6 to 8](../plans/pending/0004-wave-4-reach.md#22-steps-for-sub-wave-4b-the-pull-request-app-and-the-azure-devops-extension) and its [§ 1.6](../plans/pending/0004-wave-4-reach.md#16-interfaces-and-contracts-this-wave-freezes) (the comment body and the four inputs); [design § The developer relations hat](../artifacts/design.md#the-developer-relations-hat-the-first-ten-minutes-and-the-brownfield-repo); [ADR-0015](0015-stable-violation-id.md); [ADR-0025](0025-ci-and-supply-chain-hardening.md)
+- **Derives from:** [plan 0004, Steps 6 to 8](../plans/pending/0004-wave-4-reach.md#22-steps-for-sub-wave-4b-the-pull-request-app-and-the-azure-devops-extension) and its [§ 1.6](../plans/pending/0004-wave-4-reach.md#16-interfaces-and-contracts-this-wave-freezes) (the comment body and the four inputs); [plan 0012](../plans/pending/0012-wave-12-ci-platform-integrations.md), where Steps 7 and 8 moved ([ADR-0085](0085-packages-before-ci-platform-integrations.md)); [design § The developer relations hat](../artifacts/design.md#the-developer-relations-hat-the-first-ten-minutes-and-the-brownfield-repo); [ADR-0015](0015-stable-violation-id.md); [ADR-0025](0025-ci-and-supply-chain-hardening.md)
 - **Constrains:** `crates/rb-report/src/pr_comment.rs`, `crates/rb-cli/src/cmd/pr_comment.rs`, `frontends/github-pr-app/`, `frontends/azure-devops-extension/`
 - **Requirements:** [FR-REACH-02](../prd.md#fr-reach-02), [NFR-SEC-01](../prd.md#nfr-sec-01)
 
