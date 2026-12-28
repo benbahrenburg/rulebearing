@@ -248,12 +248,12 @@ pub(super) fn failures(
     failures
 }
 
-/// The order of the conditions among failures of the same slices.
+/// The order of the conditions among failures of the same slices. `notDependOnEachOther` names one
+/// slice where every other condition names two or more, so it is never among them.
 fn rank(condition: &str) -> u8 {
     match condition {
-        "notDependOnEachOther" => 0,
-        "beFreeOfCycles" => 1,
-        "respectAllowedDependencies" => 2,
-        _ => 3,
+        "beFreeOfCycles" => 0,
+        "respectAllowedDependencies" => 1,
+        _ => 2,
     }
 }

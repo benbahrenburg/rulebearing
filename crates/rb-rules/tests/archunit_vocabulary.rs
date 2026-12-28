@@ -666,15 +666,30 @@ fn a_member_outside_the_run_is_chosen_by_what_its_name_says() -> Result<()> {
     assert_eq!(accessing("field", out.clone())?, ["Plain"]);
     assert_eq!(accessing("member", out.clone())?, ["Plain"]);
     assert_eq!(accessing("method", out.clone())?, [""; 0]);
+    let a_code_unit = json!({ "all": [out, { "areCodeUnits": true }] });
+    assert_eq!(accessing("member", a_code_unit)?, [""; 0]);
+    let made = json!({ "haveFullName": "java.lang.Object.<init>()", "areConstructors": true });
+    assert!(accessing("codeUnit", made)?.contains(&"Plain".to_owned()));
     let sorts = json!({ "haveFullNameStartingWith": "java.util.List." });
     assert_eq!(accessing("codeUnit", sorts.clone())?, ["Order"]);
     assert_eq!(accessing("field", sorts)?, [""; 0]);
+    let compare = json!({ "haveName": "compare", "haveParameterTypes": ["long", "long"] });
+    assert_eq!(accessing("method", compare)?, ["Entity"]);
+    let compare = json!({ "haveName": "compare", "haveParameterTypes": ["long"] });
+    assert_eq!(accessing("method", compare)?, [""; 0]);
     // `not`, `all` and `any` over what is known.
     let of_list =
         |also: Value| json!({ "all": [{ "haveFullNameStartingWith": "java.util.List." }, also] });
     let iterator = json!({ "haveName": "iterator" });
     let gone = json!({ "haveName": "gone" });
     for (also, holds) in [
+        (json!({ "haveParameterTypes": [] }), true),
+        (json!({ "haveParameterTypes": ["int"] }), false),
+        (json!({ "haveParameterTypes": [""] }), false),
+        (json!({ "areCodeUnits": true }), true),
+        (json!({ "areConstructors": true }), false),
+        (json!({ "areDeclaredIn": ["java.util.List"] }), true),
+        (json!({ "areDeclaredIn": ["com.shop.core.Order"] }), false),
         (json!({ "not": gone.clone() }), true),
         (json!({ "not": iterator.clone() }), false),
         (json!({ "any": [gone.clone(), iterator.clone()] }), true),
@@ -702,6 +717,27 @@ fn a_member_outside_the_run_is_chosen_by_what_its_name_says() -> Result<()> {
     ] {
         let found = accessing("method", of_list(also.clone()))?;
         assert_eq!(found.is_empty(), !holds, "{also}: {found:?}");
+    }
+    Ok(())
+}
+
+/// The selector inside an operand is checked like the rule's own.
+#[test]
+fn a_key_that_means_nothing_inside_a_field_or_an_attribute_is_refused() -> Result<()> {
+    let document = graph(SHOP)?;
+    let types = json!({ "kind": "type", "where": { "haveParameterTypes": ["int"] } });
+    let fields = json!({ "kind": "field", "where": { "areInterfaces": true } });
+    for should in [
+        json!({ "accessField": { "type": types.clone() } }),
+        json!({ "accessField": { "field": fields } }),
+        json!({ "haveAttributeWithArguments": { "attribute": types, "arguments": [1] } }),
+    ] {
+        let refused = outcome(&document, &json!({ "kind": "type" }), &should);
+        assert!(
+            refused.is_err_and(|e| e.to_string().contains("haveParameterTypes")
+                || e.to_string().contains("areInterfaces")),
+            "{should}"
+        );
     }
     Ok(())
 }
@@ -901,6 +937,13 @@ fn a_parameter_type_is_named_with_and_without_its_arguments() -> Result<()> {
         let should = json!({ "haveParameterTypes": [written] });
         let methods = satisfying(&document, &select("method"), &should)?;
         assert_eq!(methods.len(), found, "{written}: {methods:?}");
+    }
+    let list = "System.Collections.Generic.List`1";
+    let product = format!("{list}<TestAssembly.PlantUml.Products.Product>");
+    for (written, found) in [(list, 3), (product.as_str(), 2), ("System.Int64", 0)] {
+        let should = json!({ "haveType": [written] });
+        let fields = satisfying(&document, &select("field"), &should)?;
+        assert_eq!(fields.len(), found, "{written}: {fields:?}");
     }
     Ok(())
 }

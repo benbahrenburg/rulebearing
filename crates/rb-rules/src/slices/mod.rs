@@ -1297,6 +1297,45 @@ mod tests {
         }
     }
 
+    /// Failures of the same slices come in the vocabulary's order, however the rule lists them.
+    #[test]
+    fn the_conditions_of_the_same_slices_have_one_order() {
+        let names = ["a".to_owned(), "b".to_owned()];
+        let refs: Vec<&String> = names.iter().collect();
+        let behind = |from: &str, to: &str| BTreeSet::from([(from.to_owned(), to.to_owned())]);
+        let edges: SliceEdges =
+            BTreeMap::from([((0, 1), behind("x", "y")), ((1, 0), behind("y", "x"))]);
+        let nothing = rb_model::GraphDocument::default();
+        let mut checks = vec![
+            Check::Exposed(super::checks::Exposed::Packages(Vec::new())),
+            Check::Allowed(BTreeMap::new()),
+            Check::BeFreeOfCycles,
+        ];
+        for _ in 0..checks.len() {
+            let found = failures(
+                &Architecture::new(&nothing),
+                &refs,
+                &edges,
+                &BTreeSet::new(),
+                &checks,
+            );
+            let of_both: Vec<&str> = found
+                .iter()
+                .filter(|f| f.slices == names)
+                .map(|f| f.condition)
+                .collect();
+            assert_eq!(
+                of_both,
+                [
+                    "beFreeOfCycles",
+                    "respectAllowedDependencies",
+                    "onlyDependThrough"
+                ]
+            );
+            checks.rotate_left(1);
+        }
+    }
+
     /// Runs `f` on a thread with a 2 MiB stack, the size a spawned thread gets by default.
     fn on_small_stack<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
         std::thread::Builder::new()
