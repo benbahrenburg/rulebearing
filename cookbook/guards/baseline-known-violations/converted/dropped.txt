@@ -1,3 +1,4 @@
-dropped 2 item(s) dependency-cruiser cannot hold:
+dropped 3 item(s) dependency-cruiser cannot hold:
+  options.knownViolations[0]: dependency-cruiser matches an entry by `from` and `to`, not by `id`, so the whole entry is left out and its violation counts again
   forbidden[ui-never-imports-server].fix: a Rulebearing rule field
   forbidden[ui-never-imports-server].examples: a Rulebearing rule field

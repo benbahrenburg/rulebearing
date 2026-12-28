@@ -60,16 +60,8 @@ pub fn to_dependency_cruiser(
             reason: "expanded into forbidden rules".into(),
         });
     }
-    if let Some(Value::Array(ratchets)) = canonical.remove("ratchets") {
-        for ratchet in ratchets {
-            let name = ratchet.get("name").and_then(Value::as_str).unwrap_or("?");
-            dropped.push(Dropped {
-                at: format!("rules.ratchets[{name}]"),
-                reason: "dependency-cruiser has no ratchets; count them with `rulebearing count`"
-                    .into(),
-            });
-        }
-    }
+    drop_native_families(&mut canonical, &mut dropped);
+    drop_baseline_fields(&mut canonical, &mut dropped);
     if let Some(Value::Object(languages)) = canonical.remove("languages") {
         for language in languages.keys() {
             dropped.push(Dropped {
@@ -141,6 +133,74 @@ pub fn to_dependency_cruiser(
         }
     }
     Ok((canonical, dropped))
+}
+
+/// Leaves out the rule families and the list dependency-cruiser has no key for, by name, so that
+/// every key left is one its schema accepts.
+fn drop_native_families(canonical: &mut Map<String, Value>, dropped: &mut Vec<Dropped>) {
+    if let Some(Value::Array(ratchets)) = canonical.remove("ratchets") {
+        for ratchet in ratchets {
+            let name = ratchet.get("name").and_then(Value::as_str).unwrap_or("?");
+            dropped.push(Dropped {
+                at: format!("rules.ratchets[{name}]"),
+                reason: "dependency-cruiser has no ratchets; count them with `rulebearing count`"
+                    .into(),
+            });
+        }
+    }
+    for family in ["elements", "slices", "diagrams"] {
+        if let Some(Value::Array(rules)) = canonical.remove(family) {
+            for rule in rules {
+                let name = rule.get("name").and_then(Value::as_str).unwrap_or("?");
+                dropped.push(Dropped {
+                    at: format!("rules.{family}[{name}]"),
+                    reason: "dependency-cruiser has dependency rules only".into(),
+                });
+            }
+        }
+    }
+    if canonical.remove("allowEmpty").is_some() {
+        dropped.push(Dropped {
+            at: "allowEmpty".into(),
+            reason: "dependency-cruiser has no liveness check, so a rule that matches nothing passes there"
+                .into(),
+        });
+    }
+}
+
+/// Leaves the baseline entries dependency-cruiser can match: one without both ends goes whole, and
+/// the others lose the fields its schema refuses.
+fn drop_baseline_fields(canonical: &mut Map<String, Value>, dropped: &mut Vec<Dropped>) {
+    let Some(Value::Array(entries)) = canonical
+        .get_mut("options")
+        .and_then(|options| options.get_mut("knownViolations"))
+    else {
+        return;
+    };
+    let mut index = 0;
+    entries.retain_mut(|entry| {
+        let at = format!("options.knownViolations[{index}]");
+        index += 1;
+        let Value::Object(entry) = entry else {
+            return true;
+        };
+        if !(entry.contains_key("from") && entry.contains_key("to")) {
+            dropped.push(Dropped {
+                at,
+                reason: "dependency-cruiser matches an entry by `from` and `to`, not by `id`, so the whole entry is left out and its violation counts again".into(),
+            });
+            return false;
+        }
+        for key in ["id", "expires", "owner", "reason"] {
+            if entry.remove(key).is_some() {
+                dropped.push(Dropped {
+                    at: format!("{at}.{key}"),
+                    reason: "a Rulebearing baseline field".into(),
+                });
+            }
+        }
+        true
+    });
 }
 
 /// Leaves out every project-scoped rule: dependency-cruiser's `scope` is `module` or `folder`,
@@ -313,6 +373,65 @@ mod tests {
         assert!(!dc.contains_key("telemetry"));
         assert!(describe(&dropped).contains("dropped 12"));
         assert_eq!(describe(&[]), "nothing dropped\n");
+        Ok(())
+    }
+
+    /// Every top-level key left is one dependency-cruiser's schema has, so it can load the file.
+    #[test]
+    fn native_families_and_the_liveness_list_are_dropped_by_name() -> Result<(), ConfigError> {
+        let native_file = object(json!({
+            "allowEmpty": ["a"],
+            "rules": {
+                "dependencies": { "forbidden": [{ "name": "a", "from": {}, "to": {} }] },
+                "elements": [
+                    { "name": "e", "select": { "kind": "class" }, "should": { "bePublic": true } },
+                    { "name": "e2", "select": { "kind": "class" }, "should": { "bePublic": true } }
+                ],
+                "slices": [{ "name": "s", "matching": "App.(*)", "should": "beFreeOfCycles" }],
+                "diagrams": [{ "name": "d", "select": { "kind": "type" }, "adhereTo": "a.puml" }]
+            }
+        }));
+        let (dc, dropped) = to_dependency_cruiser(&native_file, Path::new("."))?;
+        assert_eq!(dc.keys().collect::<Vec<_>>(), ["forbidden"]);
+        let at: Vec<&str> = dropped.iter().map(|d| d.at.as_str()).collect();
+        assert_eq!(
+            at,
+            [
+                "rules.elements[e]",
+                "rules.elements[e2]",
+                "rules.slices[s]",
+                "rules.diagrams[d]",
+                "allowEmpty"
+            ]
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn a_baseline_entry_keeps_only_what_dependency_cruiser_matches() -> Result<(), ConfigError> {
+        let native_file = object(json!({ "options": { "knownViolations": [
+            { "id": "RB-00000001", "rule": { "name": "a" }, "from": "x.ts" },
+            { "id": "RB-00000002", "rule": { "name": "a" }, "to": "y.ts" },
+            { "id": "RB-00000003", "rule": { "name": "a" }, "from": "x.ts", "to": "y.ts",
+              "type": "dependency", "expires": "2099-12-31", "owner": "o", "reason": "r" }
+        ] } }));
+        let (dc, dropped) = to_dependency_cruiser(&native_file, Path::new("."))?;
+        assert_eq!(
+            dc["options"]["knownViolations"],
+            json!([{ "rule": { "name": "a" }, "from": "x.ts", "to": "y.ts", "type": "dependency" }])
+        );
+        let at: Vec<&str> = dropped.iter().map(|d| d.at.as_str()).collect();
+        assert_eq!(
+            at,
+            [
+                "options.knownViolations[0]",
+                "options.knownViolations[1]",
+                "options.knownViolations[2].id",
+                "options.knownViolations[2].expires",
+                "options.knownViolations[2].owner",
+                "options.knownViolations[2].reason"
+            ]
+        );
         Ok(())
     }
 
