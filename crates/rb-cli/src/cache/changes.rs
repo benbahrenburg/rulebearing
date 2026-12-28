@@ -90,6 +90,8 @@ pub const RELEVANT_EXTENSIONS: &[&str] = &[
     "csx",
     "dll",
     "pdb",
+    // A source appearing can give a compiled class its file.
+    "java",
 ];
 
 /// Folders never listed: version control, Rulebearing's own output, installed packages (their

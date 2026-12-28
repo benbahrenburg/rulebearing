@@ -12,6 +12,7 @@ members = [
     "crates/rb-extract-ts",
     "crates/rb-extract-dotnet",
     "crates/rb-extract-python",
+    "crates/rb-extract-java",
     "crates/rb-ingest",
     "crates/rb-report",
     "crates/rb-cli",
@@ -39,6 +40,7 @@ rb-rules = { path = "crates/rb-rules" }
 rb-extract-ts = { path = "crates/rb-extract-ts" }
 rb-extract-dotnet = { path = "crates/rb-extract-dotnet" }
 rb-extract-python = { path = "crates/rb-extract-python" }
+rb-extract-java = { path = "crates/rb-extract-java" }
 rb-ingest = { path = "crates/rb-ingest" }
 rb-report = { path = "crates/rb-report" }
 rb-cli = { path = "crates/rb-cli" }
@@ -110,6 +112,10 @@ ruff_python_ast = "=0.0.22"
 # and aborts the run, so a_deeply_nested_file_is_a_named_error_not_a_stack_overflow holds it on.
 ruff_python_parser = { version = "=0.0.22", features = ["stacker"] }
 ruff_text_size = "=0.0.22"
+
+# The Java extractor reads jars (plan 0006, Step 2; docs/adr/0042-the-java-class-file-reader-is-hand-written.md).
+# Deflate is the one compression a jar uses. MIT.
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 # `rulebearing import archunit` reads C# test projects (plan 0002, Step 11; the decision rule "How
 # `import archunit` reads C#" in its section 1.7). The wave 3 `--mode source` reuses them. Pinned to

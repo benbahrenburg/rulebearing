@@ -20,12 +20,13 @@ path = "src/main.rs"
 [features]
 # Each extractor is a feature so a narrower build never links the others
 # (docs/adr/0010-crate-layout-and-extractor-boundary.md).
-default = ["extract-ts", "extract-dotnet", "extract-python", "source-mode"]
+default = ["extract-ts", "extract-dotnet", "extract-python", "extract-java", "source-mode"]
 extract-ts = ["dep:rb-extract-ts"]
 extract-dotnet = ["dep:rb-extract-dotnet"]
 # `--mode source`: .NET read from the .cs files without a build (plan 0003, Step 14).
 source-mode = ["extract-dotnet", "rb-extract-dotnet/source-mode"]
 extract-python = ["dep:rb-extract-python"]
+extract-java = ["dep:rb-extract-java"]
 
 [dependencies]
 rb-model = { workspace = true }
@@ -36,6 +37,7 @@ rb-report = { workspace = true }
 rb-extract-ts = { workspace = true, optional = true }
 rb-extract-dotnet = { workspace = true, optional = true }
 rb-extract-python = { workspace = true, optional = true }
+rb-extract-java = { workspace = true, optional = true }
 # `preserve_order`: package.json and every JSON the CLI rewrites keep their key order in every
 # feature set, not only when oxc_resolver (extract-ts) happens to enable it.
 serde_json = { workspace = true, features = ["preserve_order"] }

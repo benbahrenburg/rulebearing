@@ -24,6 +24,7 @@ const ALLOWED: &[(&str, &[&str])] = &[
     ("rb-extract-ts", &["rb-model"]),
     ("rb-extract-dotnet", &["rb-model"]),
     ("rb-extract-python", &["rb-model"]),
+    ("rb-extract-java", &["rb-model"]),
     ("rb-ingest", &["rb-model"]),
     ("rb-report", &["rb-model", "rb-rules"]),
     (
@@ -35,6 +36,7 @@ const ALLOWED: &[(&str, &[&str])] = &[
             "rb-extract-ts",
             "rb-extract-dotnet",
             "rb-extract-python",
+            "rb-extract-java",
             "rb-ingest",
             "rb-report",
         ],
@@ -130,7 +132,12 @@ fn the_table_names_every_crate_in_the_workspace() -> Result<(), Box<dyn Error>> 
 fn extractors_never_reach_the_engine_or_the_config() -> Result<(), Box<dyn Error>> {
     // Rule 2 of ADR-0010, stated on its own so a failure names the rule.
     let edges = workspace_edges()?;
-    for extractor in ["rb-extract-ts", "rb-extract-dotnet", "rb-extract-python"] {
+    for extractor in [
+        "rb-extract-ts",
+        "rb-extract-dotnet",
+        "rb-extract-python",
+        "rb-extract-java",
+    ] {
         let deps = edges.get(extractor).cloned().unwrap_or_default();
         for forbidden in ["rb-config", "rb-rules", "rb-report", "rb-cli"] {
             assert!(

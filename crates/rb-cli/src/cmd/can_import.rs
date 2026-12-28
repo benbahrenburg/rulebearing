@@ -259,6 +259,7 @@ pub fn describes_target(kind: DependencyType) -> bool {
             | T::Framework
             | T::Unresolved
             | T::Stdlib
+            | T::Jdk
             | T::Site
     )
 }

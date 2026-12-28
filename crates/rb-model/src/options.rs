@@ -450,6 +450,76 @@ impl PythonOptions {
     }
 }
 
+/// `languages.java`: what is read, and where
+/// ([ADR-0041](../../../docs/adr/0041-java-is-the-fourth-language.md)). Every row of `ArchUnit`'s
+/// `ClassFileImporter` and `ImportOption` has its key here.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct JavaOptions {
+    /// The JDK whose packages are `jdk`: 8, 11, 17, 21 or 25. Default: what the build file says,
+    /// else the newest.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<String>,
+    /// Source roots, instead of the ones the build files and the layout give.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_roots: Option<Vec<String>>,
+    /// Class directories to read, as globs, instead of a build's output (`importPath`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub classes: Option<Vec<String>>,
+    /// Jars whose classes are analysed too, as globs (`importJar`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jars: Option<Vec<String>>,
+    /// Keep only classes in these packages, as `ArchUnit` package identifiers such as
+    /// `com.shop..` (`importPackages`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub packages: Option<Vec<String>>,
+    /// Whether test classes are read: `true` (the default), `false`, or `only`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub include_tests: Option<IncludeTests>,
+    /// Whether the jars the build depends on are analysed as well as the build's own classes.
+    /// Default: `false`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub include_jars: Option<bool>,
+    /// Build modules to leave out, as patterns over the module's directory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exclude_modules: Option<Patterns>,
+    /// The local Maven repository. Default: `~/.m2/repository`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub maven_repository: Option<String>,
+    /// Gradle's module cache. Default: `~/.gradle/caches/modules-2/files-2.1`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gradle_cache: Option<String>,
+}
+
+/// `languages.java.includeTests`: `ArchUnit`'s `DO_NOT_INCLUDE_TESTS` and `ONLY_INCLUDE_TESTS`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum IncludeTests {
+    /// Read test classes, or leave them out.
+    Flag(bool),
+    /// Read test classes and nothing else.
+    Only(Only),
+}
+
+/// The word `only`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum Only {
+    /// `only`
+    Only,
+}
+
+impl JavaOptions {
+    /// Whether classes of a source set are read, given whether it is a test one.
+    pub fn reads(&self, test: bool) -> bool {
+        match self.include_tests {
+            None | Some(IncludeTests::Flag(true)) => true,
+            Some(IncludeTests::Flag(false)) => !test,
+            Some(IncludeTests::Only(Only::Only)) => test,
+        }
+    }
+}
+
 /// How a cache decides what changed since the entry was written: dependency-cruiser's
 /// `cache.strategy` and `--cache-strategy`
 /// ([coverage § Options](../../../docs/artifacts/dependency-cruiser-18.2.0-coverage.md#options),
@@ -684,6 +754,30 @@ mod tests {
             ["a", "b"]
         );
         assert_eq!(Patterns::One("a".to_owned()).as_slice(), ["a"]);
+    }
+
+    #[test]
+    fn java_tests_are_read_left_out_or_read_alone() {
+        for (text, main, test) in [
+            ("{}", true, true),
+            (r#"{"includeTests": true}"#, true, true),
+            (r#"{"includeTests": false}"#, true, false),
+            (r#"{"includeTests": "only"}"#, false, true),
+        ] {
+            let options: Option<JavaOptions> = serde_json::from_str(text).ok();
+            let options = options.unwrap_or_default();
+            assert_eq!(
+                (options.reads(false), options.reads(true)),
+                (main, test),
+                "{text}"
+            );
+            assert_eq!(
+                serde_json::to_string(&options).unwrap_or_default(),
+                text.replace(": ", ":")
+            );
+        }
+        assert!(serde_json::from_str::<JavaOptions>(r#"{"includeTests": "never"}"#).is_err());
+        assert!(serde_json::from_str::<JavaOptions>(r#"{"sourceRoot": []}"#).is_err());
     }
 
     #[test]

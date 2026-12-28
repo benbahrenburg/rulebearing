@@ -1,0 +1,24 @@
+{
+  "forbidden": [
+    {
+      "comment": "A module nothing imports and that imports nothing is usually dead code.",
+      "fix": "Delete the module, import it from where it belongs, or add its path to this rule's from.pathNot if it is an entry point or a configuration file.",
+      "from": {
+        "orphan": true,
+        "pathNot": [
+          "(^|/)(module|package)-info\\.java$"
+        ]
+      },
+      "name": "no-orphans",
+      "severity": "warn",
+      "to": {}
+    }
+  ],
+  "options": {
+    "exclude": {
+      "path": [
+        "(^|/)(\\.gradle|\\.mvn|generated(-[a-z]+)*)/.*\\.java$"
+      ]
+    }
+  }
+}

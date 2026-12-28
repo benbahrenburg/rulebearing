@@ -22,6 +22,7 @@
 //! | [`options`] | the per-language options an extractor receives |
 //! | [`extract`] | the [`Extractor`] trait and its errors |
 //! | [`files`] | the files an extractor reads: the disk, or a tree held in memory ([ADR-0073](../../../docs/adr/0073-extractors-read-files-through-rb-model.md)) |
+//! | [`package_identifier`] | `ArchUnit`'s package identifiers (`..service..`) as linear-time regular expressions |
 //! | [`violation_id`] | the stable violation id |
 //! | [`schema`] | the generated JSON schema for `schema/v1.json` |
 
@@ -32,13 +33,14 @@ pub mod extract;
 pub mod files;
 pub mod js_number;
 pub mod options;
+pub mod package_identifier;
 pub mod schema;
 pub mod violation_id;
 pub mod vocab;
 
 pub use code::{
-    Accessor, AttributeElement, CallElement, CodeLayer, ElementDependency, Location, MemberElement,
-    NamedArgument, TypeElement,
+    AccessElement, Accessor, AttributeElement, CallElement, CodeLayer, ElementDependency, Location,
+    MemberElement, NamedArgument, TypeElement,
 };
 pub use document::{
     Affected, AttributionCounts, CacheSummary, Change, DeclaredReceipt, Dependency, Environment,
@@ -54,8 +56,8 @@ pub use extract::{
 };
 pub use files::{DirEntry, FileKind, Files, MemoryTree, TreeError};
 pub use options::{
-    CacheOptions, CacheStrategy, DirectoryFilter, DotnetMode, DotnetOptions, PythonOptions,
-    SidecarRuntime, TypeScriptOptions,
+    CacheOptions, CacheStrategy, DirectoryFilter, DotnetMode, DotnetOptions, IncludeTests,
+    JavaOptions, Only, PythonOptions, SidecarRuntime, TypeScriptOptions,
 };
 pub use vocab::{
     Attribution, ChangeType, DependencyKind, DependencyType, ExternalModuleResolutionStrategy,

@@ -1,17 +1,17 @@
 # rulebearing:recommended. Original to Rulebearing (not copied from dependency-cruiser's presets,
-# which live beside this file under presets/dependency-cruiser/). It composes the three
+# which live beside this file under presets/dependency-cruiser/). It composes the four
 # per-language presets and adds the rules every language shares. Every rule has a `fix`, and every
 # rule selects every module on its `from` side, so none is vacuous on a repository that has files.
 #
 # dependency-cruiser's merge replaces a rule's `from` and an option's value whole rather than
 # joining them, so the `no-orphans` exclusions and the `exclude` pattern below are the union of the
-# three presets', in the order extends lists them; crates/rb-config/tests/presets.rs fails when
+# four presets', in the order extends lists them; crates/rb-config/tests/presets.rs fails when
 # they drift. A single-language repository puts its own preset first
 # (`extends: [rulebearing:python, rulebearing:recommended]`), which then wins, and carries no other
 # language's exclusions. Source: docs/artifacts/design.md#what-stays-honest-across-the-boundary.
 # Plans: docs/plans/implemented/0001-wave-1-typescript-parity.md, Step 3;
 # docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md, Step 9. Requirement: FR-CFG-06.
-extends: [rulebearing:typescript, rulebearing:dotnet, rulebearing:python]
+extends: [rulebearing:typescript, rulebearing:dotnet, rulebearing:python, rulebearing:java]
 rules:
   dependencies:
     forbidden:
@@ -42,14 +42,18 @@ rules:
             - "(^|/)Migrations/"
             - "(^|/)__main__\\.py$"
             - "(^|/)conftest\\.py$"
+            - "(^|/)(module|package)-info\\.java$"
         to: {}
 options:
   exclude:
     path:
-      - "(^|/)(dist|build|coverage|\\.next|out)/"
+      # A `.java` file is left alone, spelled out because the regex engine has no lookaround: `out`
+      # and `build` are Java package names (`adapter/out/persistence` is a common one).
+      - "(^|/)(dist|build|coverage|\\.next|out)/(.*([^a]|[^v]a|[^a]va|[^j]ava)|a|va|ava|java)?$"
       - "(^|/)obj/"
       - "(^|/)bin/.+\\.cs$"
       - "\\.g\\.cs$"
       - "\\.Designer\\.cs$"
       - "(^|/)GlobalUsings\\.g\\.cs$"
       - "(^|/)(\\.venv|venv|site-packages|__pycache__)/"
+      - "(^|/)(\\.gradle|\\.mvn|generated(-[a-z]+)*)/.*\\.java$"

@@ -35,12 +35,12 @@
 //! module's `namespaces[]`, `project(Not)` its `project`, `assembly(Not)` the assembly of the
 //! code-layer types in its file, `dependencyKind(Not)` the edge's `dependencyKind`.
 //!
-//! | Property | .NET | TypeScript, JavaScript | Python |
-//! | --- | --- | --- | --- |
-//! | `namespaces` | the namespaces the file declares | not recorded | the dotted module name |
-//! | `project` | the `.csproj` (or loaded assembly) path | not recorded | the top-level package |
-//! | assembly | the assembly of the file's types | not recorded | not recorded (no assemblies) |
-//! | `dependencyKind` | `inherits`, `implements`, `attribute`, ... | `import` | `import` |
+//! | Property | .NET | TypeScript, JavaScript | Python | Java |
+//! | --- | --- | --- | --- | --- |
+//! | `namespaces` | the namespaces the file declares | not recorded | the dotted module name | the package |
+//! | `project` | the `.csproj` (or loaded assembly) path | not recorded | the top-level package | the build module's folder |
+//! | assembly | the assembly of the file's types | not recorded | not recorded (no assemblies) | not recorded (no assemblies) |
+//! | `dependencyKind` | `inherits`, `implements`, `attribute`, ... | `import` | `import` | as .NET |
 //!
 //! A rule whose `from` or `to` narrows by a property that a language it can select does not
 //! record is exit 3 naming the rule, the side, the key and the language, unless that side's
@@ -194,6 +194,57 @@ fn python(concept: Concept) -> Capability {
     }
 }
 
+const NO_PROPERTIES: Capability =
+    Unanswerable("the language has no properties; a getter is a method, `select.kind: method`");
+
+/// How a Java class answers a concept.
+fn java(concept: Concept) -> Capability {
+    match concept {
+        Concept::Internal | Concept::ProtectedInternal | Concept::PrivateProtected => {
+            NO_SUCH_ACCESS
+        }
+        Concept::HaveAssemblyQualifiedName
+        | Concept::HaveAssemblyQualifiedNameMatching
+        | Concept::HaveAssemblyQualifiedNameStartingWith
+        | Concept::HaveAssemblyQualifiedNameEndingWith
+        | Concept::HaveAssemblyQualifiedNameContaining
+        | Concept::ResideInAssembly
+        | Concept::ResideInAssemblyMatching => NO_ASSEMBLIES,
+        Concept::ResideInNamespace | Concept::ResideInNamespaceMatching => {
+            Mapped("the namespace is the package")
+        }
+        Concept::HaveAnyAttributes | Concept::OnlyHaveAttributes => Mapped("reads annotations"),
+        Concept::HaveAttributeWithArguments | Concept::HaveAnyAttributesWithArguments => {
+            Mapped("the argument is the annotation's `value` element")
+        }
+        Concept::HaveAttributeWithNamedArguments | Concept::HaveAnyAttributesWithNamedArguments => {
+            Mapped("the named arguments are the annotation's elements")
+        }
+        Concept::Structs | Concept::ValueTypes => NO_VALUE_TYPES,
+        Concept::Sealed => Mapped("a `final` class, or one with a `permits` clause"),
+        Concept::Immutable => Mapped("every field is `final`"),
+        Concept::ReadOnly => Mapped("a `final` field"),
+        Concept::Virtual => Mapped("a method that is not `final`, `static` or `private`"),
+        Concept::HavePropertyMemberWithName
+        | Concept::HaveGetter
+        | Concept::HaveSetter
+        | Concept::HaveInitOnlySetter
+        | Concept::HavePublicGetter
+        | Concept::HaveProtectedGetter
+        | Concept::HaveInternalGetter
+        | Concept::HaveProtectedInternalGetter
+        | Concept::HavePrivateGetter
+        | Concept::HavePrivateProtectedGetter
+        | Concept::HavePublicSetter
+        | Concept::HaveProtectedSetter
+        | Concept::HaveInternalSetter
+        | Concept::HaveProtectedInternalSetter
+        | Concept::HavePrivateSetter
+        | Concept::HavePrivateProtectedSetter => NO_PROPERTIES,
+        _ => Answerable,
+    }
+}
+
 /// What a slice groups in a language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SliceUnit {
@@ -207,7 +258,7 @@ pub enum SliceUnit {
 /// What a slice groups in `language`.
 pub fn slice_unit(language: Language) -> SliceUnit {
     match language {
-        Language::Dotnet => SliceUnit::Types,
+        Language::Dotnet | Language::Java => SliceUnit::Types,
         Language::Typescript | Language::Javascript | Language::Python => SliceUnit::Modules,
     }
 }
@@ -218,6 +269,7 @@ pub fn capability(concept: Concept, language: Language) -> Capability {
         Language::Dotnet => Answerable,
         Language::Typescript | Language::Javascript => typescript(concept),
         Language::Python => python(concept),
+        Language::Java => java(concept),
     }
 }
 
@@ -418,7 +470,7 @@ pub enum ModuleNamespace {
 /// external module) is known by its path.
 pub const fn module_namespace(language: Option<Language>) -> ModuleNamespace {
     match language {
-        Some(Language::Python | Language::Dotnet) => ModuleNamespace::Namespaces,
+        Some(Language::Python | Language::Dotnet | Language::Java) => ModuleNamespace::Namespaces,
         Some(Language::Typescript | Language::Javascript) | None => ModuleNamespace::Path,
     }
 }
@@ -476,9 +528,14 @@ pub const fn records(language: Language, property: ModuleProperty) -> Recorded {
         (Language::Dotnet, DependencyKind) => {
             Yes("`inherits`, `implements`, `attribute` and the other .NET kinds")
         }
+        (Language::Java, Namespaces) => Yes("the package"),
+        (Language::Java, Project) => Yes("the build module's folder"),
+        (Language::Java, DependencyKind) => {
+            Yes("`inherits`, `implements`, `attribute` and the other Java kinds")
+        }
         (Language::Python, Namespaces) => Yes("the dotted module name"),
         (Language::Python, Project) => Yes("the top-level package"),
-        (Language::Python, Assembly) => No("the language has no assemblies"),
+        (Language::Python | Language::Java, Assembly) => No("the language has no assemblies"),
         (Language::Typescript | Language::Javascript, Namespaces) => NO_NAMESPACES,
         (Language::Typescript | Language::Javascript, Project) => NO_PROJECT,
         (Language::Typescript | Language::Javascript, Assembly) => {
@@ -502,6 +559,7 @@ mod tests {
                 Language::Typescript,
                 Language::Javascript,
                 Language::Python,
+                Language::Java,
             ] {
                 // The table is total by construction; this pins that .NET answers everything and
                 // that a mapping or a reason is never empty.

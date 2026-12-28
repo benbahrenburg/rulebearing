@@ -241,6 +241,8 @@ pub enum Served {
         python: usize,
         /// Whether the .NET graph was read again.
         dotnet: bool,
+        /// Whether the Java graph was read again.
+        java: bool,
     },
     /// Everything read, and why.
     Full(String),
@@ -254,10 +256,12 @@ impl std::fmt::Display for Served {
                 typescript,
                 python,
                 dotnet,
+                java,
             } => write!(
                 f,
-                "incremental: {typescript} TypeScript and {python} Python files read again, .NET {}",
-                if *dotnet { "read again" } else { "reused" }
+                "incremental: {typescript} TypeScript and {python} Python files read again, .NET {}{}",
+                if *dotnet { "read again" } else { "reused" },
+                if *java { ", Java read again" } else { "" }
             ),
             Self::Full(reason) => write!(f, "in full: {reason}"),
         }
@@ -420,9 +424,16 @@ fn is_assembly(name: &str) -> bool {
         .is_some_and(|x| x.eq_ignore_ascii_case("dll") || x.eq_ignore_ascii_case("pdb"))
 }
 
+/// Whether a recorded input is a compiled Java class.
+fn is_class(name: &str) -> bool {
+    Path::new(name)
+        .extension()
+        .is_some_and(|x| x.eq_ignore_ascii_case("class"))
+}
+
 /// What the stored parts (with their per-file states) and the changes call for: a partial
 /// extraction or a full one, or the parts back for a hit. Only a changed source is read again
-/// alone and only an assembly reads the .NET graph again; any other changed input is structural.
+/// alone, and only an assembly or a class file reads the .NET or the Java graph again; any other changed input is structural.
 /// The parts are taken, so an earlier extraction moves into its request and is not copied: on a
 /// large repository the copy was a tenth of a warm run (NFR-PERF-02).
 fn decide(
@@ -454,13 +465,15 @@ fn decide(
         .map(|file| (scope.name(&scope.base.join(file)), file.clone()))
         .collect();
     let (mut ts_changed, mut py_changed, mut dotnet) = (Vec::new(), Vec::new(), false);
-    let mut cs_changed = Vec::new();
+    let (mut cs_changed, mut java) = (Vec::new(), false);
     // A source is read again alone and an assembly reads the .NET graph again; any other input
     // (a manifest, a tsconfig and its chain, a Babel configuration, a project file, a folder's
     // entries, a file of the presence set) can move what an unchanged file resolves to.
     for name in &found.modified {
         if is_assembly(name) {
             dotnet = true;
+        } else if is_class(name) {
+            java = true;
         } else if let Some(source) = typescript.get(name) {
             ts_changed.push(PathBuf::from(source.as_str()));
         } else if let Some(file) = python.get(name) {
@@ -472,7 +485,7 @@ fn decide(
             return Decided::extract(full(format!("{name} changed")));
         }
     }
-    if ts_changed.is_empty() && py_changed.is_empty() && !dotnet {
+    if ts_changed.is_empty() && py_changed.is_empty() && !dotnet && !java {
         return Decided::Hit(Box::new(parts));
     }
     let plan = |changed: &[PathBuf],
@@ -503,6 +516,11 @@ fn decide(
         } else {
             Plan::Reuse(parts.dotnet)
         },
+        java: if java {
+            Plan::Full
+        } else {
+            Plan::Reuse(parts.java)
+        },
         keep_file_states: true,
         keep_walk: false,
     };
@@ -512,6 +530,7 @@ fn decide(
             typescript: ts_changed.len(),
             python: py_changed.len(),
             dotnet,
+            java,
         },
     ))
 }
@@ -651,6 +670,14 @@ fn inputs(
         let projects = pipeline::dotnet_project_files(cwd, &options, parts.dotnet.as_ref());
         inputs.extend(projects.iter().map(|p| scope.name(p)));
     }
+    #[cfg(feature = "extract-java")]
+    if parts.java.is_some() {
+        let options = config.languages.java.clone().unwrap_or_default();
+        // The jars are in the probe: a released one never changes, and there are hundreds.
+        let read = rb_extract_java::inputs(cwd, &options).unwrap_or_default();
+        let files = read.classes.iter().chain(&read.build_files);
+        inputs.extend(files.map(|p| scope.name(p)));
+    }
     inputs.extend(
         key::manifest_paths(&scope.root, cwd, config)
             .iter()
@@ -671,11 +698,15 @@ fn inputs(
 /// The probes of a run ([`changes`]): computed before anything is extracted, so an environment
 /// that changes during the run is seen by the next one.
 #[cfg_attr(
-    not(any(feature = "extract-dotnet", feature = "extract-python")),
+    not(any(
+        feature = "extract-dotnet",
+        feature = "extract-python",
+        feature = "extract-java"
+    )),
     expect(
         unused_variables,
         unused_mut,
-        reason = "only the .NET and Python extractors have probes"
+        reason = "only the .NET, Python and Java extractors have probes"
     )
 )]
 pub fn probes(ctx: &Context<'_>, config: &Config) -> BTreeMap<String, String> {
@@ -702,7 +733,44 @@ pub fn probes(ctx: &Context<'_>, config: &Config) -> BTreeMap<String, String> {
             .unwrap_or_else(|e| format!("error: {e}"));
         probes.insert("Python environment".to_owned(), value);
     }
+    #[cfg(feature = "extract-java")]
+    if pipeline::java_enabled(ctx, config) {
+        let options = config.languages.java.clone().unwrap_or_default();
+        probes.insert(
+            "Java classes and jars".to_owned(),
+            java_probe(ctx, &options),
+        );
+    }
     probes
+}
+
+/// Which class files there are, and each jar with its size and time: a build that adds or removes
+/// a class, or resolves another jar, is seen without reading either. A digest, because a build
+/// has thousands of classes.
+#[cfg(feature = "extract-java")]
+fn java_probe(ctx: &Context<'_>, options: &rb_model::JavaOptions) -> String {
+    let read = match rb_extract_java::inputs(&ctx.cwd, options) {
+        Ok(read) => read,
+        Err(e) => return format!("error: {e}"),
+    };
+    let mut text = String::new();
+    for class in &read.classes {
+        text.push_str(&key::slashed(class));
+        text.push('\n');
+    }
+    for jar in &read.jars {
+        let stamp = std::fs::metadata(jar)
+            .ok()
+            .and_then(|m| Some((m.len(), m.modified().ok()?)));
+        let line = format!("{} {stamp:?}\n", key::slashed(jar));
+        text.push_str(&line);
+    }
+    format!(
+        "{} classes, {} jars, {}",
+        read.classes.len(),
+        read.jars.len(),
+        manifest::digest(text.as_bytes())
+    )
 }
 
 /// Everything the background write of an entry needs, owned.
@@ -999,10 +1067,21 @@ mod tests {
             Served::Incremental {
                 typescript: 2,
                 python: 1,
-                dotnet: true
+                dotnet: true,
+                java: false
             }
             .to_string(),
             "incremental: 2 TypeScript and 1 Python files read again, .NET read again"
+        );
+        assert_eq!(
+            Served::Incremental {
+                typescript: 0,
+                python: 0,
+                dotnet: false,
+                java: true
+            }
+            .to_string(),
+            "incremental: 0 TypeScript and 0 Python files read again, .NET reused, Java read again"
         );
         assert_eq!(
             Served::Full("no entry".into()).to_string(),
@@ -1152,6 +1231,7 @@ mod tests {
             typescript: Some(part(&["src/a.ts", "src/b.ts"])),
             dotnet: Some(rb_model::Extraction::default()),
             python: Some(part(&["app/m.py"])),
+            java: Some(part(&["src/main/java/A.java"])),
         };
         let changed = |names: &[&str]| changes::Changes {
             modified: names.iter().map(|n| (*n).to_owned()).collect(),
@@ -1204,7 +1284,8 @@ mod tests {
             Served::Incremental {
                 typescript: 1,
                 python: 0,
-                dotnet: false
+                dotnet: false,
+                java: false
             }
         );
         let Plan::Incremental(request) = &plans.typescript else {
@@ -1214,6 +1295,7 @@ mod tests {
         assert_eq!(request.unchanged, [PathBuf::from("src/a.ts")]);
         assert_eq!(plans.python, Plan::Reuse(parts.python.clone()));
         assert_eq!(plans.dotnet, Plan::Reuse(parts.dotnet.clone()));
+        assert_eq!(plans.java, Plan::Reuse(parts.java.clone()));
         let Some((plans, served)) = decide(
             &config,
             &scope(dir),
@@ -1228,12 +1310,47 @@ mod tests {
             Served::Incremental {
                 typescript: 0,
                 python: 1,
-                dotnet: true
+                dotnet: true,
+                java: false
             }
         );
         assert!(matches!(plans.python, Plan::Incremental(_)));
         assert_eq!(plans.dotnet, Plan::Full);
         assert_eq!(plans.typescript, Plan::Reuse(parts.typescript.clone()));
+    }
+
+    /// A rebuilt class file reads the Java graph again and nothing else.
+    #[test]
+    fn a_rebuilt_class_file_reads_java_alone() {
+        let config = Config::default();
+        let parts = Parts {
+            typescript: Some(part(&["src/a.ts"])),
+            dotnet: Some(rb_model::Extraction::default()),
+            python: Some(part(&["app/m.py"])),
+            java: Some(part(&["src/main/java/A.java"])),
+        };
+        let changed = changes::Changes {
+            modified: std::iter::once("target/classes/A.class".to_owned()).collect(),
+            ..changes::Changes::default()
+        };
+        let Some((plans, served)) =
+            decide(&config, &scope(Path::new("/repo")), parts.clone(), &changed).extraction()
+        else {
+            unreachable!("a rebuilt class extracts");
+        };
+        assert_eq!(
+            served,
+            Served::Incremental {
+                typescript: 0,
+                python: 0,
+                dotnet: false,
+                java: true
+            }
+        );
+        assert_eq!(plans.java, Plan::Full);
+        assert_eq!(plans.typescript, Plan::Reuse(parts.typescript.clone()));
+        assert_eq!(plans.python, Plan::Reuse(parts.python.clone()));
+        assert_eq!(plans.dotnet, Plan::Reuse(parts.dotnet.clone()));
     }
 
     #[test]

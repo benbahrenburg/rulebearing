@@ -1,0 +1,29 @@
+# rulebearing:java. Original to Rulebearing. The Java defaults of
+# docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md and
+# docs/plans/pending/0006-java-archunit.md, Step 3, and nothing else: generated sources and the
+# build tools' own folders are not modules, and the two files Java compiles without a class of
+# their own are not orphans. Composed by rulebearing:recommended; a Java-only repository writes
+# `extends: [rulebearing:java, rulebearing:recommended]`, and these settings win.
+# Requirement: FR-CFG-06.
+#
+# `target/` and `build/` are not listed: Java modules are named by their source files, which the
+# extractor looks for under the build's source roots, so the only sources it finds in an output
+# folder are generated ones; and `build`, `out` and `target` are ordinary package names, whose
+# classes a pattern over the path would drop without a word. An application's entry point is not
+# listed either: every class has an edge to `java.lang`, so it is never an orphan.
+rules:
+  dependencies:
+    forbidden:
+      - name: no-orphans
+        comment: "A module nothing imports and that imports nothing is usually dead code."
+        fix: "Delete the module, import it from where it belongs, or add its path to this rule's from.pathNot if it is an entry point or a configuration file."
+        severity: warn
+        from:
+          orphan: true
+          pathNot:
+            - "(^|/)(module|package)-info\\.java$"
+        to: {}
+options:
+  exclude:
+    path:
+      - "(^|/)(\\.gradle|\\.mvn|generated(-[a-z]+)*)/.*\\.java$"

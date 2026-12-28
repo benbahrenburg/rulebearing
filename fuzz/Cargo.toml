@@ -15,6 +15,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 rb-extract-dotnet = { path = "../crates/rb-extract-dotnet" }
+rb-extract-java = { path = "../crates/rb-extract-java" }
 rb-config = { path = "../crates/rb-config" }
 rb-rules = { path = "../crates/rb-rules" }
 rb-cli = { path = "../crates/rb-cli" }
@@ -65,6 +66,20 @@ bench = false
 [[bin]]
 name = "plantuml_parser"
 path = "fuzz_targets/plantuml_parser.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "classfile"
+path = "fuzz_targets/classfile.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "jar"
+path = "fuzz_targets/jar.rs"
 test = false
 doc = false
 bench = false

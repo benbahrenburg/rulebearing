@@ -22,7 +22,9 @@ use std::path::PathBuf;
 
 use chrono::NaiveDate;
 use rb_model::options::Patterns;
-use rb_model::{DependencyType, DotnetOptions, PythonOptions, Severity, TypeScriptOptions};
+use rb_model::{
+    DependencyType, DotnetOptions, JavaOptions, PythonOptions, Severity, TypeScriptOptions,
+};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -136,6 +138,8 @@ pub struct Languages {
     pub dotnet: Option<DotnetOptions>,
     /// `languages.python`.
     pub python: Option<PythonOptions>,
+    /// `languages.java`.
+    pub java: Option<JavaOptions>,
 }
 
 /// Every option that is not an extractor option: the filters applied after extraction, the

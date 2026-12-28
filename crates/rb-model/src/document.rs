@@ -864,7 +864,7 @@ pub struct Receipt {
     /// Source documents the portable PDBs list (.NET).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pdb_documents: Option<u64>,
-    /// Types by how they were attributed to a file (.NET).
+    /// Types by how they were attributed to a file (.NET and Java).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribution: Option<AttributionCounts>,
     /// The import roots, repository-relative (Python).
@@ -881,6 +881,24 @@ pub struct Receipt {
     /// `.cs` files by `--mode source` (.NET only; absent means compiled).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub mode: Option<crate::options::DotnetMode>,
+    /// Class files read (Java).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub class_files: Option<u64>,
+    /// Jars read, for analysis or to describe what the code references (Java).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jars: Option<u64>,
+    /// The source roots, repository-relative (Java).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_roots: Option<Vec<String>>,
+    /// What found the build (Java): `maven`, `gradle`, `layout` or `explicit`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub discovery: Option<String>,
+    /// The JDK package snapshot used (Java), for example `21`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub jdk_version: Option<String>,
+    /// Classes of another JVM language that were read and left out, by source extension (Java).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub skipped: std::collections::BTreeMap<String, u64>,
 }
 
 impl Receipt {
@@ -905,6 +923,9 @@ pub struct AttributionCounts {
     pub inferred: u64,
     /// Not attributed to a file.
     pub none: u64,
+    /// Attributed through the class file's `SourceFile` attribute (Java).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sourcefile: Option<u64>,
 }
 
 /// A rule whose selecting side matched nothing
@@ -1230,6 +1251,7 @@ mod tests {
             projects: Some(2),
             pdb_documents: Some(7),
             attribution: Some(AttributionCounts {
+                sourcefile: None,
                 pdb: 5,
                 inferred: 1,
                 none: 0,

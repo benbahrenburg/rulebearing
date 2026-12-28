@@ -109,12 +109,12 @@ pub fn to_canonical(native: &Map<String, Value>) -> Result<Map<String, Value>, C
                         options.insert(key.clone(), value.clone());
                     }
                 }
-                ("dotnet" | "python", _) => {
+                ("dotnet" | "python" | "java", _) => {
                     others.insert(language.clone(), block.clone());
                 }
                 (other, _) => {
                     return Err(ConfigError::Invalid(format!(
-                        "`languages.{other}` is not a language; use typescript, dotnet or python"
+                        "`languages.{other}` is not a language; use typescript, dotnet, python or java"
                     )));
                 }
             }

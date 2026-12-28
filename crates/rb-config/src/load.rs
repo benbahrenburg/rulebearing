@@ -16,7 +16,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use rb_model::{DotnetOptions, PythonOptions, TypeScriptOptions};
+use rb_model::{DotnetOptions, JavaOptions, PythonOptions, TypeScriptOptions};
 use serde_json::{Map, Value};
 
 use crate::extends::{self, Target};
@@ -448,7 +448,7 @@ fn assemble(
 
     let (typescript, options, known_violations) = split_options(&canonical, compat)?;
     let invalid = |what: &str, e: serde_json::Error| ConfigError::Invalid(format!("`{what}`: {e}"));
-    let (dotnet, python) = other_languages(&canonical)?;
+    let (dotnet, python, java) = other_languages(&canonical)?;
     let ratchets: Vec<Ratchet> = canonical
         .get("ratchets")
         .cloned()
@@ -491,6 +491,7 @@ fn assemble(
             typescript,
             dotnet,
             python,
+            java,
         },
         options,
         rules: Rules {
@@ -517,10 +518,15 @@ fn assemble(
     })
 }
 
-/// Reads `languages.dotnet` and `languages.python`.
-fn other_languages(
-    canonical: &Map<String, Value>,
-) -> Result<(Option<DotnetOptions>, Option<PythonOptions>), ConfigError> {
+/// The options of every language but TypeScript, each absent when its block is.
+type OtherLanguages = (
+    Option<DotnetOptions>,
+    Option<PythonOptions>,
+    Option<JavaOptions>,
+);
+
+/// Reads `languages.dotnet`, `languages.python` and `languages.java`.
+fn other_languages(canonical: &Map<String, Value>) -> Result<OtherLanguages, ConfigError> {
     let invalid = |what: &str, e: serde_json::Error| ConfigError::Invalid(format!("`{what}`: {e}"));
     let languages = canonical
         .get("languages")
@@ -539,7 +545,13 @@ fn other_languages(
         .map(serde_json::from_value)
         .transpose()
         .map_err(|e| invalid("languages.python", e))?;
-    Ok((dotnet, python))
+    let java: Option<JavaOptions> = languages
+        .get("java")
+        .cloned()
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(|e| invalid("languages.java", e))?;
+    Ok((dotnet, python, java))
 }
 
 /// Reads `telemetry`, the usage-counts opt-in: off when absent

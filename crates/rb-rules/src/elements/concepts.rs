@@ -753,6 +753,8 @@ mod tests {
                     member("S.U", "Callee", "method", "S.U::Callee()"),
                 ],
                 calls: vec![rb_model::CallElement {
+                    declared: None,
+                    reference: false,
                     from: "S.T::M()".to_owned(),
                     to: "S.U::Callee()".to_owned(),
                     location: at(),

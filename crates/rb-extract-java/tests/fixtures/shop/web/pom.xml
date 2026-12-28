@@ -1,0 +1,9 @@
+<project>
+  <parent><groupId>com.shop</groupId><artifactId>shop</artifactId><version>1.0</version></parent>
+  <artifactId>web</artifactId>
+  <dependencies>
+    <dependency><groupId>com.shop</groupId><artifactId>core</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>org.absent</groupId><artifactId>absent</artifactId><version>1.0</version></dependency>
+    <dependency><groupId>com.vendor</groupId><artifactId>kit</artifactId><version>1.0</version></dependency>
+  </dependencies>
+</project>

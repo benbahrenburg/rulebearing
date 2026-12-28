@@ -1,0 +1,5 @@
+<project>
+  <parent><groupId>com.shop</groupId><artifactId>shop</artifactId><version>1.0</version></parent>
+  <artifactId>plain</artifactId>
+  <dependencies></dependencies>
+</project>

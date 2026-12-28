@@ -41,6 +41,10 @@ pub const NATIVE_PRESETS: &[(&str, &str)] = &[
         include_str!("../../../presets/rulebearing/python.yaml"),
     ),
     (
+        "java",
+        include_str!("../../../presets/rulebearing/java.yaml"),
+    ),
+    (
         "quality",
         include_str!("../../../presets/rulebearing/quality.yaml"),
     ),
@@ -560,6 +564,7 @@ mod tests {
             "typescript",
             "dotnet",
             "python",
+            "java",
             "quality",
             "nope",
         ] {
@@ -571,7 +576,9 @@ mod tests {
             .map(|e| e.to_string())
             .unwrap_or_default();
         assert!(
-            listed.contains("rulebearing:python, rulebearing:quality, rulebearing:nextjs"),
+            listed.contains(
+                "rulebearing:python, rulebearing:java, rulebearing:quality, rulebearing:nextjs"
+            ),
             "{listed}"
         );
         assert!(resolve("dependency-cruiser/configs/nope", here).is_err());

@@ -36,10 +36,11 @@ The rule library itself is `rulebearing-rules` on npm and PyPI and `Rulebearing.
 | Preset | What it is |
 | --- | --- |
 | `dependency-cruiser/configs/recommended`, `recommended-strict`, `recommended-warn-only` | dependency-cruiser's own, vendored with their licence ([presets/dependency-cruiser](../presets/dependency-cruiser/)) |
-| `rulebearing:typescript` | The TypeScript and JavaScript defaults: type-only imports kept as edges, export maps resolved as Node and bundlers resolve them, `node_modules` recorded but not followed, build output (`dist/`, `build/`, `coverage/`, `.next/`, `out/`) left out, the npm and Node rules (`no-non-package-json`, `no-deprecated-core`, `no-duplicate-dep-types`), and `no-orphans` with the toolchain's entry files exempt ([presets/rulebearing/typescript.yaml](../presets/rulebearing/typescript.yaml)) |
+| `rulebearing:typescript` | The TypeScript and JavaScript defaults: type-only imports kept as edges, export maps resolved as Node and bundlers resolve them, `node_modules` recorded but not followed, build output (`dist/`, `build/`, `coverage/`, `.next/`, `out/`) left out except for `.java` files, whose packages use those names, the npm and Node rules (`no-non-package-json`, `no-deprecated-core`, `no-duplicate-dep-types`), and `no-orphans` with the toolchain's entry files exempt ([presets/rulebearing/typescript.yaml](../presets/rulebearing/typescript.yaml)) |
 | `rulebearing:dotnet` | The .NET exclusions and nothing else: everything under `obj/`, C# sources under `bin/`, `*.g.cs`, `*.Designer.cs` left out; `Program.cs`, `Startup.cs`, `AssemblyInfo.cs` and `Migrations/` not orphans ([presets/rulebearing/dotnet.yaml](../presets/rulebearing/dotnet.yaml)) |
 | `rulebearing:python` | The Python exclusions and nothing else: `.venv/`, `venv/`, `site-packages/`, `__pycache__/` and `.pyi` stubs left out; `__main__.py` and `conftest.py` not orphans ([presets/rulebearing/python.yaml](../presets/rulebearing/python.yaml)) |
-| `rulebearing:recommended` | Composes the three (`extends: [rulebearing:typescript, rulebearing:dotnet, rulebearing:python]`) and adds `no-circular` and `not-to-unresolvable`; every rule has a `fix` ([presets/rulebearing/recommended.yaml](../presets/rulebearing/recommended.yaml)) |
+| `rulebearing:java` | The Java exclusions and nothing else: generated sources, `.gradle/` and `.mvn/` left out; `module-info.java` and `package-info.java` not orphans ([presets/rulebearing/java.yaml](../presets/rulebearing/java.yaml)) |
+| `rulebearing:recommended` | Composes the four (`extends: [rulebearing:typescript, rulebearing:dotnet, rulebearing:python, rulebearing:java]`) and adds `no-circular` and `not-to-unresolvable`; every rule has a `fix` ([presets/rulebearing/recommended.yaml](../presets/rulebearing/recommended.yaml)) |
 | `rulebearing:quality` | Off unless named, after the language presets: `no-folder-cycles` and `no-hub-modules` (more than 40 dependents) at `warn`, `no-copyleft-dependencies` at `error`; none needs a path of yours, and packages under `node_modules/` are never the finding ([presets/rulebearing/quality.yaml](../presets/rulebearing/quality.yaml), [ADR-0086](adr/0086-rulebearing-quality-is-an-opt-in-preset.md)) |
 | `rulebearing:nextjs` | An opinion, off unless named: route entries and API handlers are not imported, `components/`, `hooks/` and `lib/` outside the route folders never import a route; type-only imports are never findings ([presets/frameworks/nextjs.yaml](../presets/frameworks/nextjs.yaml)) |
 | `rulebearing:clean-architecture` | An opinion, off unless named: Domain <- Application <- Infrastructure and Presentation, read from path segments (a module's layer is the last one in its path), for a .NET solution or a TypeScript or Python tree ([presets/frameworks/clean-architecture.yaml](../presets/frameworks/clean-architecture.yaml)) |
@@ -47,7 +48,7 @@ The rule library itself is `rulebearing-rules` on npm and PyPI and `Rulebearing.
 | `rulebearing:fastapi` | An opinion, off unless named: routers, services, repositories, each importing only the layers beneath it, with models and schemas innermost ([presets/frameworks/fastapi.yaml](../presets/frameworks/fastapi.yaml)) |
 | `rulebearing:vertical-slices` | An opinion, off unless named: a slice under `features/` or `slices/` never imports another, and the shared kernel never imports a slice ([presets/frameworks/vertical-slices.yaml](../presets/frameworks/vertical-slices.yaml)) |
 
-The merge replaces a rule's `from` and an option's value whole, so `rulebearing:recommended` lists the union of the three presets' `no-orphans` exclusions and `exclude` patterns, and a test keeps it the union. A repository with one language puts its own preset first, so that its exclusions win and no other language's are carried ([design § What stays honest across the boundary](artifacts/design.md#what-stays-honest-across-the-boundary)):
+The merge replaces a rule's `from` and an option's value whole, so `rulebearing:recommended` lists the union of the four presets' `no-orphans` exclusions and `exclude` patterns, and a test keeps it the union. A repository with one language puts its own preset first, so that its exclusions win and no other language's are carried ([design § What stays honest across the boundary](artifacts/design.md#what-stays-honest-across-the-boundary)):
 
 ```yaml
 extends: [rulebearing:python, rulebearing:recommended]
@@ -107,6 +108,7 @@ The top level holds `$schema`, `extends`, `defines`, `languages`, `options`, `ru
 | --- | --- |
 | `languages.typescript` | The per-language options: `tsConfig`, `tsPreCompilationDeps`, `babelConfig`, `webpackConfig`, `enhancedResolveOptions`, `moduleSystems`, `parser`, `baseDir` and the rest of the TypeScript extractor's options. dependency-cruiser's flat option names are accepted at the top of `options` too, as aliases |
 | `languages.dotnet` | The .NET extractor's options: `solution`, `configuration`, `targetFramework`, `excludeProjects`, the loader keys (`assemblies`, `includeDependencies`, `directories`, `namespaces`), and `mode`: `compiled` (the default) or `source`, which reads the `.cs` files without a build ([source-mode.md](source-mode.md)) |
+| `languages.java` | The Java extractor's options ([below](#java)) |
 | `rules.dependencies` | dependency-cruiser's rule set: `forbidden`, `allowed`, `allowedSeverity`, `required` ([rules.md](rules.md)) |
 | `rules.layers` | Paths from the highest layer to the lowest; each lower layer gets one `forbidden` rule per higher layer, named `<name>:<lower>-to-<higher>` |
 | `rules.independence` | A pattern with one capturing group; a module in one group may not import a module in another |
@@ -116,6 +118,23 @@ The top level holds `$schema`, `extends`, `defines`, `languages`, `options`, `ru
 | `allowEmpty` | Rules and ratchets allowed to match nothing, by name (`allowed[N]` for the Nth `allowed` entry), including rules from an extended dependency-cruiser file, which cannot carry the key itself. A name that is no rule is an error, so an exception cannot outlive its rule ([ADR-0032](adr/0032-liveness-follows-the-configuration-format.md)) |
 
 `rulebearing config expand FILE` prints a native file with `defines` substituted and the shorthands expanded into the rules they stand for.
+
+### Java
+
+The Java extractor reads compiled classes, so build first (`mvn compile`, `gradle classes`); it runs neither Maven, Gradle nor a JVM ([ADR-0042](adr/0042-the-java-class-file-reader-is-hand-written.md)). It runs when `languages.java` is set, or when a `pom.xml` or a Gradle script sits in the working directory; where both do, it reads the build that has compiled classes, Maven's when both have them. The modules are the `.java` files the classes were compiled from, and every class file must be readable. A build with no compiled classes exits 2 when `languages.java` is set or when Java is the only language found; found beside another language, without `languages.java`, it is a warning, so a rule set for a front end does not start to need a Java build.
+
+| Key | Meaning |
+| --- | --- |
+| `version` | The JDK whose packages are known by name: `8`, `11`, `17`, `21` or `25`. Default: the highest release the build asks for, rounded up to one of these |
+| `sourceRoots` | The folders sources are looked for in, instead of the ones the build names |
+| `classes`, `jars` | Globs of class folders and of jars to analyse, instead of or beside the build's own (ArchUnit's `importPath` and `importJar`) |
+| `packages` | Only the classes in these packages, in ArchUnit's spelling: `com.shop..`, `..domain..` |
+| `includeTests` | `false` leaves the test classes out, `only` reads nothing else. Default `true` |
+| `includeJars` | `true` analyses the jars the build depends on as well. Default `false`: a jar is a module with no edges of its own |
+| `excludeModules` | Patterns over a build module's folder |
+| `mavenRepository`, `gradleCache` | Where the dependencies' jars are. Default `~/.m2/repository` and `~/.gradle/caches/modules-2/files-2.1` |
+
+A class compiled from another JVM language is counted in the receipt (`summary.inspected.java.skipped`) and named in a warning; only Java is read ([ADR-0041](adr/0041-java-is-the-fourth-language.md)).
 
 **`webpackConfig`** (`fileName`, `env`, `arguments`, or `--webpack-config [FILE]`) is evaluated in the same sandbox as a JavaScript configuration, or by Node under `--config-via-node`. A function-shaped configuration is called with `env` and `arguments`, an array's first element is taken, and the `resolve` block's `alias`, `aliasFields`, `conditionNames`, `exportsFields`, `extensions`, `mainFields`, `mainFiles`, `modules` and `symlinks` reach the resolver, winning over `enhancedResolveOptions` as they do in dependency-cruiser; any other key is named in a warning. A configuration that loads webpack plugins from `node_modules` needs Node: evaluate it elsewhere and pass the JSON (the configuration, or its `resolve` block) with `--webpack-config-json FILE`.
 

@@ -14,7 +14,7 @@ The primary language is Rust (a Cargo workspace under `crates/`). TypeScript, C#
 | --- | --- | --- |
 | `crates/rb-model` | The graph document. Depends on nothing. | [ADR-0004](docs/adr/0004-graph-document-is-cruise-result-superset.md), [ADR-0010](docs/adr/0010-crate-layout-and-extractor-boundary.md) |
 | `crates/rb-config`, `rb-rules`, `rb-report`, `rb-ingest`, `rb-cli`, `rb-node` | Config, engine, reporters, ingest, CLI, Node binding | [architecture § Crate layout](docs/architecture.md#crate-layout) |
-| `crates/rb-extract-ts`, `rb-extract-dotnet`, `rb-extract-python` | The only crates that read files other than the config | [ADR-0010](docs/adr/0010-crate-layout-and-extractor-boundary.md), [ADR-0011](docs/adr/0011-read-dotnet-assemblies-not-source.md), [ADR-0012](docs/adr/0012-oxc-for-typescript.md), [ADR-0013](docs/adr/0013-ruff-parser-for-python.md) |
+| `crates/rb-extract-ts`, `rb-extract-dotnet`, `rb-extract-python`, `rb-extract-java` | The only crates that read files other than the config | [ADR-0010](docs/adr/0010-crate-layout-and-extractor-boundary.md), [ADR-0011](docs/adr/0011-read-dotnet-assemblies-not-source.md), [ADR-0012](docs/adr/0012-oxc-for-typescript.md), [ADR-0013](docs/adr/0013-ruff-parser-for-python.md) |
 | `conformance/` | The two conformance gates; the upstream test suites are the specification. Gate 2 has an ArchUnitNET half (`archunitnet/`) and a NetArchTest half (`netarchtest/`), each with fixtures, committed graphs, `ported/` cases and `unported.json` | [ADR-0009](docs/adr/0009-conformance-suites-as-specification.md), [conformance/README.md](conformance/README.md) |
 | `cookbook/` | The guard catalogue: one fixture per recipe under `guards/<slug>/`, run by `cookbook/guards/run.sh` in the `guards` job with the public commands only; and the docs site's question pages under `questions/<slug>/`, each a small repository the page's playground loads, held to the binary by `cookbook/questions/run.sh` in the same job and in `site/build.sh` | [plan 0005](docs/plans/implemented/0005-guard-catalogue.md), [ADR-0074](docs/adr/0074-the-cookbook-question-pages-are-fixtures-beside-the-guard-catalogue.md), [cookbook/README.md](cookbook/README.md) |
 | `testbeds/` | Pinned open-source repositories for the nightly proof; `oracles/` compares each .NET and Python oracle's own tests with the imported rules, `results/` holds the agreement tables | [design § Test beds](docs/artifacts/design.md#test-beds-open-source-repositories-to-validate-against) |
@@ -63,7 +63,7 @@ The floor is **70% line coverage per crate and per wrapper, adapter and front-en
 | C# | `dotnet test /p:CollectCoverage=true /p:Threshold=70 /p:ThresholdType=line` | the test project |
 | Python | `pytest --cov --cov-fail-under=70` | `pyproject.toml` |
 
-Excluded from coverage by path: generated stdlib snapshots in `rb-extract-python`, generated schema output under `schema/`, and vendored upstream fixtures under `conformance/`. Nothing else.
+Excluded from coverage by path: generated stdlib snapshots in `rb-extract-python`, the generated JDK snapshots in `rb-extract-java`, generated schema output under `schema/`, and vendored upstream fixtures under `conformance/`. Nothing else.
 
 Coverage is a floor, not the measure of a good test. Three further gates say whether the tests assert anything ([ADR-0024](docs/adr/0024-test-quality-gates.md)):
 
@@ -173,6 +173,8 @@ node site/dist/node/main.js serve target/site           # serve the built site a
 (cd crates/rb-node && npm test)                         # the npm API over the addon: cruise()/format() equal the CLI, the extractors under upstream's specs
 crates/rb-node/coverage.sh                              # rb-node's Rust coverage, measured through those tests (scripts/coverage-per-crate.sh calls it)
 conformance/archunitnet/scripts/spike-b-attribution.sh # .NET attribution over the oracles (needs the .NET SDK)
+RB_JAVA_CONTAINER=1 conformance/archunit/scripts/attribution.sh   # Java attribution over the oracles, each built in a container (or with the JDK on the path)
+crates/rb-extract-java/tools/build-fixtures.sh 21=<JAVA_HOME> ...   # recompile the Java fixtures (needs the JDKs); RB_UPDATE_SNAPSHOTS=1 cargo test -p rb-extract-java --test extract after it
 fuzz/run.sh metadata_reader 600                         # fuzz the metadata reader (nightly toolchain, cargo-fuzz)
 wrappers/publish-placeholders.sh --dry-run              # package the four 0.0.1 name reservations (docs/release.md)
 wrappers/rules/pack.sh <version> <out-dir> [npm] [nuget] [pypi]   # the rule library's packages from presets/ (docs/release.md)

@@ -130,14 +130,14 @@ jobs:
       - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2
         with:
           tool: cargo-hack
-      # Every combination of the three extractor features must build, because a narrower build
+      # Every combination of the four extractor features must build, because a narrower build
       # never linking the others is a promise of ADR-0010.
       - run: cargo hack check --package rb-cli --feature-powerset --no-dev-deps
-      # A Python-only build links no TypeScript or .NET extractor code (plan 0000 § 1.3, FR-CORE-01).
+      # A Python-only build links no TypeScript, .NET or Java extractor code (plan 0000 § 1.3, FR-CORE-01).
       - name: narrow build links only its extractor
         run: |
           tree="$(cargo tree -p rb-cli --no-default-features --features extract-python -e normal)"
-          for absent in rb-extract-ts rb-extract-dotnet oxc_parser oxc_resolver; do
+          for absent in rb-extract-ts rb-extract-dotnet rb-extract-java oxc_parser oxc_resolver; do
             if grep -q "$absent" <<<"$tree"; then echo "::error::$absent linked into a Python-only build"; exit 1; fi
           done
           grep -q rb-extract-python <<<"$tree"

@@ -1270,7 +1270,7 @@ pub fn parse_selector(value: &Value, context: &str) -> Result<Selector, ConfigEr
                     invalid(
                         context,
                         format!(
-                            "`{l}` is not a language; use typescript, javascript, dotnet or python"
+                            "`{l}` is not a language; use typescript, javascript, dotnet, python or java"
                         ),
                     )
                 })

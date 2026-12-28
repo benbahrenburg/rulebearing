@@ -29,7 +29,8 @@
 //! root but `.git` and `.graph`, by path, size and modification time. Both add the bytes of the
 //! manifests the extractors read even when git ignores them: `package.json`, `tsconfig.json`,
 //! `jsconfig.json`, the lock files, `pyproject.toml`, `setup.cfg`, `setup.py`, `global.json`,
-//! `Directory.Build.props`, `Directory.Packages.props` and every `.csproj`, `.sln` and `.slnx`
+//! `Directory.Build.props`, `Directory.Packages.props`, `pom.xml`, the Gradle settings and build
+//! scripts and version catalogue, and every `.csproj`, `.sln` and `.slnx`
 //! in the root and the working directory, and the files `options.tsConfig`, `webpackConfig` and
 //! `babelConfig` name. A file git ignores that is not one of these (a package under
 //! `node_modules/` whose lock file did not change) does not change the key.
@@ -71,6 +72,12 @@ pub const MANIFESTS: &[&str] = &[
     "global.json",
     "Directory.Build.props",
     "Directory.Packages.props",
+    "pom.xml",
+    "settings.gradle",
+    "settings.gradle.kts",
+    "build.gradle",
+    "build.gradle.kts",
+    "libs.versions.toml",
 ];
 
 /// The manifests the extractors read, by extension.
@@ -340,6 +347,7 @@ pub fn extraction_hash(config: &Config, root: &Path, cwd: &Path, paths: &[String
         ("extract-ts", cfg!(feature = "extract-ts")),
         ("extract-dotnet", cfg!(feature = "extract-dotnet")),
         ("extract-python", cfg!(feature = "extract-python")),
+        ("extract-java", cfg!(feature = "extract-java")),
         ("source-mode", cfg!(feature = "source-mode")),
     ]
     .into_iter()
@@ -355,6 +363,7 @@ pub fn extraction_hash(config: &Config, root: &Path, cwd: &Path, paths: &[String
         ("typescript", json(&config.languages.typescript)),
         ("dotnet", json(&config.languages.dotnet)),
         ("python", json(&config.languages.python)),
+        ("java", json(&config.languages.java)),
         ("compat", compat.as_bytes().to_vec()),
         ("webpack", json(&config.options.webpack_config_json)),
         (

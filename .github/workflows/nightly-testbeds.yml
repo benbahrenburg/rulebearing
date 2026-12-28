@@ -41,10 +41,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m pip install --quiet pyyaml
-      # Rows with an incumbent tool get a runner each; the rest are recorded by the summary job.
+      # Rows with an incumbent tool get a runner each; the rest are recorded by the summary job,
+      # the ArchUnit rows among them: their tests run inside the repository's own build.
       - id: rows
         run: |
-          rows="$(python3 -c 'import json, yaml; print(json.dumps([r["repo"] for r in yaml.safe_load(open("testbeds/manifest.yaml"))["rows"] if r["tool"] != "none"]))')"
+          rows="$(python3 -c 'import json, yaml; print(json.dumps([r["repo"] for r in yaml.safe_load(open("testbeds/manifest.yaml"))["rows"] if r["tool"] not in ("none", "archunit")]))')"
           echo "rows=$rows" >> "$GITHUB_OUTPUT"
 
   # One release build for every row: the dependency-cruiser rows run it beside the incumbent.
@@ -692,7 +693,7 @@ jobs:
       # The greenfield and scale rows with a job of their own keep the result it wrote.
       - name: record the rows with no incumbent
         run: |
-          python3 -c 'import yaml; print("\n".join(r["repo"] for r in yaml.safe_load(open("testbeds/manifest.yaml"))["rows"] if r["tool"] == "none"))' |
+          python3 -c 'import yaml; print("\n".join(r["repo"] for r in yaml.safe_load(open("testbeds/manifest.yaml"))["rows"] if r["tool"] in ("none", "archunit")))' |
             while IFS= read -r repo; do testbeds/run.sh "$repo" testbeds/out; done
       - run: node testbeds/summarise.mjs testbeds/out --layer5 target/conformance/layer5 --readme README.md
       - run: cat testbeds/out/summary.md >> "$GITHUB_STEP_SUMMARY"
