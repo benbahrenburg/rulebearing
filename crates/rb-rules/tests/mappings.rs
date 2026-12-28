@@ -106,6 +106,20 @@ fn typescript_attributes_read_decorators() -> Result<()> {
 }
 
 #[test]
+fn a_modifier_the_language_lacks_is_refused_by_name() -> Result<()> {
+    let ts = typescript()?;
+    let refused = element(
+        &ts,
+        json!({ "select": { "kind": "class" }, "should": { "haveModifier": ["abstract", "volatile"] } }),
+    );
+    assert!(
+        matches!(&refused, Err(ElementError::Unanswerable { why, .. }) if why.starts_with("`volatile`: ")),
+        "{refused:?}"
+    );
+    Ok(())
+}
+
+#[test]
 fn typescript_cannot_answer_sealed_unless_the_rule_is_scoped() -> Result<()> {
     let ts = typescript()?;
     let refused = element(

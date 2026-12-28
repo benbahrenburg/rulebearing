@@ -16,6 +16,7 @@
 //!
 //! `have only …` conditions hold for a type that has none.
 
+use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use rb_config::capability::{PackageUnit, judges_outside_the_run, package_unit};
@@ -253,13 +254,20 @@ fn way_to<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>, wanted: &Keys) -> Opti
         VecDeque::from([(start, super::concepts::dependencies(object))]);
     while let Some((at, targets)) = queue.pop_front() {
         for target in targets {
-            if target == start || selected.contains(target) || reached_from.contains_key(target) {
+            if target == start || selected.contains(target) {
                 continue;
             }
-            reached_from.insert(target, at);
+            let Entry::Vacant(first) = reached_from.entry(target) else {
+                continue;
+            };
+            first.insert(at);
             if wanted.contains(target) {
                 let mut way = vec![target];
-                while let Some(previous) = way.last().and_then(|last| reached_from.get(last)) {
+                while let Some(previous) = way
+                    .last()
+                    .filter(|last| **last != start)
+                    .and_then(|last| reached_from.get(last))
+                {
                     way.push(previous);
                 }
                 way.reverse();

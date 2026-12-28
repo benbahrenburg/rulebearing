@@ -307,9 +307,38 @@ fn an_annotation_defines_names_and_describes_the_slices() -> Result<()> {
     annotate(&mut document, "com.shop.core.Audited", "value", &[]);
     let unnamed = refused(document.clone(), &rule(&json!("beFreeOfCycles")));
     assert!(unnamed.contains("gives nothing for `value`"), "{unnamed}");
+    annotate(&mut document, "com.shop.core.Audited", "value", &[""]);
+    let blank = refused(document.clone(), &rule(&json!("beFreeOfCycles")));
+    assert!(blank.contains("gives [\"\"]"), "{blank}");
     annotate(&mut document, "com.shop.core.Audited", "value", &["A", "B"]);
     let two = refused(document, &rule(&json!("beFreeOfCycles")));
     assert!(two.contains("gives [\"A\", \"B\"]"), "{two}");
+    Ok(())
+}
+
+#[test]
+fn a_root_in_a_package_below_another_overlaps_it() -> Result<()> {
+    // The roots come in the order of their names, so each is once the one above.
+    for (moved, package) in [
+        ("com.shop.web.OrderService", "com.shop.core.web"),
+        ("com.shop.core.Order", "com.shop.web.core"),
+    ] {
+        let mut document = shop()?;
+        for ty in document.code.iter_mut().flat_map(|code| &mut code.types) {
+            if ty.full_name == moved {
+                ty.namespace = Some(package.to_owned());
+            }
+        }
+        let roots = json!({ "haveFullName": ["com.shop.core.Order", "com.shop.web.OrderService"] });
+        let why = refused(
+            document,
+            &json!({
+                "definedBy": { "rootClasses": { "kind": "type", "where": roots } },
+                "should": "beFreeOfCycles",
+            }),
+        );
+        assert!(why.contains("would overlap"), "{package}: {why}");
+    }
     Ok(())
 }
 
