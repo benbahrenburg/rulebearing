@@ -229,7 +229,7 @@ Source: [design ยง The native format](artifacts/design.md#the-native-format), [ย
 
 #### FR-CFG-06
 
-**`languages` block and per-language presets.** `languages.typescript`, `languages.dotnet` and `languages.python` MUST hold per-language settings; dependency-cruiser's flat option names (`tsConfig`, `tsPreCompilationDeps`, `babelConfig`, `webpackConfig`, `enhancedResolveOptions`, `moduleSystems`, `parser`) MUST be accepted at the top level as aliases into `languages.typescript`. Per-language defaults (excludes, orphan exclusions) MUST be presets `rulebearing:typescript`, `rulebearing:dotnet`, `rulebearing:python`, composed by `rulebearing:recommended`, so a single-language repo does not carry the others' excludes.
+**`languages` block and per-language presets.** `languages.typescript`, `languages.dotnet` and `languages.python` MUST hold per-language settings; dependency-cruiser's flat option names (`tsConfig`, `tsPreCompilationDeps`, `babelConfig`, `webpackConfig`, `enhancedResolveOptions`, `moduleSystems`, `parser`) MUST be accepted at the top level as aliases into `languages.typescript`. Per-language defaults (excludes, orphan exclusions) MUST be presets `rulebearing:typescript`, `rulebearing:dotnet`, `rulebearing:python`, composed by `rulebearing:recommended`, so a single-language repo does not carry the others' excludes. Quality guards beyond `rulebearing:recommended` that need no path of the repository's MUST be the preset `rulebearing:quality`, off by default ([ADR-0086](adr/0086-rulebearing-quality-is-an-opt-in-preset.md)).
 
 Acceptance:
 - A config with `tsConfig` at the top level and one with `languages.typescript.tsConfig` produce the same `optionsUsed`.

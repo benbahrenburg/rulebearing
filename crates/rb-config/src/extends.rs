@@ -21,8 +21,8 @@ use serde_json::{Map, Value};
 
 use crate::ConfigError;
 
-/// Rulebearing's own presets, `rulebearing:<name>`: the language defaults and their composition
-/// (`presets/rulebearing/`), then the framework presets (`presets/frameworks/`).
+/// Rulebearing's own presets, `rulebearing:<name>`: the language defaults, their composition
+/// and the opt-in quality guards (`presets/rulebearing/`), then the framework presets (`presets/frameworks/`).
 pub const NATIVE_PRESETS: &[(&str, &str)] = &[
     (
         "recommended",
@@ -39,6 +39,10 @@ pub const NATIVE_PRESETS: &[(&str, &str)] = &[
     (
         "python",
         include_str!("../../../presets/rulebearing/python.yaml"),
+    ),
+    (
+        "quality",
+        include_str!("../../../presets/rulebearing/quality.yaml"),
     ),
     (
         "nextjs",

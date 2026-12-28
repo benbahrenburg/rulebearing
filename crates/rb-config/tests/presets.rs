@@ -40,6 +40,7 @@ const LINES: &[(&str, &str)] = &[
         "[rulebearing:python, rulebearing:recommended]",
         "python-only",
     ),
+    ("rulebearing:quality", "quality"),
     ("rulebearing:nextjs", "nextjs"),
     ("rulebearing:clean-architecture", "clean-architecture"),
     ("rulebearing:django", "django"),
@@ -310,6 +311,57 @@ fn framework_presets_are_documented_opinions() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// `rulebearing:quality` is opt-in and composes after the language presets
+/// ([ADR-0086](../../../docs/adr/0086-rulebearing-quality-is-an-opt-in-preset.md)): rules only, no
+/// name another preset declares, no path a repository would have to change, and no preset extends it.
+#[test]
+fn quality_is_opt_in_and_needs_no_layout() -> Result<(), Box<dyn Error>> {
+    let preset = written("quality")?;
+    let top: Vec<&str> = preset
+        .as_object()
+        .map(|o| o.keys().map(String::as_str).collect())
+        .unwrap_or_default();
+    assert_eq!(top, ["rules"], "rules only");
+    let names = rule_names(&preset);
+    assert_eq!(
+        names,
+        [
+            "no-folder-cycles",
+            "no-hub-modules",
+            "no-copyleft-dependencies"
+        ]
+    );
+    for (other, text) in NATIVE_PRESETS.iter().filter(|(n, _)| *n != "quality") {
+        assert!(!text.contains("rulebearing:quality"), "{other} extends it");
+        for name in rule_names(&written(other)?) {
+            assert!(!names.contains(&name), "{other} declares {name} too");
+        }
+    }
+    for rule in preset
+        .pointer("/rules/dependencies/forbidden")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let name = rule["name"].as_str().unwrap_or_default();
+        let comment = rule["comment"].as_str().unwrap_or_default();
+        assert_eq!(
+            rb_config::decision_token(comment),
+            Some("adr:0086".to_owned()),
+            "{name}"
+        );
+        assert!(
+            rule["fix"].as_str().is_some_and(|f| f.len() > 20),
+            "{name}: fix"
+        );
+        assert!(
+            rule.pointer("/from/path").is_none(),
+            "{name} selects by a path"
+        );
+    }
+    Ok(())
+}
+
 fn rule_names(preset: &Value) -> Vec<String> {
     preset
         .pointer("/rules/dependencies/forbidden")
@@ -343,12 +395,12 @@ fn every_framework_preset_has_its_readme_section() -> Result<(), Box<dyn Error>>
     Ok(())
 }
 
-/// No framework preset carries a warning into the run of a repository that extends it: no pattern
+/// No opt-in preset carries a warning into the run of a repository that extends it: no pattern
 /// nests a quantifier, which dependency-cruiser's safe-regex would refuse and the loader would
 /// report on every run.
 #[test]
-fn framework_presets_load_without_warnings() -> Result<(), Box<dyn Error>> {
-    for name in FRAMEWORK_PRESETS {
+fn opt_in_presets_load_without_warnings() -> Result<(), Box<dyn Error>> {
+    for name in FRAMEWORK_PRESETS.iter().chain(&["quality"]) {
         let config = load_text(
             &format!("extends: rulebearing:{name}\n"),
             Syntax::Yaml,

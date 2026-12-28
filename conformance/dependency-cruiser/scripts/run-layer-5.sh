@@ -5,6 +5,9 @@
 #                        and `rulebearing cruise` with the repository's own configuration and
 #                        roots, and diff the two cruise results (harness/zero-diff.mjs). A
 #                        difference not recorded in conformance/divergences.md fails the run.
+#                        Then cruise the same checkout with `extends: rulebearing:quality` alone
+#                        and fail if a rule of that preset is vacuous (docs/adr/0086; plan 0005,
+#                        Step 7)
 #   --all                the three oracles the plan names, one after the other
 #   --mutations          apply mutations/mutations.patch to a fresh checkout of dependency-cruiser's
 #                        repository at its manifest SHA and assert that both tools report exactly
@@ -214,8 +217,45 @@ run_oracle() { # owner/name
     status=1
     verdict="no result"
   fi
+  quality_preset "$out" "$name" "$dir/$config_dir" "${roots[@]}" || status=1
   row "$out" "$name" "$sha" "${verdict:-no result}" "$dir/$config_dir" "$(basename "$config")" "${roots[@]}"
   return "$status"
+}
+
+# `extends: rulebearing:quality` alone over an oracle's checkout: the cruise must exit 0 with no
+# vacuous rule (plan 0005, Step 7). The preset's `warn` and `error` findings are the oracle's own
+# and are counted, not judged. dependency-cruiser's test/ folder is left out, because its fixtures
+# hold CoffeeScript, which needs the Node sidecar.
+quality_preset() { # out, repo, directory, roots...
+  local out="$1" name="$2" dir="$3" status=0 roots=() path
+  shift 3
+  for path in "$@"; do
+    if [ "$name" != sverweij/dependency-cruiser ] || [ "$path" != test ]; then
+      roots+=("$path")
+    fi
+  done
+  local config="$dir/rulebearing-quality.layer5.yaml"
+  echo "extends: rulebearing:quality" > "$config"
+  (cd "$dir" && "$rulebearing" cruise --config "$(basename "$config")" --output-type json "${roots[@]}") \
+    > "$out/quality.json" 2> "$out/quality.stderr" || status=$?
+  rm -f "$config"
+  if [ "$status" -ne 0 ]; then
+    echo "layer5: $name: extends: rulebearing:quality exited $status:" >&2
+    head -5 "$out/quality.stderr" >&2
+    return 1
+  fi
+  python3 - "$name" "$out/quality.json" "$out/quality.txt" <<'PY'
+import collections, json, sys
+name, path, text = sys.argv[1:]
+summary = json.load(open(path))["summary"]
+rules = [r["name"] for r in summary["ruleSetUsed"]["forbidden"]]
+vacuous = summary.get("vacuousRules") or []
+found = collections.Counter(v["rule"]["name"] for v in summary["violations"])
+line = ", ".join(f"{rule} {found[rule]}" for rule in rules)
+print(f"layer5: {name}: rulebearing:quality: {line}; vacuous: {vacuous or 'none'}")
+open(text, "w").write("vacuous" if vacuous else line)
+sys.exit(1 if vacuous or len(rules) != 3 else 0)
+PY
 }
 
 # The nightly table's row for an oracle (testbeds/summarise.mjs reads it): the zero diff, and
@@ -231,9 +271,11 @@ row() { # out, repo, sha, verdict, directory, config, roots...
     times+=("$(python3 -c 'import sys, time; print(round(time.time() - float(sys.argv[1]), 2))' "$started")")
   done
   python3 - "$out/row.json" "$name" "$sha" "$verdict" "${times[@]}" <<'PY'
-import json, sys
+import json, os, sys
 path, repo, sha, verdict, *times = sys.argv[1:]
+quality = os.path.join(os.path.dirname(path), "quality.txt")
 json.dump({"repo": repo, "sha": sha, "zeroDiff": verdict,
+           "qualityPreset": open(quality).read() if os.path.exists(quality) else "no result",
            "rulebearing": {"wall_seconds": sorted(float(t) for t in times)[1]}},
           open(path, "w"), indent=2)
 PY
