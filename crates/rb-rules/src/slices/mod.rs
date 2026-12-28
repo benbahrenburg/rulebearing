@@ -32,10 +32,10 @@
 //!
 //! Java types are sliced as `ArchUnit` slices them (the capability table's slice pattern):
 //! `matching` is a package identifier, and the slice is every group it captures, joined by `:`.
-//! `definedBy` ([`roots`]) makes a slice of the package of a type and those below it, and
+//! `definedBy` (`roots`) makes a slice of the package of a type and those below it, and
 //! `naming` names slices by what was captured.
 //!
-//! `respectAllowedDependencies` and `onlyDependThrough` ([`checks`]) are `ArchUnit`'s module
+//! `respectAllowedDependencies` and `onlyDependThrough` (`checks`) are `ArchUnit`'s module
 //! rules. `ignoreDependency` takes dependencies out before any condition sees them; an entry
 //! that matches none is the vacuous side `ignoreDependency[<n>]`, and a name in
 //! `respectAllowedDependencies` that is no slice `respectAllowedDependencies.<name>`.
