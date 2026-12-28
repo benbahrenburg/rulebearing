@@ -1,12 +1,13 @@
 # Conformance
 
-The upstream tools' test suites are Rulebearing's specification ([ADR-0009](../docs/adr/0009-conformance-suites-as-specification.md)). Both gates are required checks from the first pull request, and both ratchet: they may only tighten. The two coverage tabs in [docs/artifacts](../docs/artifacts/) are the ledger; a row is not marked **Parity** until the pinned suite says so.
+The upstream tools' test suites are Rulebearing's specification ([ADR-0009](../docs/adr/0009-conformance-suites-as-specification.md)). Every gate runs on every pull request and ratchets: it may only tighten. The coverage tabs in [docs/artifacts](../docs/artifacts/) are the ledger; a row is not marked **Parity** until the pinned suite says so.
 
 | Gate | Upstream | Pinned | What runs today | CI job |
 | --- | --- | --- | --- | --- |
 | 1 | [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) (MIT) | [18.2.0](dependency-cruiser/PIN) | Layer 1: 296 of 296 recorded `test/extract` cases. Layer 2: 34 of 34 `test/validate` and `test/graph-utl` specs, unmodified. Layer 3: the wave 1, wave 2 and wave 3 `test/report` specs, byte for byte, and an oracle comparison of every wave 2 and wave 3 reporter with upstream's. Layer 4: output and configurations against the upstream schemas. Layer 5: zero difference on three oracle repositories and the mutation branch | `conformance-gate-1`, `conformance-gate-1-layer-5` |
 | 2 | [ArchUnitNET](https://github.com/TNG/ArchUnitNET) (Apache-2.0) | [0.13.4](archunitnet/PIN) | The committed fixtures verified (hashes, portable PDBs, notice); every case under `archunitnet/ported/` reproduces upstream over the committed graphs (`cargo test -p rb-rules --test gate2`, 1589 of 1612 upstream cases, the PlantUML generator's among them, compared with `ArchUnitNET`'s own output written by `archunitnet/tools/PlantUmlOracle`; the rest are listed in `archunitnet/unported.json` with reasons), and the graphs are current with the fixtures | `conformance-gate-2`, `gate2-ratchet` |
 | 2 | [NetArchTest](https://github.com/BenMorris/NetArchTest) (MIT) | [1.3.2](netarchtest/PIN) | Its own unit tests: 326 cases, each NetArchTest's verdict over the committed `NetArchTest.TestStructure` fixtures, reproduced by the element engine (`crates/rb-rules/tests/gate2_netarchtest.rs`); fixtures and counts verified by `scripts/gate2-netarchtest-check.sh` ([netarchtest/README.md](netarchtest/README.md)) | `conformance-gate-2` |
+| 3 | [ArchUnit](https://github.com/TNG/ArchUnit) (Apache-2.0) | [1.5.1](archunit/PIN) | The rules ArchUnit's own `lang` and `library` tests evaluate: 1365 of 1445, each with the violations ArchUnit found, reproduced over the committed graphs (`crates/rb-rules/tests/gate3.rs`; the other 80 are in `archunit/unported.json` with reasons). Its example projects: 72 of 75 rules give the violations its integration test expects, two named violations aside (`crates/rb-cli/tests/gate3_examples.rs`, [archunit/README.md](archunit/README.md)) | `conformance-gate-3`, `gate3-ratchet` |
 
 The ratchets are checked by `scripts/ratchets.sh` in the `ratchets` job against the base branch:
 
@@ -18,6 +19,8 @@ The ratchets are checked by `scripts/ratchets.sh` in the `ratchets` job against 
 | Unported ArchUnitNET tests | [archunitnet/unported.json](archunitnet/unported.json) | may only shrink, and holds no `not-yet` entry once plan 0002 is implemented (`scripts/gate2-ratchet.sh`, job `gate2-ratchet`) |
 | Ported NetArchTest tests | [netarchtest/ported.json](netarchtest/ported.json) | `ported` may only rise |
 | Unported NetArchTest tests | [netarchtest/unported.json](netarchtest/unported.json) | may only shrink, and holds no `not-yet` entry once plan 0002 is implemented (`scripts/gate2-ratchet.sh`) |
+| Ported ArchUnit rules | [archunit/ported.json](archunit/ported.json) | `ported` may only rise |
+| Unported ArchUnit rules | [archunit/unported.json](archunit/unported.json) | may only shrink (`scripts/conformance-ratchet.sh 3`, job `gate3-ratchet`) |
 
 A ratchet compares against a base recorded at the same upstream `pin`. A pin bump re-vendors and re-records, and the pull request that bumps it must show the new figures.
 
@@ -68,6 +71,11 @@ cargo test -p rb-rules --test gate2 -- --nocapture       # gate 2: every ported 
 RB_UPDATE_SNAPSHOTS=1 cargo test -p rb-extract-dotnet --test gate2_graphs   # regenerate the graphs
 python3 conformance/archunitnet/tools/port.py            # regenerate ported/ and the counts
 dotnet run --project conformance/archunitnet/tools/PlantUmlOracle -- conformance/archunitnet/fixtures conformance/archunitnet/diagrams/generated   # ArchUnitNET's own diagrams
+scripts/gate3-check.sh && scripts/conformance-ratchet.sh 3
+cargo test -p rb-rules --test gate3 -- --nocapture       # gate 3: every ported case
+cargo test -p rb-cli --test gate3_examples               # gate 3: ArchUnit's example projects
+RB_UPDATE_SNAPSHOTS=1 cargo test -p rb-extract-java --test gate3_graphs   # regenerate the gate 3 graphs
+JAVA_HOME=<a JDK 21> conformance/archunit/scripts/port.sh   # regenerate all of gate 3 from ArchUnit's own tests
 ```
 
 ## Layout
@@ -95,10 +103,17 @@ conformance/
 │   ├── scripts/build-test-assembly.sh
 │   ├── tools/PlantUmlOracle/        # writes ArchUnitNET's own PlantUML output into diagrams/generated/
 │   └── fixtures/                    # TestAssembly.dll and .pdb, SHA256SUMS, LICENSE, NOTICE, README.md
-└── netarchtest/
-    ├── PIN, ported.json, unported.json  # 1.3.2; the port counter; every test with no case, and why
-    ├── scripts/build-test-assemblies.sh
-    ├── tools/Port/                  # runs each upstream chain with NetArchTest and writes ported/
-    ├── ported/, graphs/             # the cases; the fixtures' graphs
-    └── fixtures/                    # NetArchTest.TestStructure and CrossAssemblyTest.{A,B}, SHA256SUMS, LICENSE, README.md
+├── netarchtest/
+│   ├── PIN, ported.json, unported.json  # 1.3.2; the port counter; every test with no case, and why
+│   ├── scripts/build-test-assemblies.sh
+│   ├── tools/Port/                  # runs each upstream chain with NetArchTest and writes ported/
+│   ├── ported/, graphs/             # the cases; the fixtures' graphs
+│   └── fixtures/                    # NetArchTest.TestStructure and CrossAssemblyTest.{A,B}, SHA256SUMS, LICENSE, README.md
+└── archunit/
+    ├── PIN, ported.json, unported.json  # 1.5.1; the port counter; every rule with no case, and why
+    ├── scripts/port.sh              # runs ArchUnit's tests with the recorder and writes the rest
+    ├── tools/                       # the recorder and the scripts that write the cases
+    ├── ported/, diagrams/, graphs/  # the cases; their diagrams; the fixtures' graphs
+    ├── examples/                    # the example projects, their rules and expected violations
+    └── fixtures/                    # classes/, src/, SHA256SUMS, LICENSE, NOTICE, PROVENANCE.md
 ```

@@ -1,0 +1,115 @@
+{
+ "cases": [
+  {
+   "id": "method_calls_are_handled_0",
+   "archunit": "no classes should access classes that have fully qualified name 'com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target'",
+   "architecture": [
+    "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Origin",
+    "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "accessAny": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Origin"
+    ]
+   }
+  },
+  {
+   "id": "multiple_accesses_necessary_for_violation_are_reported_together_1",
+   "archunit": "classes should access field Target.notExisting",
+   "architecture": [
+    "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Origin",
+    "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessField": {
+        "type": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+         }
+        },
+        "name": "notExisting"
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "field",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Origin"
+    ]
+   }
+  },
+  {
+   "id": "field_accesses_are_handled_2",
+   "archunit": "no classes should access target where target equivalent to com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target",
+   "architecture": [
+    "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Origin",
+    "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "accessAny": {
+       "kind": "member",
+       "where": {
+        "areDeclaredIn": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Target"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.handling.ViolationHandlingTest$Origin"
+    ]
+   }
+  }
+ ]
+}

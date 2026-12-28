@@ -1,0 +1,5 @@
+@startuml
+[SomeOrigin] <<..independent>>
+[SomeTarget] <<..somepackage>>
+SomeOrigin --> SomeTarget
+@enduml

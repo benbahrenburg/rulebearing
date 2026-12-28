@@ -1,0 +1,232 @@
+{
+ "cases": [
+  {
+   "id": "be_accessed_by_methods_0",
+   "archunit": "fields should not be accessed by methods that have name 'toFind'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$1AccessFromMethod",
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$1ClassWithAccessedField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "notBeAccessedBy": {
+      "kind": "method",
+      "where": {
+       "all": [
+        {
+         "areNoConstructors": true
+        },
+        {
+         "haveName": "toFind"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$1ClassWithAccessedField.field"
+    ]
+   }
+  },
+  {
+   "id": "be_accessed_by_methods_1",
+   "archunit": "no fields should be accessed by methods that have name 'toFind'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$1AccessFromMethod",
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$1ClassWithAccessedField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "not": {
+      "beAccessedBy": {
+       "kind": "method",
+       "where": {
+        "all": [
+         {
+          "areNoConstructors": true
+         },
+         {
+          "haveName": "toFind"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$1ClassWithAccessedField.field"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_2",
+   "archunit": "fields should have raw type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "haveType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldA"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldB",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldC",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldD"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_3",
+   "archunit": "fields should not have raw type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "notHaveType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldB",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldC",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldD"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldA"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_4",
+   "archunit": "fields should be final",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "haveModifier": [
+      "final"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldA",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldB"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldC",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldD"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_5",
+   "archunit": "fields should not be final",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "notHaveModifier": [
+      "final"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldC",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldD"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldA",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldB"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_6",
+   "archunit": "fields should be static",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "beStatic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldB",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldD"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldA",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldC"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_7",
+   "archunit": "fields should not be static",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field"
+    },
+    "should": {
+     "notBeStatic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldA",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldC"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldB",
+     "com.tngtech.archunit.lang.syntax.elements.FieldsShouldTest$ClassWithVariousMembers.fieldD"
+    ]
+   }
+  }
+ ]
+}

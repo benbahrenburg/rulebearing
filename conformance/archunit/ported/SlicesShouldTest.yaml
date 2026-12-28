@@ -1,0 +1,863 @@
+{
+ "cases": [
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_0",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should not depend on each other",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "notDependOnEachOther"
+   },
+   "expect": {
+    "pairs": [
+     [
+      "dependencysettings",
+      "dependencysettings_outside"
+     ],
+     [
+      "first",
+      "second"
+     ],
+     [
+      "first",
+      "some"
+     ],
+     [
+      "second",
+      "first"
+     ],
+     [
+      "second",
+      "some"
+     ],
+     [
+      "some",
+      "first"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_1",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should not depend on each other",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "notDependOnEachOther",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     }
+    ]
+   },
+   "expect": {
+    "pairs": [
+     [
+      "dependencysettings",
+      "dependencysettings_outside"
+     ],
+     [
+      "first",
+      "second"
+     ],
+     [
+      "first",
+      "some"
+     ],
+     [
+      "second",
+      "first"
+     ],
+     [
+      "second",
+      "some"
+     ],
+     [
+      "some",
+      "first"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_2",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should not depend on each other",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "notDependOnEachOther",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     },
+     {
+      "from": "\\.FirstAnyPkgClass$",
+      "to": "\\.SomePkgSubclass$"
+     }
+    ]
+   },
+   "expect": {
+    "pairs": [
+     [
+      "dependencysettings",
+      "dependencysettings_outside"
+     ],
+     [
+      "first",
+      "second"
+     ],
+     [
+      "first",
+      "some"
+     ],
+     [
+      "second",
+      "first"
+     ],
+     [
+      "second",
+      "some"
+     ],
+     [
+      "some",
+      "first"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_3",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should not depend on each other",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "notDependOnEachOther",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     },
+     {
+      "from": "\\.FirstAnyPkgClass$",
+      "to": "\\.SomePkgSubclass$"
+     },
+     {
+      "from": "\\.SecondAnyClass$",
+      "to": "\\.FirstAnyPkgClass$"
+     }
+    ]
+   },
+   "expect": {
+    "pairs": [
+     [
+      "dependencysettings",
+      "dependencysettings_outside"
+     ],
+     [
+      "first",
+      "second"
+     ],
+     [
+      "first",
+      "some"
+     ],
+     [
+      "second",
+      "some"
+     ],
+     [
+      "some",
+      "first"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_4",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should not depend on each other",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "notDependOnEachOther",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     },
+     {
+      "from": "\\.FirstAnyPkgClass$",
+      "to": "\\.SomePkgSubclass$"
+     },
+     {
+      "from": "\\.SecondAnyClass$",
+      "to": "\\.FirstAnyPkgClass$"
+     },
+     {
+      "to": "\\.some\\.pkg\\."
+     }
+    ]
+   },
+   "expect": {
+    "pairs": [
+     [
+      "dependencysettings",
+      "dependencysettings_outside"
+     ],
+     [
+      "first",
+      "second"
+     ],
+     [
+      "some",
+      "first"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_5",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should be free of cycles",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "beFreeOfCycles"
+   },
+   "expect": {
+    "cyclic": [
+     [
+      "first",
+      "second",
+      "some"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_6",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should be free of cycles",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "beFreeOfCycles",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     }
+    ]
+   },
+   "expect": {
+    "cyclic": [
+     [
+      "first",
+      "second",
+      "some"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_7",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should be free of cycles",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "beFreeOfCycles",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     },
+     {
+      "from": "\\.FirstAnyPkgClass$",
+      "to": "\\.SomePkgSubclass$"
+     }
+    ]
+   },
+   "expect": {
+    "cyclic": [
+     [
+      "first",
+      "second",
+      "some"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_8",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should be free of cycles",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "beFreeOfCycles",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     },
+     {
+      "from": "\\.FirstAnyPkgClass$",
+      "to": "\\.SomePkgSubclass$"
+     },
+     {
+      "from": "\\.SecondAnyClass$",
+      "to": "\\.FirstAnyPkgClass$"
+     }
+    ]
+   },
+   "expect": {
+    "cyclic": [
+     [
+      "first",
+      "second",
+      "some"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "slice_rules_should_ignore_configured_dependencies_9",
+   "archunit": "slices matching 'com.tngtech.archunit.library.testclasses.(*)..' should be free of cycles",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "com.tngtech.archunit.library.testclasses.(*)..",
+    "should": "beFreeOfCycles",
+    "ignoreDependency": [
+     {
+      "from": "\\.first\\.three\\."
+     },
+     {
+      "from": "\\.FirstAnyPkgClass$",
+      "to": "\\.SomePkgSubclass$"
+     },
+     {
+      "from": "\\.SecondAnyClass$",
+      "to": "\\.FirstAnyPkgClass$"
+     },
+     {
+      "to": "\\.some\\.pkg\\."
+     }
+    ]
+   },
+   "expect": {
+    "cyclic": []
+   }
+  }
+ ]
+}

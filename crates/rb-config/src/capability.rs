@@ -152,6 +152,7 @@ fn typescript(concept: Concept) -> Capability {
         | Concept::OnlyAccess
         | Concept::OnlyCall
         | Concept::CallOwnMethodsAnnotatedWith
+        | Concept::CallOwnMethods
         | Concept::AccessedBy
         | Concept::OnlyBeAccessedBy
         | Concept::OnlyBeCalledBy => Mapped("reads the calls whose target is resolved"),
@@ -251,6 +252,7 @@ fn python(concept: Concept) -> Capability {
         | Concept::OnlyAccess
         | Concept::OnlyCall
         | Concept::CallOwnMethodsAnnotatedWith
+        | Concept::CallOwnMethods
         | Concept::AccessedBy
         | Concept::OnlyBeAccessedBy
         | Concept::OnlyBeCalledBy => Unanswerable("method bodies are not analysed"),
@@ -556,7 +558,8 @@ pub const fn applicability(concept: Concept, kind: Kind) -> Applicability {
         | Concept::AccessField
         | Concept::OnlyAccess
         | Concept::OnlyCall
-        | Concept::CallOwnMethodsAnnotatedWith => match kind {
+        | Concept::CallOwnMethodsAnnotatedWith
+        | Concept::CallOwnMethods => match kind {
             Kind::Module => DoesNotApply("a module makes no calls; its members do"),
             _ => Applies,
         },
@@ -884,6 +887,7 @@ mod tests {
                 Concept::OnlyAccess,
                 Concept::OnlyCall,
                 Concept::CallOwnMethodsAnnotatedWith,
+                Concept::CallOwnMethods,
                 Concept::AccessedBy,
                 Concept::OnlyBeAccessedBy,
                 Concept::OnlyBeCalledBy,

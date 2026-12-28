@@ -514,7 +514,34 @@ jobs:
           fetch-depth: 0
       # Each suite's unported.json may only shrink, and holds no not-yet entry once plan 0002 is
       # implemented.
-      - run: scripts/gate2-ratchet.sh
+      - run: scripts/conformance-ratchet.sh 2
+
+  conformance-archunit:
+    name: conformance-gate-3
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # ArchUnit's fixture classes, their hashes and notice; ported.json and unported.json.
+      - run: scripts/gate3-check.sh
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      # Every ported case over the committed graphs, the graphs current with the fixtures, and
+      # ArchUnit's example rules against its integration tests' expected violations.
+      - run: cargo test -p rb-rules --test gate3 -- --nocapture
+      - run: cargo test -p rb-extract-java --test gate3_graphs
+      - run: cargo test -p rb-cli --test gate3_examples
+
+  gate3-ratchet:
+    name: gate3-ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # unported.json may only shrink, and holds no not-yet entry once plan 0006 is implemented.
+      - run: scripts/conformance-ratchet.sh 3
 
   ratchets:
     name: ratchets

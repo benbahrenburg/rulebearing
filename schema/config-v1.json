@@ -874,6 +874,23 @@
           ],
           "description": "`callAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "callOwnMethods": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethods`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "callOwnMethodsAnnotatedWith": {
           "anyOf": [
             {
@@ -1970,6 +1987,23 @@
             }
           ],
           "description": "`callAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notCallOwnMethods": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethods`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "notCallOwnMethodsAnnotatedWith": {
           "anyOf": [
@@ -3677,6 +3711,23 @@
           ],
           "description": "`callAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "callOwnMethods": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethods`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "callOwnMethodsAnnotatedWith": {
           "anyOf": [
             {
@@ -3953,6 +4004,23 @@
             }
           ],
           "description": "`callAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotCallOwnMethods": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethods`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "doNotCallOwnMethodsAnnotatedWith": {
           "anyOf": [

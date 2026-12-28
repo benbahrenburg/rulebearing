@@ -1,0 +1,240 @@
+{
+ "cases": [
+  {
+   "id": "property_predicates_0",
+   "archunit": "fields that have raw type java.lang.String should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "haveType": [
+       "java.lang.String"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldA"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_1",
+   "archunit": "fields that have raw type equivalent to java.lang.String should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "haveType": [
+       "java.lang.String"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldA"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_2",
+   "archunit": "fields that do not have raw type java.lang.String should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "doNotHaveType": [
+       "java.lang.String"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldB",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldC",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldD"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_3",
+   "archunit": "fields that do not have raw type equivalent to java.lang.String should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "doNotHaveType": [
+       "java.lang.String"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldB",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldC",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldD"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_4",
+   "archunit": "fields that are final should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "haveModifier": [
+       "final"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldA",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldB"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_5",
+   "archunit": "fields that are not final should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "doNotHaveModifier": [
+       "final"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldC",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldD"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_6",
+   "archunit": "fields that are static should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "areStatic": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldB",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldD"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_7",
+   "archunit": "fields that are not static should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "areNotStatic": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldA",
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldC"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_8",
+   "archunit": "fields that are static and are final should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "field",
+     "where": {
+      "all": [
+       {
+        "areStatic": true
+       },
+       {
+        "haveModifier": [
+         "final"
+        ]
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenFieldsTest$ClassWithVariousMembers.fieldB"
+    ]
+   }
+  }
+ ]
+}

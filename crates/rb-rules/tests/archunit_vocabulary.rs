@@ -530,6 +530,15 @@ fn an_own_annotated_method_called_directly_is_found() -> Result<()> {
     code.attributes.push(mark);
     // `OrderService` calls it too, but it is not its own.
     assert_eq!(rows(&document)?, ["Repository"]);
+    let by_name = |name: &str| {
+        satisfying(
+            &document,
+            &json!({ "kind": "type" }),
+            &json!({ "callOwnMethods": { "kind": "method", "where": { "haveName": name } } }),
+        )
+    };
+    assert_eq!(by_name("find")?, ["Repository"]);
+    assert!(by_name("first")?.is_empty(), "nothing calls it");
     Ok(())
 }
 
@@ -1028,6 +1037,12 @@ fn what_dotnet_code_uses_and_who_uses_it() -> Result<()> {
                 json!({ "callOwnMethodsAnnotatedWith": { "kind": "type", "where": { "haveName": "CompilerGeneratedAttribute" } } }),
                 2,
                 "Record1",
+            ),
+            (
+                "type",
+                json!({ "callOwnMethods": { "kind": "method", "where": { "haveNameStartingWith": "PrintMembers" } } }),
+                1,
+                "AbstractRecord",
             ),
             (
                 "type",

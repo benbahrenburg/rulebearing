@@ -1,0 +1,486 @@
+{
+  "$comment": "The rules of ArchUnit's own tests with no case in ported/, each with a reason, written by conformance/archunit/tools/port_archunit.py (docs/plans/pending/0006-java-archunit.md, Step 7). `rule` is what no rule here says, in ArchUnit's words. Reasons: custom-predicate and custom-condition (Java code the test passes to the rule); api-only (ArchUnit's own configuration, with no counterpart in a rule).",
+  "pin": "1.5.1",
+  "entries": [
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/ArchRuleTest.java",
+      "test": "description_can_be_overridden",
+      "rule": "not have errors first one, second two",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/ArchRuleTest.java",
+      "test": "evaluation_passes_on_empty_set_of_elements_with_activated_fail_on_empty_should_by_configuration_but_overridden_by_rule",
+      "rule": "strings",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/ArchRuleTest.java",
+      "test": "evaluation_passes_on_empty_set_of_elements_with_deactivated_fail_on_empty_should_by_configuration",
+      "rule": "strings",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/ArchRuleTest.java",
+      "test": "evaluation_should_print_all_event_messages",
+      "rule": "not have errors first, second",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/ArchRuleTest.java",
+      "test": "priority_is_passed",
+      "rule": "always be violated",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/ArchRuleTest.java",
+      "test": "reports_number_of_violations",
+      "rule": "be violated exactly 3 times",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/ArchRuleTest.java",
+      "test": "rule_evaluation_inits_and_finishes_condition",
+      "rule": "strings",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/CompositeArchRuleTest.java",
+      "test": "allows_empty_should_if_overridden_by_rule",
+      "rule": "always false",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/CompositeArchRuleTest.java",
+      "test": "archRuleCollection",
+      "rule": "irrelevant",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/CompositeArchRuleTest.java",
+      "test": "rules_are_ANDed",
+      "rule": "irrelevant",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/CompositeArchRuleTest.java",
+      "test": "should_allow_empty_should_if_configured",
+      "rule": "always false",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "containNumberOfElements_fails_on_mismatching_predicate",
+      "rule": "contain number of elements always false",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "containNumberOfElements_passes_on_matching_predicate",
+      "rule": "contain number of elements always true",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "onlyCall_should_report_success_if_targets_are_non_resolvable",
+      "rule": "only access fields that are not declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField",
+      "reason": "api-only"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "onlyCall_should_report_success_if_targets_are_non_resolvable",
+      "rule": "only access members that are not declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField",
+      "reason": "api-only"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "onlyCall_should_report_success_if_targets_are_non_resolvable",
+      "rule": "only call code units that are not declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod",
+      "reason": "api-only"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "onlyCall_should_report_success_if_targets_are_non_resolvable",
+      "rule": "only call constructors that are not declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor",
+      "reason": "api-only"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "onlyCall_should_report_success_if_targets_are_non_resolvable",
+      "rule": "only call methods that are not declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod",
+      "reason": "api-only"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "should_allow_empty_should_if_configured",
+      "rule": "always false",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/ClassesShouldTest.java",
+      "test": "should_allow_empty_should_if_overridden_by_rule",
+      "rule": "always false",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/CodeUnitsShouldTest.java",
+      "test": "complex_code_unit_syntax",
+      "rule": "do not have parameters of type List",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/FieldsShouldTest.java",
+      "test": "complex_field_syntax",
+      "rule": "are no fields with type List",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/GivenCodeUnitsTest.java",
+      "test": "complex_code_unit_syntax",
+      "rule": "have raw parameter types less than two",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/GivenFieldsTest.java",
+      "test": "complex_field_syntax",
+      "rule": "type java.util.List",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/GivenMembersTest.java",
+      "test": "complex_members_syntax",
+      "rule": "are no fields with type List",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/MembersShouldTest.java",
+      "test": "complex_members_syntax",
+      "rule": "are no fields with type List",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/MembersShouldTest.java",
+      "test": "containNumberOfElements_fails_on_mismatching_predicate",
+      "rule": "contain number of elements always false",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/MembersShouldTest.java",
+      "test": "containNumberOfElements_passes_on_matching_predicate",
+      "rule": "contain number of elements always true",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/MembersShouldTest.java",
+      "test": "should_allow_empty_should_if_configured",
+      "rule": "always false",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/lang/syntax/elements/MembersShouldTest.java",
+      "test": "should_allow_empty_should_if_overridden_by_rule",
+      "rule": "always false",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "should_not_pass_when_none_of_multiple_matching_test_classes_resides_in_implementation_package",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "should_pass_when_one_of_multiple_matching_test_classes_resides_in_the_implementation_package",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "should_pass_when_only_one_of_two_implementations_have_test_class_and_it_is_in_implementation_package",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "should_pass_when_test_class_is_missing_and_only_implementation_provided",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "test_class_in_same_package_should_fail_when_test_class_reside_in_different_package_as_implementation",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "test_class_in_same_package_should_fail_when_test_class_reside_in_different_package_as_implementation_with_custom_suffix",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "test_class_in_same_package_should_pass_when_test_class_and_implementation_class_reside_in_the_same_package",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/GeneralCodingRulesTest.java",
+      "test": "test_class_in_same_package_should_pass_when_test_class_and_implementation_class_reside_in_the_same_package_with_custom_suffix",
+      "rule": "reside in the same package as their test classes",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/LayeredArchitectureTest.java",
+      "test": "layered_architecture_ensure_all_classes_are_contained_in_architecture_ignoring_predicate",
+      "rule": "simple name 'Second'",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/OnionArchitectureTest.java",
+      "test": "onion_architecture_ensure_all_classes_are_contained_in_architecture_ignoring_predicate",
+      "rule": "simple name 'Second'",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/dependencies/GivenSlicesTest.java",
+      "test": "restricting_slices_that_should_not_depend_on_each_other",
+      "rule": "slices matching '..testclasses.(*)..' that always false and always true",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/dependencies/GivenSlicesTest.java",
+      "test": "restricting_slices_that_should_not_depend_on_each_other",
+      "rule": "slices matching '..testclasses.(*)..' that always true or always false",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/dependencies/SliceRuleTest.java",
+      "test": "allows_empty_should_if_overridden",
+      "rule": "nothing_because_there_is_no_capture_group",
+      "reason": "api-only"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/dependencies/SliceRuleTest.java",
+      "test": "should_allow_empty_should_if_configured",
+      "rule": "nothing_because_there_is_no_capture_group",
+      "reason": "api-only"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "allows_to_adjust_default_store_file_names_via_delegation",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "allows_to_customize_ViolationLineMatcher_by_configuration",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "allows_to_customize_ViolationStore_by_configuration",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "allows_to_overwrite_frozen_violations_if_configured",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "allows_to_specify_a_custom_matcher_to_decide_which_violations_count_as_known",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "automatically_reduces_allowed_violations_if_any_vanish",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "can_prevent_default_ViolationStore_from_freezing_unknown_rules",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "can_prevent_default_ViolationStore_from_updating_existing_rules",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "default_ViolationLineMatcher_ignores_line_numbers_and_auto_generated_numbers",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "default_violation_store_works",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "default_violation_store_works_with_multi_line_rule_texts_with_different_line_separators",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "existing_violation_store_can_be_updated_when_creation_is_disabled",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "fails_on_an_increased_violation_count_of_the_same_violation_compared_to_frozen_ones",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "fails_on_violations_additional_to_frozen_ones",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "freezes_violations_on_first_call",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "only_reports_relevant_lines_of_multi_line_events",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "passes_on_consecutive_calls_without_new_violations",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "violations_ignored_by_archunit_ignore_patterns_are_omitted_from_the_store",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/freeze/FreezingArchRuleTest.java",
+      "test": "works_with_multi_line_violations_with_different_line_separators",
+      "rule": "",
+      "reason": "custom-condition"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/GivenModulesTest.java",
+      "test": "allows_restricting_modules",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/GivenModulesTest.java",
+      "test": "allows_restricting_modules",
+      "rule": "modules defined by class name deriving module from class name that ",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/GivenModulesTest.java",
+      "test": "allows_restricting_modules",
+      "rule": "modules defined by class name deriving module from class name that  and ",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/GivenModulesTest.java",
+      "test": "allows_restricting_modules",
+      "rule": "modules defined by class name deriving module from class name that  or ",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModuleRuleTest.java",
+      "test": "definedByRootClasses_custom_name",
+      "rule": "modules defined by root classes equivalent to com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne or equivalent to com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo deriving module from root class by simple class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModuleRuleTest.java",
+      "test": "definedBy_allows_generic_customization",
+      "rule": "modules defined by simple class name deriving module from identifier",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "andShould_joins_custom_condition",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "andShould_joins_predefined_conditions",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "andShould_only_ignores_dependencies_of_last_condition",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "beFreeOfCycles_ignores_dependencies",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "onlyDependOnEachOtherThroughClassesThat_ignores_dependencies",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "respectTheirAllowedDependenciesDeclaredIn_works_together_with_filtering_by_predicate",
+      "rule": "modules defined by annotation @TestModule that are not Module 1 and are not Module 2 or are Module 3",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "respectTheirAllowedDependencies_considering_all_dependencies",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "respectTheirAllowedDependencies_considering_only_dependencies_between_modules",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "respectTheirAllowedDependencies_considering_only_dependencies_in_packages",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "respectTheirAllowedDependencies_filtered_by_that_ignores_dependencies",
+      "rule": "modules defined by class name deriving module from class name that are not Module Two",
+      "reason": "custom-predicate"
+    },
+    {
+      "source": "archunit/src/test/java/com/tngtech/archunit/library/modules/syntax/ModulesShouldTest.java",
+      "test": "respectTheirAllowedDependencies_ignores_dependencies",
+      "rule": "modules defined by class name deriving module from class name",
+      "reason": "custom-predicate"
+    }
+  ]
+}

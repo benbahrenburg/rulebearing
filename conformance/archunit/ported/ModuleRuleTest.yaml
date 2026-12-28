@@ -1,0 +1,220 @@
+{
+ "cases": [
+  {
+   "id": "definedByAnnotation_custom_name_0",
+   "archunit": "modules defined by annotation @TestAnnotationCustomName should report all as violations",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "definedBy": {
+     "annotation": "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.TestAnnotationCustomName",
+     "name": "customName"
+    },
+    "should": "beFreeOfCycles"
+   },
+   "expect": {
+    "slices": [
+     "customOne",
+     "customTwo"
+    ]
+   }
+  },
+  {
+   "id": "definedByPackages_custom_name_1",
+   "archunit": "modules defined by packages '..test_modules.(*).(*)..' deriving name from pattern 'Test-Module($1-$2)' should report all as violations",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "..test_modules.(*).(*)..",
+    "naming": "Test-Module($1-$2)",
+    "should": "beFreeOfCycles"
+   },
+   "expect": {
+    "slices": [
+     "Test-Module(one-one)",
+     "Test-Module(one-two)",
+     "Test-Module(two-one)"
+    ]
+   }
+  },
+  {
+   "id": "definedByPackages_default_name_2",
+   "archunit": "modules defined by packages '..test_modules.(*).(*)..' should report all as violations",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "..test_modules.(*).(*)..",
+    "should": "beFreeOfCycles"
+   },
+   "expect": {
+    "slices": [
+     "one:one",
+     "one:two",
+     "two:one"
+    ]
+   }
+  },
+  {
+   "id": "definedByRootClasses_default_name_3",
+   "archunit": "modules defined by root classes equivalent to com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne or equivalent to com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo should report all as violations",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "definedBy": {
+     "rootClasses": {
+      "kind": "type",
+      "where": {
+       "haveFullName": [
+        "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+        "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo"
+       ]
+      }
+     }
+    },
+    "should": "beFreeOfCycles"
+   },
+   "expect": {
+    "slices": [
+     "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one",
+     "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two"
+    ]
+   }
+  },
+  {
+   "id": "definedByAnnotation_default_name_4",
+   "archunit": "modules defined by annotation @TestAnnotation should report all as violations",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "definedBy": {
+     "annotation": "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.TestAnnotation"
+    },
+    "should": "beFreeOfCycles"
+   },
+   "expect": {
+    "slices": [
+     "one",
+     "two"
+    ]
+   }
+  },
+  {
+   "id": "ignoring_dependencies_can_be_applied_before_other_methods_5",
+   "archunit": "modules defined by annotation @TestAnnotation should respect their allowed dependencies always false considering only dependencies between modules",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "definedBy": {
+     "annotation": "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.TestAnnotation"
+    },
+    "should": {
+     "respectAllowedDependencies": {}
+    },
+    "ignoreDependency": [
+     {
+      "from": "\\.ClassOne$"
+     },
+     {
+      "from": "\\.ClassOneOne$"
+     },
+     {
+      "from": "\\.ClassTwoOne$"
+     }
+    ]
+   },
+   "expect": {
+    "pairs": []
+   }
+  },
+  {
+   "id": "handles_violations_as_dependencies_6",
+   "archunit": "modules defined by packages '..test_modules.(*).(*)..' should respect their allowed dependencies always false considering only dependencies between modules",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "..test_modules.(*).(*)..",
+    "should": {
+     "respectAllowedDependencies": {}
+    }
+   },
+   "expect": {
+    "pairs": [
+     [
+      "one:one",
+      "two:one"
+     ],
+     [
+      "two:one",
+      "one:one"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "handles_violations_as_dependencies_7",
+   "archunit": "modules defined by packages '..test_modules.(*).(*)..' should be free of cycles",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.ClassOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.one.ClassOneOne",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.one.two.ClassTwoTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.ClassTwo",
+    "com.tngtech.archunit.library.modules.syntax.testexamples.test_modules.two.one.ClassTwoOne"
+   ],
+   "family": "slices",
+   "rule": {
+    "matching": "..test_modules.(*).(*)..",
+    "should": "beFreeOfCycles"
+   },
+   "expect": {
+    "cyclic": [
+     [
+      "one:one",
+      "two:one"
+     ]
+    ]
+   }
+  }
+ ]
+}

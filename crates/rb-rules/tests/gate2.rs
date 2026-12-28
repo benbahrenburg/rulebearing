@@ -29,7 +29,7 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use gate2_common::{check_element, strings};
-use rb_rules::elements::Architecture;
+use rb_rules::elements::{Architecture, evaluate};
 use serde_json::{Value, json};
 
 fn conformance() -> PathBuf {
@@ -51,11 +51,15 @@ fn check(architecture: &Architecture<'_>, id: &str, case: &Value) -> Option<Stri
         .unwrap_or("element")
     {
         "element" => match rb_config::elements::parse_elements(&json!([rule])) {
-            Ok(rules) => check_element(architecture, id, &rules[0], &expect),
+            Ok(rules) => check_element(id, evaluate(architecture, &rules[0]), &expect),
             Err(e) => Some(format!("{id}: the rule does not parse: {e}")),
         },
         "diagram" => match rb_config::elements::parse_diagrams(&json!([rule])) {
-            Ok(rules) => check_element(architecture, id, &rules[0].as_element_rule(), &expect),
+            Ok(rules) => check_element(
+                id,
+                evaluate(architecture, &rules[0].as_element_rule()),
+                &expect,
+            ),
             Err(e) => Some(format!("{id}: the rule does not parse: {e}")),
         },
         "slice" => match rb_config::elements::parse_slices(&json!([rule])) {
@@ -571,6 +575,10 @@ fn compare_diagram(id: &str, text: &str, expect: &Value) -> Option<String> {
 
 #[test]
 fn every_ported_case_reproduces_upstream() -> Result<(), Box<dyn std::error::Error>> {
-    let run = gate2_common::run_suite(&conformance(), check)?;
+    let run = gate2_common::run_suite(
+        &conformance(),
+        |assemblies| gate2_common::architecture_document(&conformance(), assemblies),
+        check,
+    )?;
     gate2_common::report("gate2", "gate2-archunitnet", "rb-gate2-failures.txt", &run)
 }

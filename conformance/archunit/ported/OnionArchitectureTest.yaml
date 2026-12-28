@@ -1,0 +1,656 @@
+{
+ "cases": [
+  {
+   "id": "onion_architecture_rejects_empty_layers_if_layers_are_explicitly_not_optional_by_default_0",
+   "archunit": "Onion architecture consisting of domain models ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.does.not.exist') domain services ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.not.there') application services ('com.tngtech.archunit.library.testclasses.onionarchitecture.application.http410')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+   ],
+   "family": "onion",
+   "rule": {
+    "domainModels": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.does.not.exist"
+     ]
+    },
+    "domainServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.not.there"
+     ]
+    },
+    "applicationServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.http410"
+     ]
+    }
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": [
+     "applicationServices",
+     "domainModels",
+     "domainServices"
+    ]
+   }
+  },
+  {
+   "id": "onion_architecture_ensure_all_classes_are_contained_in_architecture_ignoring_packages_1",
+   "archunit": "Onion architecture consisting of (optional) domain models ('..first..')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third"
+   ],
+   "family": "onion",
+   "rule": {
+    "optional": true,
+    "domainModels": {
+     "package": [
+      "..first.."
+     ]
+    },
+    "complete": true,
+    "completeIgnoring": [
+     "..second.."
+    ]
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [
+     "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third"
+    ],
+    "empty": []
+   }
+  },
+  {
+   "id": "onion_architecture_ensure_all_classes_are_contained_in_architecture_2",
+   "archunit": "Onion architecture consisting of (optional) domain models ('..first..')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second"
+   ],
+   "family": "onion",
+   "rule": {
+    "optional": true,
+    "domainModels": {
+     "package": [
+      "..first.."
+     ]
+    },
+    "complete": true
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [
+     "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second"
+    ],
+    "empty": []
+   }
+  },
+  {
+   "id": "onion_architecture_ensure_all_classes_are_contained_in_architecture_3",
+   "archunit": "Onion architecture consisting of (optional) domain models ('..first..') domain services ('..second..')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second"
+   ],
+   "family": "onion",
+   "rule": {
+    "optional": true,
+    "domainModels": {
+     "package": [
+      "..first.."
+     ]
+    },
+    "domainServices": {
+     "package": [
+      "..second.."
+     ]
+    },
+    "complete": true
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "onion_architecture_with_overwritten_description_retains_ignored_dependencies_4",
+   "archunit": "Onion architecture consisting of domain models ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model') domain services ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service') application services ('com.tngtech.archunit.library.testclasses.onionarchitecture.application') adapter 'cli' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli') adapter 'persistence' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence') adapter 'rest' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest'), because some reason causing description to be overwritten",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+   ],
+   "family": "onion",
+   "rule": {
+    "domainModels": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model"
+     ]
+    },
+    "domainServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service"
+     ]
+    },
+    "applicationServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application"
+     ]
+    },
+    "adapters": {
+     "cli": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli"
+      ]
+     },
+     "persistence": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence"
+      ]
+     },
+     "rest": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest"
+      ]
+     }
+    },
+    "ignoreDependency": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.onionarchitecture\\.application\\.ApplicationLayerClass$"
+     }
+    ]
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "onion_architecture_allows_empty_layers_if_all_layers_are_optional_5",
+   "archunit": "Onion architecture consisting of (optional) domain models ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.does.not.exist') domain services ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.not.there') application services ('com.tngtech.archunit.library.testclasses.onionarchitecture.application.http410')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+   ],
+   "family": "onion",
+   "rule": {
+    "optional": true,
+    "domainModels": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.does.not.exist"
+     ]
+    },
+    "domainServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.not.there"
+     ]
+    },
+    "applicationServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.http410"
+     ]
+    }
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "onion_architecture_is_not_violated_by_ignored_dependencies_6",
+   "archunit": "Onion architecture consisting of domain models ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model') domain services ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service') application services ('com.tngtech.archunit.library.testclasses.onionarchitecture.application') adapter 'cli' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli') adapter 'persistence' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence') adapter 'rest' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+   ],
+   "family": "onion",
+   "rule": {
+    "domainModels": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model"
+     ]
+    },
+    "domainServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service"
+     ]
+    },
+    "applicationServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application"
+     ]
+    },
+    "adapters": {
+     "cli": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli"
+      ]
+     },
+     "persistence": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence"
+      ]
+     },
+     "rest": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest"
+      ]
+     }
+    },
+    "ignoreDependency": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.onionarchitecture\\.application\\.ApplicationLayerClass$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.onionarchitecture\\.adapter\\.cli\\.CliAdapterLayerClass$"
+     },
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.onionarchitecture\\.application\\.ApplicationLayerClass$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.onionarchitecture\\.adapter\\.persistence\\.PersistenceAdapterLayerClass$"
+     },
+     {
+      "from": "[.$]ApplicationLayerCl[^.$]*$",
+      "to": "[.$][^.$]*estAdapterLayerCl[^.$]*$"
+     }
+    ]
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "onion_architecture_gathers_all_violations_7",
+   "archunit": "Onion architecture consisting of domain models ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model') domain services ('com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service') application services ('com.tngtech.archunit.library.testclasses.onionarchitecture.application') adapter 'cli' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli') adapter 'persistence' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence') adapter 'rest' ('com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+   ],
+   "family": "onion",
+   "rule": {
+    "domainModels": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model"
+     ]
+    },
+    "domainServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service"
+     ]
+    },
+    "applicationServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application"
+     ]
+    },
+    "adapters": {
+     "cli": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli"
+      ]
+     },
+     "persistence": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence"
+      ]
+     },
+     "rest": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "onion_architecture_gathers_all_violations_8",
+   "archunit": "Onion architecture consisting of domain models (reside in any package ['com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model']) domain services (reside in any package ['com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service']) application services (reside in any package ['com.tngtech.archunit.library.testclasses.onionarchitecture.application']) adapter 'cli' (reside in any package ['com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli']) adapter 'persistence' (reside in any package ['com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence']) adapter 'rest' (reside in any package ['com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest'])",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+   ],
+   "family": "onion",
+   "rule": {
+    "domainModels": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model"
+     ]
+    },
+    "domainServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service"
+     ]
+    },
+    "applicationServices": {
+     "package": [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application"
+     ]
+    },
+    "adapters": {
+     "cli": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli"
+      ]
+     },
+     "persistence": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence"
+      ]
+     },
+     "rest": {
+      "package": [
+       "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+      "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  }
+ ]
+}

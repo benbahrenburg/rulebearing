@@ -1,0 +1,1931 @@
+{
+ "$comment": "What ArchUnit 1.5.1 finds with the rules of its example tests, recorded while its integration test, which fails on any other violation, passed. Written by conformance/archunit/tools/examples.py.",
+ "pin": "1.5.1",
+ "tests": {
+  "CodingRulesTest.classes_should_not_access_standard_streams_defined_by_hand": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "com.tngtech.archunit.example.layers.SomeCustomException"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.System"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "java.lang.System"
+    ]
+   ]
+  },
+  "CodingRulesTest.classes_should_not_access_standard_streams_from_library": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "com.tngtech.archunit.example.layers.SomeCustomException"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.System"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "java.lang.System"
+    ]
+   ]
+  },
+  "CodingRulesTest.classes_should_not_throw_generic_exceptions": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingCodingRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.Exception"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.RuntimeException"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.Throwable"
+    ]
+   ]
+  },
+  "CodingRulesTest.classes_should_not_use_field_injection": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingInjectionRules.badBecauseAutowiredField",
+    "com.tngtech.archunit.example.layers.ClassViolatingInjectionRules.badBecauseComGoogleInjectField",
+    "com.tngtech.archunit.example.layers.ClassViolatingInjectionRules.badBecauseJakartaInjectField",
+    "com.tngtech.archunit.example.layers.ClassViolatingInjectionRules.badBecauseJakartaResourceField",
+    "com.tngtech.archunit.example.layers.ClassViolatingInjectionRules.badBecauseJavaxInjectField",
+    "com.tngtech.archunit.example.layers.ClassViolatingInjectionRules.badBecauseJavaxResourceField",
+    "com.tngtech.archunit.example.layers.ClassViolatingInjectionRules.badBecauseValueField"
+   ],
+   "dependencies": []
+  },
+  "CodingRulesTest.classes_should_not_use_java_util_logging": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingCodingRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules.<clinit>",
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules"
+    ]
+   ]
+  },
+  "CodingRulesTest.classes_should_not_use_jodatime": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingCodingRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "org.joda.time.DateTime"
+    ]
+   ]
+  },
+  "CodingRulesTest.loggers_should_be_private_static_final": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingCodingRules.log"
+   ],
+   "dependencies": []
+  },
+  "CodingRulesTest.no_classes_should_access_standard_streams_or_throw_generic_exceptions": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "com.tngtech.archunit.example.layers.SomeCustomException"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.Exception"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.RuntimeException"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.System"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingCodingRules",
+     "java.lang.Throwable"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "java.lang.System"
+    ]
+   ]
+  },
+  "ControllerRulesTest.controllers_should_only_access_secured_fields": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.SomeGuiController"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+     "com.tngtech.archunit.example.layers.service.ServiceHelper"
+    ]
+   ]
+  },
+  "ControllerRulesTest.controllers_should_only_access_secured_members": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.SomeController",
+    "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+    "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeController",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+     "com.tngtech.archunit.example.layers.service.ServiceHelper"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ]
+   ]
+  },
+  "ControllerRulesTest.controllers_should_only_call_secured_code_units": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.SomeController",
+    "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+    "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeController",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+     "com.tngtech.archunit.example.layers.service.ServiceHelper"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ]
+   ]
+  },
+  "ControllerRulesTest.controllers_should_only_call_secured_constructors": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+    "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+     "com.tngtech.archunit.example.layers.service.ServiceHelper"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ]
+   ]
+  },
+  "ControllerRulesTest.controllers_should_only_call_secured_methods": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.SomeController"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeController",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_by_constructor_calls_between_slices": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.constructorcycle.slice1.SliceOneCallingConstructorInSliceTwo",
+     "com.tngtech.archunit.example.cycles.constructorcycle.slice2.SliceTwoCallingConstructorInSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.constructorcycle.slice2.SliceTwoCallingConstructorInSliceOne",
+     "com.tngtech.archunit.example.cycles.constructorcycle.slice1.SomeClassWithCalledConstructor"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_by_field_access_between_slices": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.fieldaccesscycle.slice1.SliceOneAccessingFieldInSliceTwo",
+     "com.tngtech.archunit.example.cycles.fieldaccesscycle.slice2.SliceTwoAccessingFieldInSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.fieldaccesscycle.slice2.SliceTwoAccessingFieldInSliceOne",
+     "com.tngtech.archunit.example.cycles.fieldaccesscycle.slice1.ClassInSliceOneWithAccessedField"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_by_inheritance_between_slices": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice1.ClassThatCallSliceThree",
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice3.ClassThatImplementsInterfaceFromSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice1.ClassThatInheritsFromSliceTwo",
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice2.ClassThatInheritsFromSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice2.ClassThatInheritsFromSliceOne",
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice1.ClassThatIsInheritedFromSliceTwo"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice3.ClassThatImplementsInterfaceFromSliceOne",
+     "com.tngtech.archunit.example.cycles.inheritancecycle.slice1.InterfaceInSliceOne"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_by_member_dependencies_between_slices": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.membercycle.slice1.SliceOneWithFieldTypeInSliceTwo",
+     "com.tngtech.archunit.example.cycles.membercycle.slice2.SliceTwoWithMethodParameterTypeInSliceThree"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.membercycle.slice2.SliceTwoWithMethodParameterTypeInSliceThree",
+     "com.tngtech.archunit.example.cycles.membercycle.slice3.SliceThreeWithMethodReturnTypeInSliceFour"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.membercycle.slice3.SliceThreeWithMethodReturnTypeInSliceFour",
+     "com.tngtech.archunit.example.cycles.membercycle.slice4.SliceFourWithConstructorParameterInSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.membercycle.slice4.SliceFourWithConstructorParameterInSliceOne",
+     "com.tngtech.archunit.example.cycles.membercycle.slice1.SliceOneWithFieldTypeInSliceTwo"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_by_method_calls_between_slices": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.simplecycle.slice1.SliceOneCallingMethodInSliceTwo",
+     "com.tngtech.archunit.example.cycles.simplecycle.slice2.SliceTwoCallingMethodOfSliceThree"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.simplecycle.slice2.SliceTwoCallingMethodOfSliceThree",
+     "com.tngtech.archunit.example.cycles.simplecycle.slice3.SliceThreeCallingMethodOfSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.simplecycle.slice3.SliceThreeCallingMethodOfSliceOne",
+     "com.tngtech.archunit.example.cycles.simplecycle.slice1.SomeClassBeingCalledInSliceOne"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_in_complex_scenario": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassOfMinimalCycleCallingSliceTwo",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.ClassOfMinimalCycleCallingSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.InstantiatedClassInSliceTwo"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice3.ClassCallingConstructorInSliceFive"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.ClassOfMinimalCycleCallingSliceOne",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassOfMinimalCycleCallingSliceTwo"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.SliceTwoInheritingFromSliceOne",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.SliceTwoInheritingFromSliceThreeAndAccessingFieldInSliceFour",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice3.InheritedClassInSliceThree"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.SliceTwoInheritingFromSliceThreeAndAccessingFieldInSliceFour",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice4.ClassWithAccessedFieldCallingMethodInSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice3.ClassCallingConstructorInSliceFive",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice5.InstantiatedClassInSliceFive"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice4.ClassWithAccessedFieldCallingMethodInSliceOne",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassBeingCalledInSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice5.InstantiatedClassInSliceFive",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassBeingCalledInSliceOne"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_in_complex_scenario_with_custom_ignore": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassOfMinimalCycleCallingSliceTwo",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.ClassOfMinimalCycleCallingSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.InstantiatedClassInSliceTwo"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.ClassOfMinimalCycleCallingSliceOne",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassOfMinimalCycleCallingSliceTwo"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.SliceTwoInheritingFromSliceOne",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.SliceTwoInheritingFromSliceThreeAndAccessingFieldInSliceFour",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice3.InheritedClassInSliceThree"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice3.ClassCallingConstructorInSliceFive",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice5.InstantiatedClassInSliceFive"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice5.InstantiatedClassInSliceFive",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassBeingCalledInSliceOne"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_in_freely_customized_slices": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassOfMinimalCycleCallingSliceTwo",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.ClassOfMinimalCycleCallingSliceOne"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.InstantiatedClassInSliceTwo"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.ClassOfMinimalCycleCallingSliceOne",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.ClassOfMinimalCycleCallingSliceTwo"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.complexcycles.slice2.SliceTwoInheritingFromSliceOne",
+     "com.tngtech.archunit.example.cycles.complexcycles.slice1.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree"
+    ]
+   ]
+  },
+  "CyclicDependencyRulesTest.no_cycles_in_simple_scenario": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.cycles.simplescenario.administration.AdministrationService",
+     "com.tngtech.archunit.example.cycles.simplescenario.report.Report"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.simplescenario.administration.AdministrationService",
+     "com.tngtech.archunit.example.cycles.simplescenario.report.ReportService"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.simplescenario.importer.ImportService",
+     "com.tngtech.archunit.example.cycles.simplescenario.administration.AdministrationService"
+    ],
+    [
+     "com.tngtech.archunit.example.cycles.simplescenario.report.ReportService",
+     "com.tngtech.archunit.example.cycles.simplescenario.importer.ImportService"
+    ]
+   ]
+  },
+  "DaoRulesTest.DAOs_must_not_throw_SQLException": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.persistence.second.dao.OtherDao.testConnection()"
+   ],
+   "dependencies": []
+  },
+  "DaoRulesTest.DAOs_must_reside_in_a_dao_package": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.persistence.first.InWrongPackageDao"
+   ],
+   "dependencies": []
+  },
+  "DaoRulesTest.entities_must_reside_in_a_domain_package": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.persistence.first.dao.EntityInWrongPackage"
+   ],
+   "dependencies": []
+  },
+  "DaoRulesTest.only_DAOs_may_use_the_EntityManager": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules$MyEntityManager"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+     "javax.persistence.EntityManager"
+    ]
+   ]
+  },
+  "DependencyRulesTest.no_accesses_to_upper_package": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.WronglyAnnotated",
+    "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+    "com.tngtech.archunit.example.layers.core.VeryCentralCore",
+    "com.tngtech.archunit.example.layers.persistence.first.dao.jpa.SomeJpa",
+    "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+    "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+    "com.tngtech.archunit.example.layers.service.impl.ServiceImplementation",
+    "com.tngtech.archunit.example.layers.service.impl.WronglyNamedSvc",
+    "com.tngtech.archunit.example.layers.web.AnnotatedController",
+    "com.tngtech.archunit.example.layers.web.InheritedControllerImpl",
+    "com.tngtech.archunit.example.layers.web.InheritedControllerImpl$ChildControl"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.WronglyAnnotated",
+     "com.tngtech.archunit.example.layers.MyController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.core.VeryCentralCore",
+     "com.tngtech.archunit.example.layers.SomeOtherBusinessInterface"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.first.dao.jpa.SomeJpa",
+     "com.tngtech.archunit.example.layers.persistence.first.dao.SomeDao"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.SomeMediator"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.persistence.second.dao.OtherDao"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+     "com.tngtech.archunit.example.layers.MyService"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.MyService"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.impl.ServiceImplementation",
+     "com.tngtech.archunit.example.layers.MyService"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.impl.ServiceImplementation",
+     "com.tngtech.archunit.example.layers.service.ServiceInterface"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.impl.WronglyNamedSvc",
+     "com.tngtech.archunit.example.layers.MyService"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.web.AnnotatedController",
+     "com.tngtech.archunit.example.layers.MyController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.web.InheritedControllerImpl",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.web.InheritedControllerImpl$ChildControl",
+     "com.tngtech.archunit.example.layers.AbstractController$AbstractInnerControl"
+    ]
+   ]
+  },
+  "FrozenRulesTest.no_classes_should_depend_on_service": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.SomeMediator",
+    "com.tngtech.archunit.example.layers.controller.SomeController",
+    "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+    "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+    "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+    "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+    "com.tngtech.archunit.example.layers.service.ServiceType",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingProxyRules",
+    "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+    "com.tngtech.archunit.example.layers.service.impl.ServiceImplementation"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.SomeMediator",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeController",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeController",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController",
+     "com.tngtech.archunit.example.layers.service.ServiceHelper"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceInterface"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.service.ProxiedConnection"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.service.ServiceType"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.service.SimpleServiceAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceType",
+     "[Lcom.tngtech.archunit.example.layers.service.ServiceType;"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules$MyEntityManager"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.service.ServiceType"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.service.SimpleServiceAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingProxyRules",
+     "com.tngtech.archunit.example.layers.service.Async"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.service.ServiceHelper"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.impl.ServiceImplementation",
+     "com.tngtech.archunit.example.layers.service.ServiceInterface"
+    ]
+   ]
+  },
+  "FrozenRulesTest.no_classes_should_use_the_EntityManager": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.persistence.first.dao.jpa.SomeJpa",
+    "com.tngtech.archunit.example.layers.persistence.second.dao.OtherDao",
+    "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules$MyEntityManager"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.persistence.first.dao.jpa.SomeJpa",
+     "javax.persistence.EntityManager"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.OtherDao",
+     "javax.persistence.EntityManager"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "javax.persistence.EntityManager"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules$MyEntityManager"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+     "javax.persistence.EntityManager"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules$MyEntityManager",
+     "javax.persistence.EntityManager"
+    ]
+   ]
+  },
+  "InterfaceRulesTest.interfaces_must_not_be_placed_in_implementation_packages": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.impl.SomeInterfacePlacedInTheWrongPackage"
+   ],
+   "dependencies": []
+  },
+  "InterfaceRulesTest.interfaces_should_not_have_names_ending_with_the_word_interface": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.SomeBusinessInterface"
+   ],
+   "dependencies": []
+  },
+  "InterfaceRulesTest.interfaces_should_not_have_simple_class_names_containing_the_word_interface": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.SomeBusinessInterface",
+    "com.tngtech.archunit.example.layers.service.impl.SomeInterfacePlacedInTheWrongPackage"
+   ],
+   "dependencies": []
+  },
+  "LayerDependencyRulesTest.persistence_should_not_access_services": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+    "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.service.ProxiedConnection"
+    ]
+   ]
+  },
+  "LayerDependencyRulesTest.persistence_should_not_depend_on_services": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+    "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceInterface"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.service.ProxiedConnection"
+    ]
+   ]
+  },
+  "LayerDependencyRulesTest.services_should_not_access_controllers": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ]
+   ]
+  },
+  "LayerDependencyRulesTest.services_should_not_depend_on_controllers": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+    "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+    "com.tngtech.archunit.example.layers.service.ServiceHelper",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+    "com.tngtech.archunit.example.layers.service.SpecialServiceHelper"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.UnmarshalTransport"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.ByteUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.StringUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "[Lcom.tngtech.archunit.example.layers.controller.SomeGuiController;"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "[Lcom.tngtech.archunit.example.layers.controller.two.UseCaseTwoController;"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "[[Lcom.tngtech.archunit.example.layers.controller.SomeGuiController;"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SimpleControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ]
+   ]
+  },
+  "LayerDependencyRulesTest.services_should_only_access_persistence_or_other_services": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ]
+   ]
+  },
+  "LayerDependencyRulesTest.services_should_only_be_accessed_by_controllers_or_other_services": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ProxiedConnection",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.SomeMediator",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.service.ProxiedConnection"
+    ]
+   ]
+  },
+  "LayerDependencyRulesTest.services_should_only_be_depended_on_by_controllers_or_other_services": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ProxiedConnection",
+    "com.tngtech.archunit.example.layers.service.ServiceInterface",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.SomeMediator",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceInterface"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.service.ProxiedConnection"
+    ]
+   ]
+  },
+  "LayerDependencyRulesTest.services_should_only_depend_on_persistence_or_other_services": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+    "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+    "com.tngtech.archunit.example.layers.service.ServiceHelper",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+    "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+    "com.tngtech.archunit.example.layers.service.impl.ServiceImplementation",
+    "com.tngtech.archunit.example.layers.service.impl.WronglyNamedSvc"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.UnmarshalTransport"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.ByteUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.StringUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.security.Secured"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingDaoRules",
+     "com.tngtech.archunit.example.layers.MyService"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "[Lcom.tngtech.archunit.example.layers.controller.SomeGuiController;"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "[Lcom.tngtech.archunit.example.layers.controller.two.UseCaseTwoController;"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "[[Lcom.tngtech.archunit.example.layers.controller.SomeGuiController;"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.MyService"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SimpleControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.security.Secured"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.impl.ServiceImplementation",
+     "com.tngtech.archunit.example.layers.MyService"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.impl.WronglyNamedSvc",
+     "com.tngtech.archunit.example.layers.MyService"
+    ]
+   ]
+  },
+  "LayeredArchitectureTest.layer_dependencies_are_respected": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.SomeMediator",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceInterface"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.service.ProxiedConnection"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.UnmarshalTransport"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.ByteUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.StringUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SimpleControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ]
+   ]
+  },
+  "LayeredArchitectureTest.layer_dependencies_are_respected_with_exception": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceInterface"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.layerviolation.DaoCallingService",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa",
+     "com.tngtech.archunit.example.layers.service.ProxiedConnection"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ComplexServiceAnnotation",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.UnmarshalTransport"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.ByteUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.OtherServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.marshaller.StringUnmarshaller"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SimpleControllerAnnotation"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.SomeGuiController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingLayerRules",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.SomeUtility"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.service.SpecialServiceHelper",
+     "com.tngtech.archunit.example.layers.controller.one.SomeEnum"
+    ]
+   ]
+  },
+  "MethodsTest.all_public_methods_in_the_controller_layer_should_return_API_response_wrappers": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.anticorruption.WithIllegalReturnType.directlyReturnInternalType()",
+    "com.tngtech.archunit.example.layers.anticorruption.WithIllegalReturnType.otherIllegalMethod(java.lang.String)"
+   ],
+   "dependencies": []
+  },
+  "MethodsTest.code_units_in_DAO_layer_should_not_be_Secured": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.persistence.first.dao.jpa.SomeJpa.<init>()",
+    "com.tngtech.archunit.example.layers.persistence.second.dao.jpa.OtherJpa.getEntityManager()"
+   ],
+   "dependencies": []
+  },
+  "ModulesTest.modules_should_be_free_of_cycles": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.product.Product"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.product.Product"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ]
+   ]
+  },
+  "ModulesTest.modules_should_only_depend_on_each_other_through_module_API": {
+   "objects": [
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.address], name=Address}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.importer], name=Importer}"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.xml.types.XmlTypes"
+    ]
+   ]
+  },
+  "ModulesTest.modules_should_respect_their_declared_dependencies__use_annotation_API": {
+   "objects": [
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.address], name=Address}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.catalog], name=Catalog}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.customer], name=Customer}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.importer], name=Importer}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.order], name=Order}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.product], name=Product}"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.AddressController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ]
+   ]
+  },
+  "ModulesTest.modules_should_respect_their_declared_dependencies__use_generic_API": {
+   "objects": [
+    "ArchModule{identifier=[Address], name=Address}",
+    "ArchModule{identifier=[Catalog], name=Catalog}",
+    "ArchModule{identifier=[Customer], name=Customer}",
+    "ArchModule{identifier=[Importer], name=Importer}",
+    "ArchModule{identifier=[Order], name=Order}",
+    "ArchModule{identifier=[Product], name=Product}"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.AddressController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ]
+   ]
+  },
+  "ModulesTest.modules_should_respect_their_declared_dependencies__use_package_API": {
+   "objects": [
+    "ArchModule{identifier=[address], name=address}",
+    "ArchModule{identifier=[catalog], name=catalog}",
+    "ArchModule{identifier=[customer], name=customer}",
+    "ArchModule{identifier=[importer], name=importer}",
+    "ArchModule{identifier=[order], name=order}",
+    "ArchModule{identifier=[product], name=product}"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.AddressController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ]
+   ]
+  },
+  "ModulesTest.modules_should_respect_their_declared_dependencies__use_root_class_API": {
+   "objects": [
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.address], name=Address}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.catalog], name=Catalog}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.customer], name=Customer}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.importer], name=Importer}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.order], name=Order}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.product], name=Product}"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.AddressController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ]
+   ]
+  },
+  "ModulesTest.modules_should_respect_their_declared_dependencies_and_exposed_packages": {
+   "objects": [
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.address], name=Address}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.catalog], name=Catalog}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.customer], name=Customer}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.importer], name=Importer}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.order], name=Order}",
+    "ArchModule{identifier=[com.tngtech.archunit.example.shopping.product], name=Product}"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.AddressController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.xml.types.XmlTypes"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ]
+   ]
+  },
+  "NamingConventionTest.classes_named_controller_should_be_in_a_controller_package": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.AbstractController",
+    "com.tngtech.archunit.example.layers.MyController",
+    "com.tngtech.archunit.example.layers.web.AnnotatedController",
+    "com.tngtech.archunit.example.layers.web.InheritedControllerImpl"
+   ],
+   "dependencies": []
+  },
+  "NamingConventionTest.controllers_should_be_suffixed": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.ComplexControllerAnnotation",
+    "com.tngtech.archunit.example.layers.controller.SimpleControllerAnnotation",
+    "com.tngtech.archunit.example.layers.controller.SomeUtility",
+    "com.tngtech.archunit.example.layers.controller.UnmarshalTransport",
+    "com.tngtech.archunit.example.layers.controller.WronglyAnnotated",
+    "com.tngtech.archunit.example.layers.controller.marshaller.ByteUnmarshaller",
+    "com.tngtech.archunit.example.layers.controller.marshaller.StringUnmarshaller",
+    "com.tngtech.archunit.example.layers.controller.marshaller.Unmarshaller",
+    "com.tngtech.archunit.example.layers.controller.one.SomeEnum",
+    "com.tngtech.archunit.example.layers.controller.one.UseCaseOneThreeController$1",
+    "com.tngtech.archunit.example.layers.web.InheritedControllerImpl"
+   ],
+   "dependencies": []
+  },
+  "NamingConventionTest.controllers_should_not_have_Gui_in_name": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.SomeGuiController"
+   ],
+   "dependencies": []
+  },
+  "NamingConventionTest.services_should_be_prefixed": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.impl.WronglyNamedSvc"
+   ],
+   "dependencies": []
+  },
+  "OnionArchitectureTest.onion_architecture_defined_by_annotations": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.administration.AdministrationCLI",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.ProductRepository"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.order.OrderItem",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.order.OrderQuantity"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.Product",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.Product",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.ProductName"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingCart",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingController",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingController",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.product.ProductRepository"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture_by_annotations.onion.shopping.ShoppingCartRepository"
+    ]
+   ]
+  },
+  "OnionArchitectureTest.onion_architecture_is_respected": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.onionarchitecture.adapter.cli.AdministrationCLI",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductRepository"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.adapter.rest.ShoppingController",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.adapter.rest.ShoppingController",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.model.OrderItem",
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.OrderQuantity"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.model.Product",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.model.Product",
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ProductName"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.model.ShoppingCart",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductRepository"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartRepository"
+    ]
+   ]
+  },
+  "OnionArchitectureTest.onion_architecture_is_respected_with_exception": {
+   "objects": [],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.onionarchitecture.adapter.cli.AdministrationCLI",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductRepository"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.adapter.rest.ShoppingController",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.adapter.rest.ShoppingController",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.model.Product",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.model.Product",
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ProductName"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.model.ShoppingCart",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ProductRepository"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartId"
+    ],
+    [
+     "com.tngtech.archunit.example.onionarchitecture.domain.service.ShoppingService",
+     "com.tngtech.archunit.example.onionarchitecture.adapter.persistence.ShoppingCartRepository"
+    ]
+   ]
+  },
+  "PlantUmlArchitectureTest.classes_should_adhere_to_shopping_example_considering_all_dependencies_and_ignoring_some_dependencies": {
+   "objects": [
+    "com.tngtech.archunit.example.shopping.address.Address",
+    "com.tngtech.archunit.example.shopping.address.AddressController",
+    "com.tngtech.archunit.example.shopping.address.package-info",
+    "com.tngtech.archunit.example.shopping.catalog.package-info",
+    "com.tngtech.archunit.example.shopping.customer.Customer",
+    "com.tngtech.archunit.example.shopping.customer.package-info",
+    "com.tngtech.archunit.example.shopping.importer.ProductImport",
+    "com.tngtech.archunit.example.shopping.importer.package-info",
+    "com.tngtech.archunit.example.shopping.order.Order",
+    "com.tngtech.archunit.example.shopping.order.package-info",
+    "com.tngtech.archunit.example.shopping.product.Product",
+    "com.tngtech.archunit.example.shopping.product.package-info",
+    "com.tngtech.archunit.example.shopping.xml.package-info",
+    "com.tngtech.archunit.example.shopping.xml.processor.XmlProcessor"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.ModuleApi"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.AddressController",
+     "com.tngtech.archunit.example.ModuleApi"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.AddressController",
+     "com.tngtech.archunit.example.layers.AbstractController"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.address.package-info",
+     "com.tngtech.archunit.example.AppModule"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.package-info",
+     "com.tngtech.archunit.example.AppModule"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.ModuleApi"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.package-info",
+     "com.tngtech.archunit.example.AppModule"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.ModuleApi"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.package-info",
+     "com.tngtech.archunit.example.AppModule"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.ModuleApi"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.package-info",
+     "com.tngtech.archunit.example.AppModule"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.ModuleApi"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.package-info",
+     "com.tngtech.archunit.example.AppModule"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.xml.processor.XmlProcessor",
+     "com.tngtech.archunit.example.ModuleApi"
+    ]
+   ]
+  },
+  "PlantUmlArchitectureTest.classes_should_adhere_to_shopping_example_considering_only_dependencies_in_any_package": {
+   "objects": [
+    "com.tngtech.archunit.example.shopping.address.Address"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ]
+   ]
+  },
+  "PlantUmlArchitectureTest.classes_should_adhere_to_shopping_example_considering_only_dependencies_in_diagram": {
+   "objects": [
+    "com.tngtech.archunit.example.shopping.address.Address",
+    "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+    "com.tngtech.archunit.example.shopping.customer.Customer",
+    "com.tngtech.archunit.example.shopping.importer.ProductImport",
+    "com.tngtech.archunit.example.shopping.order.Order",
+    "com.tngtech.archunit.example.shopping.product.Product"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.shopping.address.Address",
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.catalog.ProductCatalog",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.customer.Customer",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.importer.ProductImport",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.order.Order",
+     "com.tngtech.archunit.example.shopping.address.Address"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.customer.Customer"
+    ],
+    [
+     "com.tngtech.archunit.example.shopping.product.Product",
+     "com.tngtech.archunit.example.shopping.order.Order"
+    ]
+   ]
+  },
+  "ProxyRulesTest.no_bypass_of_proxy_logic": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.service.ServiceViolatingProxyRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingProxyRules",
+     "com.tngtech.archunit.example.layers.service.ServiceViolatingProxyRules"
+    ]
+   ]
+  },
+  "RestrictNumberOfClassesWithACertainPropertyTest.no_new_classes_should_implement_SomeBusinessInterface": {
+   "objects": [],
+   "dependencies": []
+  },
+  "SecurityTest.only_security_infrastructure_should_use_java_security": {
+   "objects": [
+    "java.security.cert.CertificateFactory"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.persistence.WrongSecurityCheck",
+     "java.security.cert.CertificateFactory"
+    ]
+   ]
+  },
+  "SecurityTest.only_security_infrastructure_should_use_java_security_on_whole_classpath": {
+   "objects": [
+    "java.security.cert.CertificateFactory"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.persistence.WrongSecurityCheck",
+     "java.security.cert.CertificateFactory"
+    ]
+   ]
+  },
+  "SessionBeanRulesTest.business_interface_implementations_should_be_unique": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.SomeBusinessInterface"
+   ],
+   "dependencies": []
+  },
+  "SessionBeanRulesTest.stateless_session_beans_should_not_have_state": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingSessionBeanRules",
+    "com.tngtech.archunit.example.layers.OtherClassViolatingSessionBeanRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingSessionBeanRules",
+     "com.tngtech.archunit.example.layers.ClassViolatingSessionBeanRules"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.OtherClassViolatingSessionBeanRules",
+     "com.tngtech.archunit.example.layers.ClassViolatingSessionBeanRules"
+    ]
+   ]
+  },
+  "SingleClassTest.central_core_should_not_implement_some_business_interface": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.core.VeryCentralCore"
+   ],
+   "dependencies": []
+  },
+  "SingleClassTest.core_should_only_access_classes_in_core_itself": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.core.VeryCentralCore"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.core.VeryCentralCore",
+     "com.tngtech.archunit.example.layers.web.AnnotatedController"
+    ]
+   ]
+  },
+  "SingleClassTest.core_should_only_be_accessed_by_satellites": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.core.VeryCentralCore"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.EvilCoreAccessor",
+     "com.tngtech.archunit.example.layers.core.VeryCentralCore"
+    ]
+   ]
+  },
+  "SingleClassTest.the_only_class_with_high_security_is_central_core": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.controller.WronglyAnnotated"
+   ],
+   "dependencies": []
+  },
+  "SlicesIsolationTest.controllers_should_only_use_their_own_slice": {
+   "objects": [
+    "Controller one",
+    "Controller three",
+    "Controller two"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneThreeController",
+     "com.tngtech.archunit.example.layers.controller.three.UseCaseThreeController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.three.UseCaseThreeController",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ]
+   ]
+  },
+  "SlicesIsolationTest.controllers_should_only_use_their_own_slice_with_custom_ignore": {
+   "objects": [
+    "Controller one",
+    "Controller two"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneThreeController",
+     "com.tngtech.archunit.example.layers.controller.three.UseCaseThreeController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ]
+   ]
+  },
+  "SlicesIsolationTest.specific_controllers_should_only_use_their_own_slice": {
+   "objects": [
+    "Controller one",
+    "Controller two"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController",
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.controller.two.UseCaseTwoController",
+     "com.tngtech.archunit.example.layers.controller.one.UseCaseOneTwoController"
+    ]
+   ]
+  },
+  "ThirdPartyRulesTest.third_party_class_should_only_be_instantiated_via_workaround": {
+   "objects": [
+    "com.tngtech.archunit.example.layers.ClassViolatingThirdPartyRules"
+   ],
+   "dependencies": [
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingThirdPartyRules",
+     "com.tngtech.archunit.example.layers.thirdparty.ThirdPartyClassWithProblem"
+    ],
+    [
+     "com.tngtech.archunit.example.layers.ClassViolatingThirdPartyRules",
+     "com.tngtech.archunit.example.layers.thirdparty.ThirdPartySubclassWithProblem"
+    ]
+   ]
+  }
+ }
+}

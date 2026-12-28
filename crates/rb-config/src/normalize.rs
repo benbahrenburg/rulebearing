@@ -900,6 +900,14 @@ pub fn graph_patterns(graph: &GraphFilter) -> Vec<(&'static str, &str)> {
     out
 }
 
+/// Whether the pattern at `at` ([`rule_patterns`]) belongs to a key dependency-cruiser has, so
+/// that its safe-regex check says something about the file: one with a key of Rulebearing's own
+/// does not run there anyway, and a package identifier is a pattern nobody wrote.
+fn is_upstreams(at: &str) -> bool {
+    let key = at.rsplit('.').next().unwrap_or(at);
+    !at.starts_with("graph.") && !CROSS_LANGUAGE_KEYS.contains(&key)
+}
+
 /// Compiles every pattern of every rule, applies safe-regex's check, and warns about `type-only`
 /// on a rule limited to .NET ([`type_only_on_dotnet`]).
 ///
@@ -923,7 +931,9 @@ pub fn check_patterns(
                 at: at.to_owned(),
                 source,
             })?;
-            if pattern::safety(text, pattern::RULE_REPETITION_LIMIT) != Safety::Safe {
+            if is_upstreams(at)
+                && pattern::safety(text, pattern::RULE_REPETITION_LIMIT) != Safety::Safe
+            {
                 let message = format!(
                     "{at} `{text}` has a nested quantifier that dependency-cruiser's safe-regex refuses; Rulebearing's linear-time engine runs it, but the file no longer runs on dependency-cruiser"
                 );
@@ -1154,6 +1164,11 @@ mod tests {
             check_patterns(&nested, true),
             Err(ConfigError::Strict { .. })
         ));
+        let own = rule_set(&object(json!({ "forbidden": [{
+            "name": "own", "from": { "namespace": "(a+)+" }, "to": { "projectNot": "(a+)+" },
+            "graph": { "modulesNot": "(a+)+" },
+        }] })))?;
+        assert_eq!(check_patterns(&own, false)?, []);
         let every = rule_set(&object(
             json!({ "forbidden": [{ "from": { "path": "a", "pathNot": "b" }, "to": { "path": "c", "pathNot": "d", "licenseNot": "e", "exoticRequire": "f", "exoticRequireNot": "g", "via": { "path": "h", "pathNot": "i" }, "viaOnly": { "path": "j" } }, "module": { "path": "k", "pathNot": "l" } }] }),
         ))?;

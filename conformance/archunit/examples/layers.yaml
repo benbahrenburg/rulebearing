@@ -1,0 +1,191 @@
+# ArchUnit 1.5.1's own example rules (archunit-example/example-plain) over example.layers,
+# as rules of this repository. Each rule has the name of the upstream test method; expected.json
+# holds what ArchUnit finds with it, and crates/rb-cli/tests/gate3_examples.rs compares.
+# Plan: docs/plans/pending/0006-java-archunit.md, Step 7.
+extends: rulebearing:java-coding-rules
+languages:
+  java: { classes: [layers/classes], sourceRoots: [layers/src], mavenRepository: none, gradleCache: none }
+rules:
+  elements:
+    # CodingRulesTest; the rest of it is rulebearing:java-coding-rules
+    - name: loggers_should_be_private_static_final
+      because: "we agreed on this convention"
+      select: { kind: field, where: { haveType: [java.util.logging.Logger] } }
+      should: { bePrivate: true, beStatic: true, haveModifier: [final] }
+
+    # ControllerRulesTest. `onlyCall` judges every call, constructors too, so a rule about methods
+    # says that constructors may be called, and the other way round.
+    - name: controllers_should_only_call_secured_methods
+      select: { kind: type, where: { resideInPackage: ..controller.. } }
+      should: { onlyCall: { kind: method, where: { any: [ { areConstructors: true }, { any: &secured [ { areDeclaredIn: { kind: type, where: { resideInPackage: [..controller.., java..] } } }, { haveAnyAttributes: [com.tngtech.archunit.example.layers.security.Secured] } ] } ] } } }
+    - name: controllers_should_only_call_secured_constructors
+      select: { kind: type, where: { resideInPackage: ..controller.. } }
+      should: { onlyCall: { kind: method, where: { any: [ { areNoConstructors: true }, { any: *secured } ] } } }
+    - name: controllers_should_only_call_secured_code_units
+      select: { kind: type, where: { resideInPackage: ..controller.. } }
+      should: { onlyCall: { kind: codeUnit, where: { any: *secured } } }
+    - name: controllers_should_only_access_secured_fields
+      select: { kind: type, where: { resideInPackage: ..controller.. } }
+      should: { onlyAccess: { kind: field, where: { any: *secured } } }
+    - name: controllers_should_only_access_secured_members
+      select: { kind: type, where: { resideInPackage: ..controller.. } }
+      should: { onlyAccess: { kind: member, where: { any: *secured } } }
+
+    # DaoRulesTest
+    - name: DAOs_must_reside_in_a_dao_package
+      select: { kind: type, where: { haveFullNameMatching: "Dao$" } }
+      should: { resideInPackage: ..dao.. }
+    - name: entities_must_reside_in_a_domain_package
+      select: { kind: type, where: { haveAnyAttributes: [javax.persistence.Entity] } }
+      should: { resideInPackage: ..domain.. }
+    - name: only_DAOs_may_use_the_EntityManager
+      # Upstream imports only the packages of three classes for this rule.
+      select: { kind: type, where: { resideInPackage: [..persistence.first.., ..persistence.second.., ..layers.service..], doNotResideInPackage: ..dao.. } }
+      should: { notAccessAny: { kind: type, where: { areAssignableTo: [javax.persistence.EntityManager] } } }
+    - name: DAOs_must_not_throw_SQLException
+      select: { kind: method, where: { areNoConstructors: true, areDeclaredIn: { kind: type, where: { haveFullNameMatching: "Dao$" } } } }
+      should: { notDeclareThrows: [java.sql.SQLException] }
+
+    # FrozenRulesTest, before what the violation store freezes
+    - name: no_classes_should_depend_on_service
+      select: { kind: type }
+      should: { notDependOnAny: { kind: type, where: { resideInPackage: ..service.. } } }
+    - name: no_classes_should_use_the_EntityManager
+      select: { kind: type }
+      should: { notDependOnAny: { kind: type, where: { areAssignableTo: [javax.persistence.EntityManager] } } }
+
+    # InterfaceRulesTest: upstream imports these three classes
+    - name: interfaces_should_not_have_names_ending_with_the_word_interface
+      select: { kind: type, where: &three { areInterfaces: true, haveName: [SomeBusinessInterface, SomeDao, SomeInterfacePlacedInTheWrongPackage] } }
+      should: { notHaveFullNameMatching: "Interface$" }
+    - name: interfaces_should_not_have_simple_class_names_containing_the_word_interface
+      select: { kind: type, where: *three }
+      should: { notHaveNameContaining: Interface }
+    - name: interfaces_must_not_be_placed_in_implementation_packages
+      select: { kind: type, where: { resideInPackage: ..impl.. } }
+      should: { notBeInterfaces: true }
+
+    # LayerDependencyRulesTest
+    - name: services_should_not_access_controllers
+      select: { kind: type, where: { resideInPackage: ..service.. } }
+      should: { notAccessAny: { kind: type, where: { resideInPackage: ..controller.. } } }
+    - name: persistence_should_not_access_services
+      select: { kind: type, where: { resideInPackage: ..persistence.. } }
+      should: { notAccessAny: { kind: type, where: { resideInPackage: ..service.. } } }
+    - name: services_should_only_be_accessed_by_controllers_or_other_services
+      select: { kind: type, where: { resideInPackage: ..service.. } }
+      should: { onlyBeAccessedBy: { kind: type, where: { resideInPackage: [..controller.., ..service..] } } }
+    - name: services_should_only_access_persistence_or_other_services
+      select: { kind: type, where: { resideInPackage: ..service.. } }
+      should: { onlyAccess: { kind: type, where: { resideInPackage: [..service.., ..persistence.., java..] } } }
+    - name: services_should_not_depend_on_controllers
+      select: { kind: type, where: { resideInPackage: ..service.. } }
+      should: { notDependOnAny: { kind: type, where: { resideInPackage: ..controller.. } } }
+    - name: persistence_should_not_depend_on_services
+      select: { kind: type, where: { resideInPackage: ..persistence.. } }
+      should: { notDependOnAny: { kind: type, where: { resideInPackage: ..service.. } } }
+    - name: services_should_only_be_depended_on_by_controllers_or_other_services
+      select: { kind: type, where: { resideInPackage: ..service.. } }
+      should: { onlyHaveDependents: { kind: type, where: { resideInPackage: [..controller.., ..service..] } } }
+    - name: services_should_only_depend_on_persistence_or_other_services
+      select: { kind: type, where: { resideInPackage: ..service.. } }
+      should: { onlyDependOn: { kind: type, where: { resideInPackage: [..service.., ..persistence.., java.., javax..] } } }
+
+    # MethodsTest
+    - name: all_public_methods_in_the_controller_layer_should_return_API_response_wrappers
+      because: "we do not want to couple the client code directly to the return types of the encapsulated module"
+      select: { kind: method, where: { areNoConstructors: true, arePublic: true, areDeclaredIn: { kind: type, where: { resideInPackage: ..anticorruption.. } } } }
+      should: { haveReturnType: [com.tngtech.archunit.example.layers.anticorruption.WrappedResult] }
+    - name: code_units_in_DAO_layer_should_not_be_Secured
+      select: { kind: codeUnit, where: { areDeclaredIn: { kind: type, where: { resideInPackage: ..persistence.. } } } }
+      should: { notHaveAnyAttributes: [com.tngtech.archunit.example.layers.security.Secured] }
+
+    # NamingConventionTest
+    - name: services_should_be_prefixed
+      select: { kind: type, where: { resideInPackage: ..service.., haveAnyAttributes: [com.tngtech.archunit.example.layers.MyService] } }
+      should: { haveNameStartingWith: Service }
+    - name: controllers_should_not_have_Gui_in_name
+      select: { kind: type, where: { resideInPackage: ..controller.. } }
+      should: { notHaveNameContaining: Gui }
+    - name: controllers_should_be_suffixed
+      select:
+        kind: type
+        where:
+          any:
+            - resideInPackage: ..controller..
+            - haveAnyAttributes: [com.tngtech.archunit.example.layers.MyController]
+            - areAssignableTo: [com.tngtech.archunit.example.layers.AbstractController]
+      should: { haveNameEndingWith: Controller }
+    - name: classes_named_controller_should_be_in_a_controller_package
+      select: { kind: type, where: { haveNameContaining: Controller } }
+      should: { resideInPackage: ..controller.. }
+
+    # ProxyRulesTest
+    - name: no_bypass_of_proxy_logic
+      because: "it bypasses the proxy mechanism"
+      select: { kind: type }
+      should: { notCallOwnMethodsAnnotatedWith: [com.tngtech.archunit.example.layers.service.Async] }
+
+    # RestrictNumberOfClassesWithACertainPropertyTest
+    - name: no_new_classes_should_implement_SomeBusinessInterface
+      because: "from now on new classes should implement SomeOtherBusinessInterface"
+      select: { kind: type, where: { areNotInterfaces: true, implementInterface: [com.tngtech.archunit.example.layers.SomeBusinessInterface] } }
+      should: { containNumberOfElements: { max: 1 } }
+
+    # SecurityTest. ArchUnit selects the JDK's class; a rule here selects classes of the build, so
+    # the same dependency is found from the class that uses it.
+    - name: only_security_infrastructure_should_use_java_security
+      because: "we want to have one isolated cross-cutting concern 'security'"
+      select: { kind: type, where: { doNotResideInPackage: ..example.layers.security.. } }
+      should: { notAccessAny: { kind: type, where: { resideInPackage: java.security.. } } }
+
+    # SingleClassTest
+    - name: core_should_only_be_accessed_by_satellites
+      select: { kind: type, where: { haveName: VeryCentralCore } }
+      should: { onlyBeAccessedBy: { kind: type, where: { areNotInterfaces: true, implementInterface: [com.tngtech.archunit.example.layers.core.CoreSatellite] } } }
+    - name: core_should_only_access_classes_in_core_itself
+      select: { kind: type, where: { haveName: VeryCentralCore } }
+      should: { notAccessAny: { kind: type, where: { doNotResideInPackage: [..core.., java..] } } }
+    - name: the_only_class_with_high_security_is_central_core
+      select: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.layers.core.HighSecurity] } }
+      should: { be: [com.tngtech.archunit.example.layers.core.VeryCentralCore] }
+    - name: central_core_should_not_implement_some_business_interface
+      select: { kind: type, where: { areNotInterfaces: true, implementInterface: [com.tngtech.archunit.example.layers.SomeOtherBusinessInterface] } }
+      should: { notBe: [com.tngtech.archunit.example.layers.core.VeryCentralCore] }
+
+    # ThirdPartyRulesTest
+    - name: third_party_class_should_only_be_instantiated_via_workaround
+      select: { kind: type, where: { areNotAssignableTo: &problem [com.tngtech.archunit.example.layers.thirdparty.ThirdPartyClassWithProblem], doNotHaveName: ThirdPartyClassWorkaroundFactory } }
+      should: { notCallAny: { kind: codeUnit, where: { areConstructors: true, areDeclaredIn: { kind: type, where: { areAssignableTo: *problem } } } } }
+
+  layers:
+    # LayeredArchitectureTest
+    - name: layer_dependencies_are_respected
+      considering: all
+      layers: &layers
+        - { name: Controllers, package: com.tngtech.archunit.example.layers.controller.., mayNotBeAccessedByAnyLayer: true }
+        - { name: Services, package: com.tngtech.archunit.example.layers.service.., mayOnlyBeAccessedByLayers: [Controllers] }
+        - { name: Persistence, package: com.tngtech.archunit.example.layers.persistence.., mayOnlyBeAccessedByLayers: [Services] }
+    - name: layer_dependencies_are_respected_with_exception
+      considering: all
+      layers: *layers
+      ignoreDependency:
+        - { from: '\.SomeMediator$', to: '\.ServiceViolatingLayerRules$' }
+
+  slices:
+    # SlicesIsolationTest
+    - name: controllers_should_only_use_their_own_slice
+      matching: ..controller.(*)..
+      naming: Controller $1
+      should: notDependOnEachOther
+    - name: specific_controllers_should_only_use_their_own_slice
+      matching: ..controller.(one|two)..
+      naming: Controller $1
+      should: notDependOnEachOther
+    - name: controllers_should_only_use_their_own_slice_with_custom_ignore
+      matching: ..controller.(*)..
+      naming: Controller $1
+      should: notDependOnEachOther
+      ignoreDependency:
+        - { from: '\.UseCaseOneTwoController$', to: '\.UseCaseTwoController$' }
+        - { from: 'controller\.three' }

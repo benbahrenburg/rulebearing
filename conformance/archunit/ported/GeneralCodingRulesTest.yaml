@@ -1,0 +1,153 @@
+{
+ "cases": [
+  {
+   "id": "OLD_DATE_AND_TIME_CLASSES_SHOULD_NOT_BE_USED_should_fail_when_class_uses_java_util_date_0",
+   "archunit": "no classes should depend on classes that have fully qualified name 'java.sql.Date' or should depend on classes that have fully qualified name 'java.sql.Time' or should depend on classes that have fully qualified name 'java.sql.Timestamp' or should depend on classes that have fully qualified name 'java.util.Calendar' or should depend on classes that have fully qualified name 'java.util.Date'",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "rule": {
+    "preset": "old-date-and-time-classes-should-not-be-used"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+    ]
+   }
+  },
+  {
+   "id": "OLD_DATE_AND_TIME_CLASSES_SHOULD_NOT_BE_USED_should_fail_when_class_uses_java_util_calender_1",
+   "archunit": "no classes should depend on classes that have fully qualified name 'java.sql.Date' or should depend on classes that have fully qualified name 'java.sql.Time' or should depend on classes that have fully qualified name 'java.sql.Timestamp' or should depend on classes that have fully qualified name 'java.util.Calendar' or should depend on classes that have fully qualified name 'java.util.Date'",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender"
+   ],
+   "rule": {
+    "preset": "old-date-and-time-classes-should-not-be-used"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender"
+    ]
+   }
+  },
+  {
+   "id": "DEPRECATED_API_SHOULD_NOT_BE_USED_should_fail_on_call_to_deprecated_method_2",
+   "archunit": "no classes should access @Deprecated members or should depend on @Deprecated classes",
+   "architecture": [
+    "com.tngtech.archunit.library.GeneralCodingRulesTest$1ClassWithDeprecatedMembers",
+    "com.tngtech.archunit.library.GeneralCodingRulesTest$1DeprecatedClass",
+    "com.tngtech.archunit.library.GeneralCodingRulesTest$1Origin"
+   ],
+   "rule": {
+    "preset": "no-deprecated-api"
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.GeneralCodingRulesTest$1ClassWithDeprecatedMembers",
+     "com.tngtech.archunit.library.GeneralCodingRulesTest$1DeprecatedClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.GeneralCodingRulesTest$1Origin"
+    ]
+   }
+  },
+  {
+   "id": "NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS_should_fail_on_System_out_and_err_and_printStackTrace_3",
+   "archunit": "no classes should access standard streams",
+   "architecture": [
+    "com.tngtech.archunit.library.GeneralCodingRulesTest$1AccessesStandardStreams"
+   ],
+   "rule": {
+    "preset": "no-standard-streams"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.GeneralCodingRulesTest$1AccessesStandardStreams"
+    ]
+   }
+  },
+  {
+   "id": "OLD_DATE_AND_TIME_CLASSES_SHOULD_NOT_BE_USED_should_fail_when_class_uses_java_sql_timestamp_4",
+   "archunit": "no classes should depend on classes that have fully qualified name 'java.sql.Date' or should depend on classes that have fully qualified name 'java.sql.Time' or should depend on classes that have fully qualified name 'java.sql.Timestamp' or should depend on classes that have fully qualified name 'java.util.Calendar' or should depend on classes that have fully qualified name 'java.util.Date'",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp"
+   ],
+   "rule": {
+    "preset": "old-date-and-time-classes-should-not-be-used"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp"
+    ]
+   }
+  },
+  {
+   "id": "ASSERTIONS_SHOULD_HAVE_DETAIL_MESSAGE_should_fail_on_assert_without_detail_message_5",
+   "archunit": "no classes should call constructor AssertionError.<init>()",
+   "architecture": [
+    "com.tngtech.archunit.library.GeneralCodingRulesTest$1InvalidAssertions"
+   ],
+   "rule": {
+    "preset": "assertions-should-have-detail-message"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.GeneralCodingRulesTest$1InvalidAssertions"
+    ]
+   }
+  },
+  {
+   "id": "OLD_DATE_AND_TIME_CLASSES_SHOULD_NOT_BE_USED_should_fail_when_class_uses_java_sql_date_6",
+   "archunit": "no classes should depend on classes that have fully qualified name 'java.sql.Date' or should depend on classes that have fully qualified name 'java.sql.Time' or should depend on classes that have fully qualified name 'java.sql.Timestamp' or should depend on classes that have fully qualified name 'java.util.Calendar' or should depend on classes that have fully qualified name 'java.util.Date'",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate"
+   ],
+   "rule": {
+    "preset": "old-date-and-time-classes-should-not-be-used"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate"
+    ]
+   }
+  },
+  {
+   "id": "OLD_DATE_AND_TIME_CLASSES_SHOULD_NOT_BE_USED_should_fail_when_class_uses_java_sql_time_7",
+   "archunit": "no classes should depend on classes that have fully qualified name 'java.sql.Date' or should depend on classes that have fully qualified name 'java.sql.Time' or should depend on classes that have fully qualified name 'java.sql.Timestamp' or should depend on classes that have fully qualified name 'java.util.Calendar' or should depend on classes that have fully qualified name 'java.util.Date'",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime"
+   ],
+   "rule": {
+    "preset": "old-date-and-time-classes-should-not-be-used"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime"
+    ]
+   }
+  },
+  {
+   "id": "ASSERTIONS_SHOULD_HAVE_DETAIL_MESSAGE_should_accept_assert_with_detail_message_8",
+   "archunit": "no classes should call constructor AssertionError.<init>()",
+   "architecture": [
+    "com.tngtech.archunit.library.GeneralCodingRulesTest$1ValidAssertions"
+   ],
+   "rule": {
+    "preset": "assertions-should-have-detail-message"
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.GeneralCodingRulesTest$1ValidAssertions"
+    ],
+    "fail": []
+   }
+  }
+ ]
+}

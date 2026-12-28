@@ -1,0 +1,49 @@
+# ArchUnit 1.5.1's own example rules (archunit-example/example-plain) over example.onionarchitecture (OnionArchitectureTest),
+# as rules of this repository. Each rule has the name of the upstream test method; expected.json
+# holds what ArchUnit finds with it, and crates/rb-cli/tests/gate3_examples.rs compares.
+# Plan: docs/plans/pending/0006-java-archunit.md, Step 7.
+languages:
+  java: { classes: [onion/classes], sourceRoots: [onion/src], mavenRepository: none, gradleCache: none }
+rules:
+  onion:
+    - name: onion_architecture_is_respected
+      domainModels: { package: ..domain.model.. }
+      domainServices: { package: ..domain.service.. }
+      applicationServices: { package: ..application.. }
+      adapters:
+        cli: { package: ..adapter.cli.. }
+        persistence: { package: ..adapter.persistence.. }
+        rest: { package: ..adapter.rest.. }
+    - name: onion_architecture_is_respected_with_exception
+      domainModels: { package: ..domain.model.. }
+      domainServices: { package: ..domain.service.. }
+      applicationServices: { package: ..application.. }
+      adapters:
+        cli: { package: ..adapter.cli.. }
+        persistence: { package: ..adapter.persistence.. }
+        rest: { package: ..adapter.rest.. }
+      ignoreDependency:
+        - { from: '\.OrderItem$', to: '\.OrderQuantity$' }
+
+  # A ring of `rules.onion` is packages or paths. Where an annotation says the ring, each ring is an
+  # element rule: who may depend on the classes that have the annotation. A class nested in one of
+  # them belongs to its ring.
+  elements:
+    - name: onion_architecture_defined_by_annotations:domain-model
+      select: { kind: type, where: { belongToAnyOf: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.DomainModel] } } } }
+      should: { onlyHaveDependents: { kind: type, where: { belongToAnyOf: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.DomainModel, com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.DomainService, com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Application, com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Adapter] } } } } }
+    - name: onion_architecture_defined_by_annotations:domain-service
+      select: { kind: type, where: { belongToAnyOf: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.DomainService] } } } }
+      should: { onlyHaveDependents: { kind: type, where: { belongToAnyOf: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.DomainService, com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Application, com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Adapter] } } } } }
+    - name: onion_architecture_defined_by_annotations:application-service
+      select: { kind: type, where: { belongToAnyOf: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Application] } } } }
+      should: { onlyHaveDependents: { kind: type, where: { belongToAnyOf: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Application, com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Adapter] } } } } }
+    - name: onion_architecture_defined_by_annotations:adapter-cli
+      select: { kind: type, where: { belongToAnyOf: &cli { kind: type, where: { haveAttributeWithNamedArguments: { attribute: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Adapter], arguments: { value: cli } } } } } }
+      should: { onlyHaveDependents: { kind: type, where: { belongToAnyOf: *cli } } }
+    - name: onion_architecture_defined_by_annotations:adapter-persistence
+      select: { kind: type, where: { belongToAnyOf: &persistence { kind: type, where: { haveAttributeWithNamedArguments: { attribute: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Adapter], arguments: { value: persistence } } } } } }
+      should: { onlyHaveDependents: { kind: type, where: { belongToAnyOf: *persistence } } }
+    - name: onion_architecture_defined_by_annotations:adapter-rest
+      select: { kind: type, where: { belongToAnyOf: &rest { kind: type, where: { haveAttributeWithNamedArguments: { attribute: [com.tngtech.archunit.example.onionarchitecture_by_annotations.annotations.Adapter], arguments: { value: rest } } } } } }
+      should: { onlyHaveDependents: { kind: type, where: { belongToAnyOf: *rest } } }
