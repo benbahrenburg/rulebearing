@@ -666,6 +666,7 @@ impl<'u> Builder<'u> {
         location: &Location,
     ) -> AttributeElement {
         AttributeElement {
+            meta: false,
             target: target.to_owned(),
             attribute_type: self.attribute_name(asm, attribute.type_),
             arguments: attribute.arguments.clone(),
@@ -1121,6 +1122,8 @@ impl<'u> Builder<'u> {
             for found in self.body(asm, ty, method) {
                 if let Some(call) = &found.call {
                     built.code.calls.push(CallElement {
+                        declared: None,
+                        reference: false,
                         from: full_name.clone(),
                         to: call.clone(),
                         location: Location {

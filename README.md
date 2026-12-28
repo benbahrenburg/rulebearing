@@ -130,10 +130,11 @@ or in GitHub Actions, `uses: benbahrenburg/rulebearing@v0.1.3` with `args: --con
 
 The guides: [configuration](docs/config.md), [rules](docs/rules.md), [reporters](docs/reporters.md), [the command line](docs/cli.md) and [Rulebearing for coding agents](docs/agents.md).
 
-**.NET and Python.** The .NET extractor reads the compiled assemblies and their portable PDBs, so build first; the Python extractor reads the source, without running an interpreter. Install with `dotnet tool install -g Rulebearing` or `pip install rulebearing`.
+**.NET, Python and Java.** The .NET extractor reads the compiled assemblies and their portable PDBs, so build first; the Python extractor reads the source, without running an interpreter; the Java extractor reads the compiled classes of a Maven or Gradle build, so build first, without running a JVM. Install with `dotnet tool install -g Rulebearing` or `pip install rulebearing`.
 
 ```sh
 dotnet build -p:DebugType=portable                  # .NET: the assemblies and PDBs the extractor reads
+mvn compile                                         # Java, or gradle classes: the class files the extractor reads
 rulebearing init                                    # finds the solution or pyproject.toml and proposes rules that pass
 rulebearing cruise --output-type agent
 ```

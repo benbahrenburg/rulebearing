@@ -18,7 +18,8 @@
 #   ok      the incumbent ran and produced its output
 #   failed  the incumbent ran and reported violations or failing tests (its output is kept)
 #   error   the clone, the build or the tool itself failed; `detail` says which
-#   idle    the row has no incumbent tool, so there is nothing to run until wave 1
+#   idle    the row has no incumbent tool, so there is nothing to run until wave 1; or
+#           its incumbent runs only inside the repository's build (ArchUnit)
 # A row that errors never fails the script: the nightly reports it and carries on (§ 1.7, Reliability).
 set -uo pipefail
 
@@ -82,6 +83,13 @@ if [ "$tool" = "none" ]; then
     exit 0
   fi
   result idle "no incumbent tool; the Rulebearing column starts in wave 1"
+  exit 0
+fi
+
+if [ "$tool" = "archunit" ]; then
+  # A Java oracle runs its own ArchUnit tests in the oracle harness, not here: they run inside the
+  # repository's Maven or Gradle build, so there is no incumbent process to time on its own.
+  result idle "ArchUnit runs inside the repository's own build; not timed here"
   exit 0
 fi
 

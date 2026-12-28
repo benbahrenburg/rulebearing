@@ -28,6 +28,7 @@ const LINES: &[(&str, &str)] = &[
     ("rulebearing:typescript", "typescript"),
     ("rulebearing:dotnet", "dotnet"),
     ("rulebearing:python", "python"),
+    ("rulebearing:java", "java"),
     (
         "[rulebearing:typescript, rulebearing:recommended]",
         "typescript-only",
@@ -40,6 +41,7 @@ const LINES: &[(&str, &str)] = &[
         "[rulebearing:python, rulebearing:recommended]",
         "python-only",
     ),
+    ("[rulebearing:java, rulebearing:recommended]", "java-only"),
     ("rulebearing:quality", "quality"),
     ("rulebearing:nextjs", "nextjs"),
     ("rulebearing:clean-architecture", "clean-architecture"),
@@ -140,7 +142,8 @@ fn recommended_is_the_union_of_the_language_presets() -> Result<(), Box<dyn Erro
         [
             "rulebearing:typescript",
             "rulebearing:dotnet",
-            "rulebearing:python"
+            "rulebearing:python",
+            "rulebearing:java"
         ]
     );
     let mut orphans = Vec::new();
@@ -158,7 +161,7 @@ fn recommended_is_the_union_of_the_language_presets() -> Result<(), Box<dyn Erro
 
 #[test]
 fn the_language_presets_carry_their_exclusions_and_nothing_else() -> Result<(), Box<dyn Error>> {
-    for name in ["dotnet", "python"] {
+    for name in ["dotnet", "python", "java"] {
         let preset = written(name)?;
         let mut keys: Vec<&str> = preset
             .as_object()
@@ -212,6 +215,11 @@ fn a_single_language_repository_carries_no_other_language_s_exclusions()
             &["dist", "coverage"][..],
             &["obj", "venv"][..],
         ),
+        (
+            "[rulebearing:java, rulebearing:recommended]",
+            &["gradle", "generated"][..],
+            &["obj", "venv", "dist"][..],
+        ),
     ] {
         let config: Value = serde_json::from_str(&resolved(line)?)?;
         let exclude = config["options"]["exclude"].to_string();
@@ -226,7 +234,7 @@ fn a_single_language_repository_carries_no_other_language_s_exclusions()
         for part in foreign {
             assert!(!exclude.contains(part), "{line}: {part} not in {exclude}");
         }
-        let foreign_orphans = ["Program", "__main__", "tsconfig"]
+        let foreign_orphans = ["Program", "__main__", "tsconfig", "package"]
             .iter()
             .filter(|p| orphans.contains(*p))
             .count();
@@ -234,6 +242,46 @@ fn a_single_language_repository_carries_no_other_language_s_exclusions()
             foreign_orphans, 1,
             "{line}: its own orphan exclusions only: {orphans}"
         );
+    }
+    Ok(())
+}
+
+/// `recommended` alone is what a repository of several languages extends: no language's
+/// exclusion may drop another's files.
+#[test]
+fn a_java_package_named_after_an_output_folder_is_kept() -> Result<(), Box<dyn Error>> {
+    let recommended = written("recommended")?;
+    let excluded = |path: &str| -> Result<bool, Box<dyn Error>> {
+        for pattern in strings(&recommended, "/options/exclude/path") {
+            if regex::Regex::new(&pattern)?.is_match(path) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    };
+    for kept in [
+        "src/main/java/com/shop/adapter/out/persistence/Orders.java",
+        "src/main/java/com/shop/build/A.java",
+        "src/main/java/com/shop/target/B.java",
+        "src/main/java/com/shop/dist/a.java",
+        "about/lib.ts",
+    ] {
+        assert!(!excluded(kept)?, "{kept}");
+    }
+    for left_out in [
+        "dist/a.js",
+        "dist/a",
+        "web/out/main.js",
+        "web/out/java",
+        "build/lib/nova",
+        ".next/server/a.lava",
+        "coverage/",
+        "target/generated-sources/annotations/com/A.java",
+        "build/generated/sources/annotationProcessor/java/main/com/A.java",
+        "src/main/generated/com/shop/Tables.java",
+        ".mvn/wrapper/MavenWrapperDownloader.java",
+    ] {
+        assert!(excluded(left_out)?, "{left_out}");
     }
     Ok(())
 }
@@ -256,7 +304,7 @@ fn every_native_preset_is_snapshotted() {
 #[test]
 fn framework_presets_are_documented_opinions() -> Result<(), Box<dyn Error>> {
     let mut seen: Vec<String> = Vec::new();
-    for language in ["recommended", "typescript", "dotnet", "python"] {
+    for language in ["recommended", "typescript", "dotnet", "python", "java"] {
         seen.extend(rule_names(&written(language)?));
     }
     for name in FRAMEWORK_PRESETS {

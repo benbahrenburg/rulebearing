@@ -400,6 +400,7 @@ pub fn module_system_of(language: Option<Language>) -> ModuleSystem {
     match language {
         Some(Language::Dotnet) => ModuleSystem::Clr,
         Some(Language::Python) => ModuleSystem::Py,
+        Some(Language::Java) => ModuleSystem::Jvm,
         Some(Language::Typescript | Language::Javascript) | None => ModuleSystem::Es6,
     }
 }
@@ -864,6 +865,7 @@ openapi:
     fn the_module_system_is_the_from_modules_languages() {
         assert_eq!(module_system_of(Some(Language::Dotnet)), ModuleSystem::Clr);
         assert_eq!(module_system_of(Some(Language::Python)), ModuleSystem::Py);
+        assert_eq!(module_system_of(Some(Language::Java)), ModuleSystem::Jvm);
         assert_eq!(
             module_system_of(Some(Language::Typescript)),
             ModuleSystem::Es6

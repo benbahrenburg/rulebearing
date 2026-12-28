@@ -1,0 +1,4 @@
+<project>
+  <parent><groupId>com.vendor</groupId><artifactId>parent</artifactId><version>1.0</version></parent>
+  <artifactId>kit</artifactId>
+</project>

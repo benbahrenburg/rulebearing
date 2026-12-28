@@ -594,7 +594,7 @@ pub fn pdb_documents_to_modules<S: AsRef<str>>(doc: &GraphDocument, changed: &[S
 }
 
 /// The modules outside dependency-cruiser's languages that the changes affect: changed Python
-/// modules, and the .NET modules [`pdb_documents_to_modules`] maps the changes to. Deleted files
+/// and Java modules, and the .NET modules [`pdb_documents_to_modules`] maps the changes to. Deleted files
 /// count, since a stale graph still holds their types. Sorted, without duplicates.
 pub fn other_language_modules(doc: &GraphDocument, changes: &[Change]) -> Vec<String> {
     let paths: Vec<&str> = changes
@@ -611,7 +611,10 @@ pub fn other_language_modules(doc: &GraphDocument, changes: &[Change]) -> Vec<St
     let mut modules: BTreeSet<String> = doc
         .modules
         .iter()
-        .filter(|m| m.language == Some(Language::Python) && set.contains(m.source.as_str()))
+        .filter(|m| {
+            matches!(m.language, Some(Language::Python | Language::Java))
+                && set.contains(m.source.as_str())
+        })
         .map(|m| m.source.clone())
         .collect();
     modules.extend(pdb_documents_to_modules(doc, &paths));

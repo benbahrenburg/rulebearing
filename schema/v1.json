@@ -3,6 +3,70 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "additionalProperties": false,
   "definitions": {
+    "AccessElement": {
+      "description": "A read or a write of a field from a member's body.",
+      "properties": {
+        "column": {
+          "description": "1-based column.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "declared": {
+          "description": "The field that is declared, when `to` names it through a subtype that inherits it (Java).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "description": "Repository-relative path, absent when attribution failed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "description": "The accessing member's full name.",
+          "type": "string"
+        },
+        "language": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/Language"
+            }
+          ],
+          "description": "The language the element came from."
+        },
+        "line": {
+          "description": "1-based line.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "mode": {
+          "description": "`get` or `set`.",
+          "type": "string"
+        },
+        "to": {
+          "description": "The accessed field, `Type.field`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "mode",
+        "language"
+      ],
+      "type": "object"
+    },
     "Accessor": {
       "description": "An accessor of a property: whether it exists is `Some`, and its visibility.",
       "properties": {
@@ -106,6 +170,10 @@
             "null"
           ]
         },
+        "meta": {
+          "description": "Additive (Java): the target is itself an annotation type, so this is a meta-annotation.",
+          "type": "boolean"
+        },
         "namedArguments": {
           "description": "Named arguments (fields and properties set in the attribute), in declaration order.",
           "items": {
@@ -130,7 +198,8 @@
         "pdb",
         "inferred",
         "none",
-        "source"
+        "source",
+        "sourcefile"
       ],
       "type": "string"
     },
@@ -155,6 +224,15 @@
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
+        },
+        "sourcefile": {
+          "description": "Attributed through the class file's `SourceFile` attribute (Java).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
         }
       },
       "required": [
@@ -214,6 +292,13 @@
             "null"
           ]
         },
+        "declared": {
+          "description": "The member that declares what is called, when `to` names it through a subtype that\ninherits it (Java).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "file": {
           "description": "Repository-relative path, absent when attribution failed.",
           "type": [
@@ -241,6 +326,10 @@
             "integer",
             "null"
           ]
+        },
+        "reference": {
+          "description": "Whether this is a method or constructor reference (`Foo::bar`) rather than a call (Java).",
+          "type": "boolean"
         },
         "to": {
           "description": "The called member, `Type.member`.",
@@ -327,8 +416,15 @@
     },
     "CodeLayer": {
       "additionalProperties": false,
-      "description": "`code`: the four element lists.",
+      "description": "`code`: the element lists.",
       "properties": {
+        "accesses": {
+          "description": "Reads and writes of fields from member bodies (Java and .NET).",
+          "items": {
+            "$ref": "#/definitions/AccessElement"
+          },
+          "type": "array"
+        },
         "attributes": {
           "default": [],
           "description": "Attributes and decorators applied to a type or member.",
@@ -696,7 +792,8 @@
         "unresolved",
         "stdlib",
         "site",
-        "dynamic"
+        "dynamic",
+        "jdk"
       ],
       "type": "string"
     },
@@ -1090,7 +1187,8 @@
         "typescript",
         "javascript",
         "dotnet",
-        "python"
+        "python",
+        "java"
       ],
       "type": "string"
     },
@@ -1132,7 +1230,7 @@
           ]
         },
         "fullName": {
-          "description": "The member's full name in `ArchUnitNET`'s spelling (`Namespace.Type::Method(System.Int32)`\nfor .NET, `module.Class.method` for Python).",
+          "description": "The member's full name in `ArchUnitNET`'s spelling (`Namespace.Type::Method(System.Int32)`\nfor .NET, `module.Class.method` for Python, `com.x.Foo$Bar.method(java.lang.String)` for\nJava).",
           "type": [
             "string",
             "null"
@@ -1161,7 +1259,7 @@
           "description": "The property's `init` setter (C# 9), when it has one."
         },
         "kind": {
-          "description": "`method`, `constructor`, `property`, `field`, `event`, `getter`, `setter`.",
+          "description": "`method`, `constructor`, `property`, `field`, `event`, `getter`, `setter`,\n`staticInitializer` (Java).",
           "type": "string"
         },
         "language": {
@@ -1180,6 +1278,13 @@
             "integer",
             "null"
           ]
+        },
+        "modifiers": {
+          "description": "Every modifier the class file records (Java), in the language's spelling, sorted.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "name": {
           "description": "Simple name.",
@@ -1223,6 +1328,13 @@
             "boolean",
             "null"
           ]
+        },
+        "throws": {
+          "description": "The exception types a `throws` clause declares (Java), in declaration order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "virtual": {
           "description": "Virtual or overridable.",
@@ -1488,7 +1600,8 @@
         "amd",
         "tsd",
         "clr",
-        "py"
+        "py",
+        "jvm"
       ],
       "type": "string"
     },
@@ -1732,13 +1845,45 @@
               "type": "null"
             }
           ],
-          "description": "Types by how they were attributed to a file (.NET)."
+          "description": "Types by how they were attributed to a file (.NET and Java)."
+        },
+        "classFiles": {
+          "description": "Class files read (Java).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "discovery": {
+          "description": "What found the build (Java): `maven`, `gradle`, `layout` or `explicit`.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "files": {
           "description": "Source files read.",
           "format": "uint64",
           "minimum": 0,
           "type": "integer"
+        },
+        "jars": {
+          "description": "Jars read, for analysis or to describe what the code references (Java).",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "jdkVersion": {
+          "description": "The JDK package snapshot used (Java), for example `21`.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "mode": {
           "anyOf": [
@@ -1789,6 +1934,25 @@
           "description": "The installed-distributions index (Python): its path, or `none` when no environment was\nfound and every non-local, non-stdlib import is `unresolved`.",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "skipped": {
+          "additionalProperties": {
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Classes of another JVM language that were read and left out, by source extension (Java).",
+          "type": "object"
+        },
+        "sourceRoots": {
+          "description": "The source roots, repository-relative (Java).",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
             "null"
           ]
         },
@@ -1851,6 +2015,9 @@
           "description": "The repository run's own receipt: files and modules per language.",
           "properties": {
             "dotnet": {
+              "$ref": "#/definitions/Receipt"
+            },
+            "java": {
               "$ref": "#/definitions/Receipt"
             },
             "javascript": {
@@ -2141,6 +2308,9 @@
             "dotnet": {
               "$ref": "#/definitions/Receipt"
             },
+            "java": {
+              "$ref": "#/definitions/Receipt"
+            },
             "javascript": {
               "$ref": "#/definitions/Receipt"
             },
@@ -2318,7 +2488,7 @@
               "type": "null"
             }
           ],
-          "description": "How the file was found (.NET)."
+          "description": "How the file was found (.NET and Java)."
         },
         "baseType": {
           "description": "The base type's full name.",
@@ -2390,7 +2560,7 @@
           "type": "array"
         },
         "kind": {
-          "description": "`class`, `interface`, `enum`, `struct`, `record`, `delegate`, `type-alias`, `function`.",
+          "description": "`class`, `interface`, `enum`, `struct`, `record`, `delegate`, `type-alias`, `function`,\n`annotation` (Java).",
           "type": "string"
         },
         "language": {
@@ -2409,6 +2579,13 @@
             "integer",
             "null"
           ]
+        },
+        "modifiers": {
+          "description": "Every modifier the class file records (Java), in the language's spelling, sorted.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "name": {
           "description": "Simple name.",
@@ -2434,6 +2611,20 @@
             "string",
             "null"
           ]
+        },
+        "nestingKind": {
+          "description": "How a nested type is declared: `member`, `local` or `anonymous` (Java). A nested type\nthat is not static is an inner class, whichever of the three it is.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "permittedSubclasses": {
+          "description": "The subclasses a sealed type permits (Java), in declaration order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "record": {
           "description": "A record type.",
@@ -2471,7 +2662,7 @@
           ]
         },
         "visibility": {
-          "description": "`public`, `internal`, `protected`, `private`, `protected-internal`, `private-protected`.",
+          "description": "`public`, `internal`, `protected`, `private`, `protected-internal`, `private-protected`,\n`packagePrivate` (Java).",
           "type": [
             "string",
             "null"

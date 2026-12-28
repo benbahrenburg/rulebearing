@@ -21,7 +21,7 @@
 //!
 //! With `--watch` it then polls: every source file an extractor read, the files whose change
 //! moves resolution (the configuration, tsconfig and package manifests, solution and project
-//! files, the built assemblies in compiled mode), the folders holding the sources, and every
+//! files, the built assemblies in compiled mode, the compiled Java classes), the folders holding the sources, and every
 //! folder the TypeScript walk listed to find its initial files. A saved source is extracted again
 //! alone, through the extractor's incremental entry, and the answer rewritten; a changed
 //! structural file, a source added to or removed from a folder, or a file the walk gathers or a
@@ -359,7 +359,8 @@ fn relevant(name: &str, cs: bool) -> bool {
         return true;
     }
     name.rsplit_once('.').is_some_and(|(_, extension)| {
-        (changes::RELEVANT_EXTENSIONS.contains(&extension) && !matches!(extension, "dll" | "pdb"))
+        (changes::RELEVANT_EXTENSIONS.contains(&extension)
+            && !matches!(extension, "dll" | "pdb" | "java"))
             || (cs && extension.eq_ignore_ascii_case("cs"))
     })
 }
@@ -467,6 +468,21 @@ impl Watched {
                     rb_extract_dotnet::assembly_inputs(&ctx.cwd, &options).unwrap_or_default(),
                 );
             }
+        }
+        #[cfg(feature = "extract-java")]
+        if parts.java.is_some() {
+            let options = config.languages.java.clone().unwrap_or_default();
+            let read = rb_extract_java::inputs(&ctx.cwd, &options).unwrap_or_default();
+            // A folder's time changes when a compiler adds a class to it or removes one.
+            let folders: BTreeSet<PathBuf> = read
+                .classes
+                .iter()
+                .filter_map(|c| c.parent().map(Path::to_path_buf))
+                .collect();
+            structural.extend(folders);
+            structural.extend(read.classes);
+            structural.extend(read.jars);
+            structural.extend(read.build_files);
         }
         for path in structural {
             let path = ctx.resolve(path);
@@ -634,6 +650,8 @@ fn plans(parts: &mut Parts, changed: &[(Part, String, PathBuf)]) -> Plans {
         typescript: plan(Part::TypeScript, &mut parts.typescript),
         dotnet: plan(Part::Dotnet, &mut parts.dotnet),
         python: plan(Part::Python, &mut parts.python),
+        // A compiled class is structural, so a check that reaches here saw none change.
+        java: Plan::Reuse(parts.java.take()),
         keep_file_states: true,
         keep_walk: true,
     }
@@ -1393,6 +1411,7 @@ mod tests {
             ("a.cs", false, false),
             ("a.cs", true, true),
             ("a.dll", true, false),
+            ("A.java", false, false),
             (".a.ts.swp", false, false),
             ("4913", false, false),
         ] {

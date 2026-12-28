@@ -51,4 +51,6 @@ options:
     path: node_modules
   exclude:
     path:
-      - "(^|/)(dist|build|coverage|\\.next|out)/"
+      # A `.java` file is left alone, spelled out because the regex engine has no lookaround: `out`
+      # and `build` are Java package names (`adapter/out/persistence` is a common one).
+      - "(^|/)(dist|build|coverage|\\.next|out)/(.*([^a]|[^v]a|[^a]va|[^j]ava)|a|va|ava|java)?$"

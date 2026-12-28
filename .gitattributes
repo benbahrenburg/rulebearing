@@ -14,6 +14,8 @@
 # Binary fixtures: never normalised, never diffed as text.
 *.dll           binary
 *.pdb           binary
+*.class         binary
+*.jar           binary
 *.png           binary
 *.ico           binary
 

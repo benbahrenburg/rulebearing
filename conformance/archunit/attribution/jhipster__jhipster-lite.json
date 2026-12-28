@@ -1,0 +1,16 @@
+{
+  "repo": "jhipster/jhipster-lite",
+  "sha": "88cba4a609adc47b47aeec914e7ec4723768d854",
+  "discovery": "maven",
+  "projects": 1,
+  "jdkVersion": "21",
+  "classFiles": 1582,
+  "jars": 153,
+  "files": 1257,
+  "attribution": {
+    "pdb": 0,
+    "inferred": 0,
+    "none": 0,
+    "sourcefile": 1574
+  }
+}

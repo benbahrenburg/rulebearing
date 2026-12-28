@@ -172,6 +172,7 @@ impl Entry {
             (&mut parts.typescript, states.typescript),
             (&mut parts.dotnet, states.dotnet),
             (&mut parts.python, states.python),
+            (&mut parts.java, states.java),
         ] {
             match part {
                 Some(extraction) => extraction.files = files,
@@ -197,6 +198,8 @@ struct States {
     dotnet: BTreeMap<String, rb_model::FileState>,
     #[serde(default)]
     python: BTreeMap<String, rb_model::FileState>,
+    #[serde(default)]
+    java: BTreeMap<String, rb_model::FileState>,
 }
 
 /// [`States`] as written, borrowed from the parts.
@@ -209,6 +212,8 @@ struct StatesOut<'a> {
     dotnet: Option<&'a BTreeMap<String, rb_model::FileState>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     python: Option<&'a BTreeMap<String, rb_model::FileState>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    java: Option<&'a BTreeMap<String, rb_model::FileState>>,
 }
 
 /// One part as written: an [`rb_model::Extraction`] without its `files`, borrowed, so writing an
@@ -248,6 +253,8 @@ struct LeanParts<'a> {
     dotnet: Option<LeanPart<'a>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     python: Option<LeanPart<'a>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    java: Option<LeanPart<'a>>,
 }
 
 /// The stored bytes of `parts`: the parts without their per-file states, a newline, then the
@@ -257,6 +264,7 @@ fn serialise(parts: &Parts) -> Result<Vec<u8>, serde_json::Error> {
         typescript: parts.typescript.as_ref().map(LeanPart::of),
         dotnet: parts.dotnet.as_ref().map(LeanPart::of),
         python: parts.python.as_ref().map(LeanPart::of),
+        java: parts.java.as_ref().map(LeanPart::of),
     })?;
     bytes.push(b'\n');
     serde_json::to_writer(
@@ -265,6 +273,7 @@ fn serialise(parts: &Parts) -> Result<Vec<u8>, serde_json::Error> {
             typescript: parts.typescript.as_ref().map(|p| &p.files),
             dotnet: parts.dotnet.as_ref().map(|p| &p.files),
             python: parts.python.as_ref().map(|p| &p.files),
+            java: parts.java.as_ref().map(|p| &p.files),
         },
     )?;
     Ok(bytes)

@@ -11,7 +11,7 @@
 
 use std::collections::BTreeMap;
 
-use rb_model::{DotnetOptions, Language, PythonOptions, Severity, TypeScriptOptions};
+use rb_model::{DotnetOptions, JavaOptions, Language, PythonOptions, Severity, TypeScriptOptions};
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -94,6 +94,9 @@ pub struct NativeLanguages {
     /// The Python extractor's options (wave 2).
     #[serde(default)]
     pub python: Option<PythonOptions>,
+    /// The Java extractor's options (plan 0006).
+    #[serde(default)]
+    pub java: Option<JavaOptions>,
 }
 
 /// `options`: the TypeScript block's keys and every other dependency-cruiser option.
@@ -340,11 +343,12 @@ fn capabilities(concept: Concept) -> String {
         }
     };
     format!(
-        " .NET: {}. TypeScript: {}. JavaScript: {}. Python: {}.",
+        " .NET: {}. TypeScript: {}. JavaScript: {}. Python: {}. Java: {}.",
         row(Language::Dotnet),
         row(Language::Typescript),
         row(Language::Javascript),
-        row(Language::Python)
+        row(Language::Python),
+        row(Language::Java)
     )
 }
 

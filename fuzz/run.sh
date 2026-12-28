@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs a fuzz target for a time budget, seeded with the committed fixtures.
 # Plan: docs/plans/implemented/0000-wave-0-spike.md, Step 9. Workflow: .github/workflows/fuzz.yml.
-# Usage: fuzz/run.sh [target] [seconds]   (targets: metadata_reader, ecma335, pdb, config_js, config_data, cache_manifest, plantuml_parser; default metadata_reader, 600)
+# Usage: fuzz/run.sh [target] [seconds]   (targets: metadata_reader, ecma335, pdb, config_js, config_data, cache_manifest, plantuml_parser, classfile, jar; default metadata_reader, 600)
 # Needs a nightly toolchain and cargo-fuzz (`cargo install cargo-fuzz`).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
@@ -21,6 +21,12 @@ case "$target" in
     cp ../presets/rulebearing/*.yaml ../crates/rb-config/tests/lint/*.yaml "corpus/$target/" ;;
   plantuml_parser)
     cp ../conformance/archunitnet/diagrams/*.puml ../crates/rb-report/tests/fixtures/plantuml/*.puml "corpus/$target/" ;;
+  classfile)
+    find ../crates/rb-extract-java/tests/fixtures -name '*.class' -size -8k | while read -r class; do
+      cp "$class" "corpus/$target/$(shasum "$class" | cut -c1-16)"
+    done ;;
+  jar)
+    cp ../crates/rb-extract-java/tests/fixtures/shop/m2/com/vendor/kit/1.0/kit-1.0.jar "corpus/$target/" ;;
 esac
 # The host triple explicitly: a prebuilt cargo-fuzz (as CI installs it) is a musl binary and would
 # otherwise default to musl, where the address sanitizer cannot run.

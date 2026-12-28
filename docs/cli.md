@@ -206,7 +206,7 @@ With a `rulebearing.*` configuration, the rules are evaluated over the whole gra
 
 | Addition, in both modes | What it does |
 | --- | --- |
-| .NET and Python | A changed Python module, a changed .NET module, and a changed file the PDB attributes a type to (either file of a partial class) count as changed modules |
+| .NET, Python and Java | A changed Python module, a changed .NET module, a changed `.java` file, and a changed file the PDB attributes a type to (either file of a partial class) count as changed modules |
 | `--affected-depth N` | Only the modules that reach a changed one in at most `N` steps, by the shortest path; `0`, the default, keeps them all |
 | Git settings | `core.quotePath` and `diff.relative` do not change what counts, so a non-ASCII path counts where dependency-cruiser misses it; a revision that is not a commit (a directory name, say) exits 2 |
 | `summary.affected` | The receipt: `revision`, every `changed` path (deleted files included), the `closure` the report kept, and `depth` when given; `--strict-schema` strips it |
@@ -231,7 +231,8 @@ The folder holds `manifest.json` (the build's version, a `sha256:` hash of the c
 | nothing an extractor reads | nothing is read: the stored extraction is used |
 | TypeScript or Python sources | those files are read again; the rest come from the cache |
 | an assembly or a PDB | the .NET graph is read again whole, so edges between assemblies stay exact |
-| anything else the run read or looked for: a file added or deleted, a manifest (`package.json` anywhere, the tsconfig and every file its `extends` chain and references name, the Babel configuration, project, solution and lock files), an entry added to or removed from the folder a relative import points into, a package installed under `node_modules` (its `.package-lock.json`, `.modules.yaml` or `.yarn-state.yml`), a .NET project built since, the Python environment (its `site-packages` and distributions), or git unable to say | everything is read again |
+| a class file | the Java graph is read again whole; a class added or removed, or another version of a jar, reads everything again |
+| anything else the run read or looked for: a file added or deleted, a manifest (`package.json` anywhere, the tsconfig and every file its `extends` chain and references name, the Babel configuration, project, solution and lock files, `pom.xml` and the Gradle scripts), an entry added to or removed from the folder a relative import points into, a package installed under `node_modules` (its `.package-lock.json`, `.modules.yaml` or `.yarn-state.yml`), a .NET project built since, the Python environment (its `site-packages` and distributions), or git unable to say | everything is read again |
 
 The inputs are recorded after the extraction that read them. A file modified after the run started (an editor saving mid-run, say) is recorded as unsettled and read again on the next run, rather than trusted as the bytes the extraction saw.
 

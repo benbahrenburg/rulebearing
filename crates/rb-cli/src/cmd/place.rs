@@ -87,6 +87,7 @@ pub fn default_name(language: Language) -> &'static str {
         Language::Javascript => "new-module.js",
         Language::Dotnet => "NewModule.cs",
         Language::Python => "new_module.py",
+        Language::Java => "NewModule.java",
     }
 }
 
@@ -124,6 +125,7 @@ fn module_system(language: Language) -> ModuleSystem {
         Language::Typescript | Language::Javascript => ModuleSystem::Es6,
         Language::Dotnet => ModuleSystem::Clr,
         Language::Python => ModuleSystem::Py,
+        Language::Java => ModuleSystem::Jvm,
     }
 }
 
@@ -243,7 +245,7 @@ pub fn run(ctx: &mut Context<'_>, args: &PlaceArgs) -> Outcome {
         return Outcome::failed(
             RunExit::InvalidConfig,
             format!(
-                "rulebearing place: `{}` is not a language; use typescript, javascript, dotnet or python\n",
+                "rulebearing place: `{}` is not a language; use typescript, javascript, dotnet, python or java\n",
                 args.language
             ),
         );

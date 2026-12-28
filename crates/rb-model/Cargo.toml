@@ -18,6 +18,8 @@ thiserror = { workspace = true }
 
 [dev-dependencies]
 proptest = { workspace = true }
+# What a translated package identifier matches is asserted with the engine that will run it.
+regex = { workspace = true }
 # The binary is built with serde_json's insertion-ordered maps (oxc_resolver enables them), so the
 # tests run that way too; otherwise explicit key sorting would be untestable here.
 serde_json = { workspace = true, features = ["preserve_order"] }
