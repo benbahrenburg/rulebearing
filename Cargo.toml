@@ -121,7 +121,7 @@ zip = { version = "9", default-features = false, features = ["deflate-flate2-zli
 # "How `import archunit` reads C#" in its section 1.7; plan 0006, Step 8). The wave 3 `--mode source` reuses the first
 # two. Pinned to exact versions. All MIT.
 tree-sitter = "=0.27.3"
-tree-sitter-c-sharp = "=0.24.0"
+tree-sitter-c-sharp = "=0.25.1"
 tree-sitter-java = "=0.23.5"
 
 # `rb-node`, the Node binding (plan 0003, Step 22): the N-API glue and its build script. Pinned to
