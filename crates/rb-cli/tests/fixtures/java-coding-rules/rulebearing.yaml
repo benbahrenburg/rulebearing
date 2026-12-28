@@ -1,0 +1,9 @@
+# The input of crates/rb-cli/tests/java_coding_rules.rs. src/ has, for each rule, classes that break
+# it and one that does not; out/ is what crates/rb-extract-java/tools/build-fixtures.sh compiled.
+extends: rulebearing:java-coding-rules
+languages:
+  java:
+    sourceRoots: [src/main/java, src/main/java25]
+    classes: [out/classes]
+    mavenRepository: none
+    gradleCache: none

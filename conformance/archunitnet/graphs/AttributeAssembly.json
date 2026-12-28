@@ -3617,6 +3617,7 @@
         "arguments": [
           "12"
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "TestAssemblies/AttributeAssembly/AttributeAssembly.cs",
         "line": 13
@@ -3627,6 +3628,7 @@
         "arguments": [
           "12"
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "TestAssemblies/AttributeAssembly/AttributeAssembly.cs",
         "line": 24
@@ -3637,6 +3639,7 @@
         "arguments": [
           "12"
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "TestAssemblies/AttributeAssembly/AttributeAssembly.cs",
         "line": 41
@@ -3940,6 +3943,7 @@
         "arguments": [
           "12"
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "TestAssemblies/AttributeAssembly/AttributeAssembly.cs",
         "line": 141
@@ -3950,6 +3954,7 @@
         "arguments": [
           "12"
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "TestAssemblies/AttributeAssembly/AttributeAssembly.cs",
         "line": 57

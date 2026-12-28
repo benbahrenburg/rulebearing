@@ -1,0 +1,350 @@
+{
+  "elements": [
+    {
+      "because": "output on the standard streams cannot be filtered, formatted or routed",
+      "comment": "What is written to System.out, System.err or by printStackTrace() has no level, no format and no destination anyone can configure. adr:0041",
+      "fix": "Write through the logger the project uses, passing the exception as an argument instead of calling printStackTrace().",
+      "name": "no-standard-streams",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "all": [
+          {
+            "notAccessField": {
+              "name": "out",
+              "type": {
+                "kind": "type",
+                "where": {
+                  "haveFullName": "java.lang.System"
+                }
+              }
+            }
+          },
+          {
+            "notAccessField": {
+              "name": "err",
+              "type": {
+                "kind": "type",
+                "where": {
+                  "haveFullName": "java.lang.System"
+                }
+              }
+            }
+          },
+          {
+            "notCallAny": {
+              "kind": "method",
+              "where": {
+                "any": [
+                  {
+                    "areDeclaredIn": {
+                      "kind": "type",
+                      "where": {
+                        "haveFullName": "java.lang.IO"
+                      }
+                    }
+                  },
+                  {
+                    "areNotDeclaredIn": {
+                      "kind": "type",
+                      "where": {
+                        "areNotAssignableTo": {
+                          "kind": "type",
+                          "where": {
+                            "haveFullName": "java.lang.Throwable"
+                          }
+                        }
+                      }
+                    },
+                    "haveName": "printStackTrace",
+                    "haveParameterTypes": []
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "because": "a caller cannot tell a generic exception from any other failure",
+      "comment": "A caller can only catch a Throwable, Exception or RuntimeException by catching everything else as well. adr:0041",
+      "fix": "Throw an exception type that says what went wrong: one of the JDK's (IllegalArgumentException, IllegalStateException) or one of your own.",
+      "name": "no-generic-exceptions",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "all": [
+          {
+            "notCallAny": {
+              "kind": "method",
+              "where": {
+                "areConstructors": true,
+                "areDeclaredIn": {
+                  "kind": "type",
+                  "where": {
+                    "haveFullName": "java.lang.Throwable"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "any": [
+              {
+                "beAssignableTo": {
+                  "kind": "type",
+                  "where": {
+                    "haveFullName": "java.lang.Exception"
+                  }
+                }
+              },
+              {
+                "notCallAny": {
+                  "kind": "method",
+                  "where": {
+                    "areConstructors": true,
+                    "areDeclaredIn": {
+                      "kind": "type",
+                      "where": {
+                        "haveFullName": "java.lang.Exception"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "beAssignableTo": {
+                  "kind": "type",
+                  "where": {
+                    "haveFullName": "java.lang.RuntimeException"
+                  }
+                }
+              },
+              {
+                "notCallAny": {
+                  "kind": "method",
+                  "where": {
+                    "areConstructors": true,
+                    "areDeclaredIn": {
+                      "kind": "type",
+                      "where": {
+                        "haveFullName": "java.lang.RuntimeException"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "because": "a project that logs through SLF4J or Log4j configures its loggers in one place",
+      "comment": "One logging API per build: a java.util.logging logger is configured apart from the one the project chose. adr:0041",
+      "fix": "Declare the logger with the logging API the project uses (SLF4J, Log4j) instead of java.util.logging.",
+      "name": "no-java-util-logging",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "notAccessField": {
+          "field": {
+            "kind": "field",
+            "where": {
+              "haveType": {
+                "kind": "type",
+                "where": {
+                  "resideInPackage": "java.util.logging.."
+                }
+              }
+            }
+          },
+          "mode": "set"
+        }
+      }
+    },
+    {
+      "because": "modern Java projects use the java.time API instead",
+      "comment": "Joda-Time's authors ask its users to move to java.time. adr:0041",
+      "fix": "Use the java.time type of the same purpose: Instant or ZonedDateTime for DateTime, LocalDate for LocalDate, Duration for Duration.",
+      "name": "no-jodatime",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "notDependOnAny": {
+          "kind": "type",
+          "where": {
+            "resideInPackage": "org.joda.time"
+          }
+        }
+      }
+    },
+    {
+      "because": "field injection is considered harmful; use constructor injection or setter injection instead; see https://stackoverflow.com/q/39890849 for detailed explanations",
+      "comment": "An injected field hides a dependency from the constructor and cannot be final or set by a plain unit test. adr:0041",
+      "fix": "Take the dependency as a constructor parameter and store it in a final field.",
+      "name": "no-field-injection",
+      "select": {
+        "kind": "field",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "notHaveAnyAttributes": {
+          "kind": "type",
+          "where": {
+            "haveFullName": [
+              "org.springframework.beans.factory.annotation.Autowired",
+              "org.springframework.beans.factory.annotation.Value",
+              "com.google.inject.Inject",
+              "javax.inject.Inject",
+              "javax.annotation.Resource",
+              "jakarta.inject.Inject",
+              "jakarta.annotation.Resource"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "because": "there should be a better alternative",
+      "comment": "What the build marks @Deprecated has a replacement; new uses keep it from being removed. adr:0041",
+      "fix": "Use what the deprecated element's Javadoc names as its replacement.",
+      "name": "no-deprecated-api",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "all": [
+          {
+            "notAccessAny": {
+              "kind": "member",
+              "where": {
+                "haveAnyAttributes": {
+                  "kind": "type",
+                  "where": {
+                    "haveFullName": "java.lang.Deprecated"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "notDependOnAny": {
+              "kind": "type",
+              "where": {
+                "haveAnyAttributes": {
+                  "kind": "type",
+                  "where": {
+                    "haveFullName": "java.lang.Deprecated"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "because": "legacy date/time APIs have been replaced since Java 8 (JSR 310)",
+      "comment": "java.util.Date and Calendar are mutable, and java.sql's date types carry a time zone they do not show. adr:0041",
+      "fix": "Use java.time: Instant for Date and Timestamp, ZonedDateTime for Calendar, LocalDate and LocalTime for java.sql's Date and Time.",
+      "name": "old-date-and-time-classes-should-not-be-used",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "notDependOnAny": {
+          "kind": "type",
+          "where": {
+            "haveFullName": [
+              "java.sql.Date",
+              "java.sql.Time",
+              "java.sql.Timestamp",
+              "java.util.Calendar",
+              "java.util.Date"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "because": "assertions should have a detail message",
+      "comment": "An AssertionError without a message says only which line failed. The assert statement compiles to one too. adr:0041",
+      "fix": "Give the assertion a message: assert total >= 0 : \"total is \" + total, or new AssertionError(message).",
+      "name": "assertions-should-have-detail-message",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "notCallAny": {
+          "kind": "method",
+          "where": {
+            "haveFullName": "java.lang.AssertionError.<init>()"
+          }
+        }
+      }
+    },
+    {
+      "because": "that might prevent packages on that level from being split into separate artifacts in a clean way",
+      "comment": "A package that uses the one above it cannot be moved into an artifact of its own. adr:0041",
+      "fix": "Move the class both packages need into a package neither contains, or into the lower one.",
+      "name": "no-classes-should-depend-upper-packages",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "notDependOnUpperPackages": true
+      }
+    },
+    {
+      "because": "it bypasses the proxy mechanism",
+      "comment": "A container starts the transaction in a proxy around the object; a call on this never passes through it. adr:0041",
+      "fix": "Move the transactional method to a class of its own and inject it, or put the annotation on the method callers enter by.",
+      "name": "no-direct-calls-to-own-transactional-methods",
+      "select": {
+        "kind": "type",
+        "language": "java"
+      },
+      "severity": "error",
+      "should": {
+        "notCallOwnMethodsAnnotatedWith": {
+          "kind": "type",
+          "where": {
+            "haveFullName": [
+              "org.springframework.transaction.annotation.Transactional",
+              "jakarta.transaction.Transactional",
+              "javax.transaction.Transactional"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "options": {}
+}

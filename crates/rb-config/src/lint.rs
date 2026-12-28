@@ -279,19 +279,27 @@ impl<'a> LifecycleEntry<'a> {
     }
 }
 
-/// The names of the rules the `layers` entries expanded to: each entry speaks for its rules.
+/// The names of the rules the `layers` and `onion` entries expanded to: each entry speaks for
+/// its rules.
 fn expanded_layer_rules(config: &Config) -> BTreeSet<String> {
     config
         .rules
         .layers
         .iter()
         .flat_map(crate::shorthands::layer_rule_names)
+        .chain(
+            config
+                .rules
+                .onion
+                .iter()
+                .flat_map(crate::shorthands::onion_rule_names),
+        )
         .collect()
 }
 
 /// The lifecycle fields of everything that carries them, once each: dependency rules in
-/// evaluation order (less those a `layers` entry expanded to), then the `layers` entries, then
-/// element, slice and diagram rules, then ratchets. An `independence` entry expands to one rule
+/// evaluation order (less those a `layers` entry expanded to), then the `layers` and `onion`
+/// entries, then element, slice and diagram rules, then ratchets. An `independence` entry expands to one rule
 /// of its own name, which stands for it.
 pub fn lifecycle_entries(config: &Config) -> Vec<LifecycleEntry<'_>> {
     let rules = &config.rules;
@@ -321,8 +329,15 @@ pub fn lifecycle_entries(config: &Config) -> Vec<LifecycleEntry<'_>> {
     );
     out.extend(
         rules
+            .onion
+            .iter()
+            .map(|o| LifecycleEntry::new(&o.name, [&o.since, &o.deprecated, &o.replaced_by])),
+    );
+    out.extend(
+        rules
             .elements
             .iter()
+            .filter(|r| !layered.contains(&r.name))
             .map(|r| LifecycleEntry::of(&r.name, &r.lifecycle)),
     );
     out.extend(

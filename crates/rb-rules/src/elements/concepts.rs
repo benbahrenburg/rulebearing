@@ -17,11 +17,40 @@
 
 use std::collections::BTreeSet;
 
-use rb_config::capability::{ModuleNamespace, module_namespace};
+use rb_config::capability::{
+    ModuleNamespace, judges_outside_the_run, module_namespace, names_have_case,
+};
 use rb_config::elements::{Concept, Operand, Test};
 use rb_model::AttributeElement;
 
-use super::{ElementError, Evaluator, Object, operand_keys};
+use super::uses::{How, generic_definition};
+use super::{ElementError, Evaluator, Object, archunit, operand_keys};
+
+/// Whether a concept can be answered for a member outside the run, of which only the name is
+/// known ([ADR-0043](../../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md) item 11).
+pub(super) const fn is_known_outside(concept: Concept) -> bool {
+    matches!(
+        concept,
+        Concept::Identity
+            | Concept::HaveName
+            | Concept::HaveNameMatching
+            | Concept::HaveNameStartingWith
+            | Concept::HaveNameEndingWith
+            | Concept::HaveNameContaining
+            | Concept::HaveFullName
+            | Concept::HaveFullNameMatching
+            | Concept::HaveFullNameStartingWith
+            | Concept::HaveFullNameEndingWith
+            | Concept::HaveFullNameContaining
+            | Concept::ResideInNamespace
+            | Concept::ResideInNamespaceMatching
+            | Concept::ResideInPackage
+            | Concept::DeclaredIn
+            | Concept::Constructor
+            | Concept::CodeUnits
+            | Concept::HaveParameterTypes
+    )
+}
 
 fn eq_ignore_case(a: &str, b: &str) -> bool {
     a.eq_ignore_ascii_case(b) || a.to_lowercase() == b.to_lowercase()
@@ -42,13 +71,20 @@ fn contains_ignore_case(text: &str, part: &str) -> bool {
 /// The object's namespaces: a type's own, a member's declaring type's, and a module's as the
 /// capability table maps it per language ([`module_namespace`]): its path, or its
 /// `namespaces[]`, any of which a namespace test may hold for.
-fn namespaces<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Vec<&'a str> {
+pub(super) fn namespaces<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Vec<&'a str> {
     match object {
         Object::Type(t) => vec![t.namespace.as_deref().unwrap_or_default()],
         Object::Member(m) => vec![
             e.architecture()
                 .types
                 .get(m.declaring_type.as_str())
+                .and_then(|t| t.namespace.as_deref())
+                .unwrap_or_default(),
+        ],
+        Object::Outside(o) => vec![
+            e.architecture()
+                .types
+                .get(o.owner)
                 .and_then(|t| t.namespace.as_deref())
                 .unwrap_or_default(),
         ],
@@ -73,7 +109,7 @@ fn owning_type<'a>(
             .types
             .get(m.declaring_type.as_str())
             .copied(),
-        Object::Module(_) => None,
+        Object::Module(_) | Object::Outside(_) => None,
     }
 }
 
@@ -96,30 +132,32 @@ fn assembly_qualified_name(e: &Evaluator<'_, '_>, object: &Object<'_>) -> Option
                 m.full_name.as_deref().unwrap_or(&m.name)
             ))
         }
-        Object::Module(_) => None,
+        Object::Module(_) | Object::Outside(_) => None,
     }
 }
 
-fn visibility<'a>(object: &Object<'a>) -> Option<&'a str> {
+pub(super) fn visibility<'a>(object: &Object<'a>) -> Option<&'a str> {
     match object {
         Object::Type(t) => t.visibility.as_deref(),
         Object::Member(m) => m.visibility.as_deref(),
-        Object::Module(_) => None,
+        Object::Module(_) | Object::Outside(_) => None,
     }
 }
 
 /// What an object depends on: the full names a type or member depends on, the sources a
 /// module's imports resolve to.
-fn dependencies<'a>(object: &Object<'a>) -> Vec<&'a str> {
+pub(super) fn dependencies<'a>(object: &Object<'a>) -> Vec<&'a str> {
     match object {
         Object::Type(t) => t.dependencies.iter().map(|d| d.target.as_str()).collect(),
         Object::Member(m) => m.dependencies.iter().map(|d| d.target.as_str()).collect(),
         Object::Module(m) => m.dependencies.iter().map(|d| d.resolved.as_str()).collect(),
+        Object::Outside(_) => Vec::new(),
     }
 }
 
 /// The dependencies `onlyDependOn` judges, as `ArchUnitNET` judges only those on the
-/// architecture's own types: a type's or member's on types the code defines, a module's on
+/// architecture's own types: a type's or member's on types the code defines (on every type, for a
+/// language read as `ArchUnit` reads Java), a module's on
 /// modules of the run through an edge that is neither a core module nor unresolved.
 fn own_dependencies<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Vec<&'a str> {
     let architecture = e.architecture();
@@ -134,6 +172,7 @@ fn own_dependencies<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Vec<&'a s
             })
             .map(|d| d.resolved.as_str())
             .collect(),
+        _ if judges_outside_the_run(object.language()) => dependencies(object),
         _ => dependencies(object)
             .into_iter()
             .filter(|target| {
@@ -148,7 +187,7 @@ fn own_dependencies<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Vec<&'a s
 
 /// What a type is assignable to: itself, its base chain and its interfaces
 /// (`TypeExtensions.GetAssignableTypes`).
-fn assignable<'a>(object: &Object<'a>) -> BTreeSet<&'a str> {
+pub(super) fn assignable<'a>(object: &Object<'a>) -> BTreeSet<&'a str> {
     match object {
         Object::Type(t) => std::iter::once(t.full_name.as_str())
             .chain(t.base_types.iter().map(String::as_str))
@@ -247,7 +286,7 @@ fn attribute_arguments<T: PartialEq>(instances: &[Vec<T>], wanted: &[T]) -> (boo
     (positive, negative)
 }
 
-fn names_of(operand: &Operand) -> &[String] {
+pub(super) fn names_of(operand: &Operand) -> &[String] {
     match operand {
         Operand::Names(names) => names,
         _ => &[],
@@ -261,9 +300,41 @@ fn pattern_matches(e: &Evaluator<'_, '_>, pattern: &str, text: &str) -> Result<b
     Ok(crate::patterns::test(pattern, text))
 }
 
-/// The generic definition of a signature type name: ``Ns.Box`1<Ns.A>`` is ``Ns.Box`1``.
-fn generic_definition(name: &str) -> &str {
-    name.split('<').next().unwrap_or(name)
+/// The comparisons of names, with the case or without it as the language has it.
+struct Naming {
+    has_case: bool,
+}
+
+impl Naming {
+    fn compare(
+        &self,
+        a: &str,
+        b: &str,
+        with: fn(&str, &str) -> bool,
+        without: fn(&str, &str) -> bool,
+    ) -> bool {
+        if self.has_case {
+            with(a, b)
+        } else {
+            without(a, b)
+        }
+    }
+
+    fn eq(&self, a: &str, b: &str) -> bool {
+        self.compare(a, b, |a, b| a == b, eq_ignore_case)
+    }
+
+    fn starts(&self, a: &str, b: &str) -> bool {
+        self.compare(a, b, |a, b| a.starts_with(b), starts_ignore_case)
+    }
+
+    fn ends(&self, a: &str, b: &str) -> bool {
+        self.compare(a, b, |a, b| a.ends_with(b), ends_ignore_case)
+    }
+
+    fn contains(&self, a: &str, b: &str) -> bool {
+        self.compare(a, b, |a, b| a.contains(b), contains_ignore_case)
+    }
 }
 
 /// Whether `object` satisfies `test`, its negation applied.
@@ -291,6 +362,12 @@ pub fn test<'a>(
         _ => None,
     };
     let flag = |value: Option<bool>| value.unwrap_or(false);
+    let naming = Naming {
+        has_case: names_have_case(object.language()),
+    };
+    if let Some(positive) = archunit::test(e, object, test)? {
+        return Ok(positive != test.negated);
+    }
     // `(positive, negative)`: most concepts negate plainly; a few define their own negative.
     let (positive, negative): (bool, Option<bool>) = match test.concept {
         Concept::Identity => (operand_keys(e, &test.operand)?.contains(key), None),
@@ -303,18 +380,19 @@ pub fn test<'a>(
         Concept::Internal => (visibility(object) == Some("internal"), None),
         Concept::ProtectedInternal => (visibility(object) == Some("protected-internal"), None),
         Concept::PrivateProtected => (visibility(object) == Some("private-protected"), None),
-        Concept::HaveName => (any_name(&|n| eq_ignore_case(name, n)), None),
+        Concept::HaveName => (any_name(&|n| naming.eq(name, n)), None),
         Concept::HaveNameStartingWith => (any_name(&|n| name.starts_with(n)), None),
         Concept::HaveNameEndingWith => (any_name(&|n| name.ends_with(n)), None),
         Concept::HaveNameContaining => (any_name(&|n| name.contains(n)), None),
-        Concept::HaveFullName => (any_name(&|n| eq_ignore_case(key, n)), None),
-        Concept::HaveFullNameStartingWith => (any_name(&|n| starts_ignore_case(key, n)), None),
-        Concept::HaveFullNameEndingWith => (any_name(&|n| ends_ignore_case(key, n)), None),
-        Concept::HaveFullNameContaining => (any_name(&|n| contains_ignore_case(key, n)), None),
+        Concept::HaveFullName => (any_name(&|n| naming.eq(key, n)), None),
+        Concept::HaveFullNameStartingWith => (any_name(&|n| naming.starts(key, n)), None),
+        Concept::HaveFullNameEndingWith => (any_name(&|n| naming.ends(key, n)), None),
+        Concept::HaveFullNameContaining => (any_name(&|n| naming.contains(key, n)), None),
         Concept::HaveNameMatching
         | Concept::HaveFullNameMatching
         | Concept::HaveAssemblyQualifiedNameMatching
         | Concept::ResideInNamespaceMatching
+        | Concept::ResideInPackage
         | Concept::ResideInAssemblyMatching => {
             let Operand::Pattern(pattern) = &test.operand else {
                 return Ok(false);
@@ -325,10 +403,12 @@ pub fn test<'a>(
                 Concept::HaveAssemblyQualifiedNameMatching => {
                     assembly_qualified_name(e, object).into_iter().collect()
                 }
-                Concept::ResideInNamespaceMatching => namespaces(e, object)
-                    .into_iter()
-                    .map(str::to_owned)
-                    .collect(),
+                Concept::ResideInNamespaceMatching | Concept::ResideInPackage => {
+                    namespaces(e, object)
+                        .into_iter()
+                        .map(str::to_owned)
+                        .collect()
+                }
                 _ => assembly_names(e, object)
                     .0
                     .into_iter()
@@ -360,7 +440,7 @@ pub fn test<'a>(
         Concept::ResideInNamespace => (
             namespaces(e, object)
                 .iter()
-                .any(|ns| any_name(&|n| eq_ignore_case(ns, n))),
+                .any(|ns| any_name(&|n| naming.eq(ns, n))),
             None,
         ),
         Concept::ResideInAssembly => {
@@ -391,20 +471,9 @@ pub fn test<'a>(
         }
         Concept::CallAny => {
             let wanted = operand_keys(e, &test.operand)?;
-            let calls = &e.architecture().calls_from;
-            let called: Vec<&str> = match object {
-                Object::Type(t) => e
-                    .architecture()
-                    .members_of
-                    .get(t.full_name.as_str())
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|m| m.full_name.as_deref())
-                    .flat_map(|f| calls.get(f).into_iter().flatten().copied())
-                    .collect(),
-                _ => calls.get(key).into_iter().flatten().copied().collect(),
-            };
-            (called.iter().any(|c| wanted.contains(*c)), None)
+            let found = archunit::accesses_by(e, object)
+                .any(|one| one.how == How::Call && archunit::goes_to(one, &wanted, &test.operand));
+            (found, None)
         }
         Concept::HaveAnyAttributes => {
             let wanted = operand_keys(e, &test.operand)?;
@@ -489,10 +558,8 @@ pub fn test<'a>(
         Concept::Nested => (ty.is_some_and(|t| flag(t.nested)), None),
         Concept::NestedIn => {
             let outer = operand_keys(e, &test.operand)?;
-            (
-                outer.iter().any(|o| key.starts_with(&format!("{o}+"))),
-                None,
-            )
+            let around = ty.map(|t| archunit::enclosing(e, t)).unwrap_or_default();
+            (around.iter().any(|o| outer.contains(*o)), None)
         }
         Concept::HaveMemberWithName
         | Concept::HaveFieldMemberWithName
@@ -510,7 +577,7 @@ pub fn test<'a>(
                 members
                     .into_iter()
                     .flatten()
-                    .any(|m| kind_ok(m) && wanted.iter().any(|w| eq_ignore_case(&m.name, w))),
+                    .any(|m| kind_ok(m) && wanted.iter().any(|w| naming.eq(&m.name, w))),
                 None,
             )
         }
@@ -562,11 +629,20 @@ pub fn test<'a>(
         Concept::DeclaredIn => {
             let types = operand_keys(e, &test.operand)?;
             (
-                member.is_some_and(|m| types.contains(&m.declaring_type)),
+                match object {
+                    Object::Outside(o) => types.contains(o.owner),
+                    _ => member.is_some_and(|m| types.contains(&m.declaring_type)),
+                },
                 None,
             )
         }
-        Concept::Constructor => (member.is_some_and(|m| m.kind == "constructor"), None),
+        Concept::Constructor => (
+            match object {
+                Object::Outside(o) => matches!(o.name, "<init>" | ".ctor"),
+                _ => member.is_some_and(|m| m.kind == "constructor"),
+            },
+            None,
+        ),
         Concept::Virtual => (member.is_some_and(|m| flag(m.r#virtual)), None),
         Concept::HaveReturnType => {
             let wanted: super::Keys = match &test.operand {
@@ -622,11 +698,13 @@ pub fn test<'a>(
         Concept::HavePrivateSetter => (setter_is(member, "private"), None),
         Concept::HavePrivateProtectedSetter => (setter_is(member, "private-protected"), None),
         Concept::AdhereToPlantUmlDiagram => {
-            let Operand::Diagram(path) = &test.operand else {
+            let Operand::Diagram(diagram) = &test.operand else {
                 return Ok(false);
             };
-            (crate::plantuml::adheres(e, object, path)?, None)
+            (crate::plantuml::adheres(e, object, diagram)?, None)
         }
+        // Every other concept is `ArchUnit`'s, and has been answered above.
+        _ => return Ok(test.negated),
     };
     Ok(if test.negated {
         negative.unwrap_or(!positive)
@@ -675,8 +753,13 @@ mod tests {
         // Beyond ASCII, case still folds: `NamingExtensions` compares with `ToLower`.
         assert!(eq_ignore_case("Écrire", "écrire"));
         assert!(!eq_ignore_case("Écrire", "ecrire"));
-        assert_eq!(generic_definition("Ns.Box`1<Ns.A>"), "Ns.Box`1");
-        assert_eq!(generic_definition("Ns.A"), "Ns.A");
+        let (cased, loose) = (Naming { has_case: true }, Naming { has_case: false });
+        assert!(loose.eq("Order", "order") && !cased.eq("Order", "order"));
+        assert!(loose.starts("Order", "or") && !cased.starts("Order", "or"));
+        assert!(loose.ends("Order", "ER") && !cased.ends("Order", "ER"));
+        assert!(loose.contains("Order", "RD") && !cased.contains("Order", "RD"));
+        assert!(cased.eq("Order", "Order") && cased.starts("Order", "Or"));
+        assert!(cased.ends("Order", "er") && cased.contains("Order", "rd"));
     }
 
     #[test]

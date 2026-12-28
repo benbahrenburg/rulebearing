@@ -414,6 +414,11 @@ const fn value_words(kind: ValueKind) -> &'static str {
         ValueKind::ArgumentValues => "a list of argument values",
         ValueKind::NamedArgumentValues => "`{ name: value }`",
         ValueKind::Diagram => "a `.puml` file",
+        ValueKind::Packages => "a package identifier (`..service..`) or a list",
+        ValueKind::Contained(_) => "a nested selector over the type's own members",
+        ValueKind::FieldAccess => "`{ type, name, field, mode: any \\| get \\| set }`",
+        ValueKind::TypeList => "a list of type names, in order",
+        ValueKind::Count => "`{ min, max }`",
     }
 }
 

@@ -3753,6 +3753,26 @@
         "line": 10,
         "column": 57
       }
+    ],
+    "accesses": [
+      {
+        "from": "System.Void PropertyMemberNamespace.ClassWithWriteOnlyProperty::.ctor()",
+        "to": "System.String PropertyMemberNamespace.ClassWithWriteOnlyProperty::_writeOnlyField",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssemblies/PropertyMemberAssembly/PropertyMemberAssemblyClasses.cs",
+        "line": 40,
+        "column": 5
+      },
+      {
+        "from": "System.Void PropertyMemberNamespace.ClassWithWriteOnlyProperty::set_WriteOnlyProperty(System.String)",
+        "to": "System.String PropertyMemberNamespace.ClassWithWriteOnlyProperty::_writeOnlyField",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssemblies/PropertyMemberAssembly/PropertyMemberAssemblyClasses.cs",
+        "line": 44,
+        "column": 16
+      }
     ]
   }
 }

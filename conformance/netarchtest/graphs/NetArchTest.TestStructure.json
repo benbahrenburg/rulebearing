@@ -27496,6 +27496,7 @@
             "value": "False"
           }
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "test/NetArchTest.TestStructure/CustomAttributes/Attributes/ClassCustomAttribute.cs"
       },
@@ -27517,6 +27518,7 @@
             "value": "False"
           }
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "test/NetArchTest.TestStructure/CustomAttributes/Attributes/InheritClassCustomAttribute.cs"
       },
@@ -27548,6 +27550,7 @@
             "value": "False"
           }
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "test/NetArchTest.TestStructure/Dependencies/Examples/AttributeDependency.cs",
         "line": 11
@@ -29401,6 +29404,126 @@
         "language": "dotnet",
         "file": "test/NetArchTest.TestStructure/Dependencies/Search/DependencyLocation/GenericMethodTypeArgumentOneOpenOneClosedTypeArgument.cs",
         "line": 17,
+        "column": 13
+      }
+    ],
+    "accesses": [
+      {
+        "from": "NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency& NetArchTest.TestStructure.Dependencies.Examples.Factory::Create()",
+        "to": "NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency NetArchTest.TestStructure.Dependencies.Examples.Factory::dependency",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Examples/Factory.cs",
+        "line": 17,
+        "column": 13
+      },
+      {
+        "from": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency>& NetArchTest.TestStructure.Dependencies.Examples.Factory::CreateGeneric()",
+        "to": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency> NetArchTest.TestStructure.Dependencies.Examples.Factory::dependencyGeneric",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Examples/Factory.cs",
+        "line": 28,
+        "column": 13
+      },
+      {
+        "from": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency>[]& NetArchTest.TestStructure.Dependencies.Examples.Factory::CreateArrayOfGenerics()",
+        "to": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency>[] NetArchTest.TestStructure.Dependencies.Examples.Factory::dependencyArrayOfGenerics",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Examples/Factory.cs",
+        "line": 32,
+        "column": 13
+      },
+      {
+        "from": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<System.Double>& NetArchTest.TestStructure.Dependencies.Examples.Factory::CreateGenericDouble()",
+        "to": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<System.Double> NetArchTest.TestStructure.Dependencies.Examples.Factory::dependencyGenericDouble",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Examples/Factory.cs",
+        "line": 23,
+        "column": 13
+      },
+      {
+        "from": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<System.Double>[]& NetArchTest.TestStructure.Dependencies.Examples.Factory::CreateArrayOfDoubles()",
+        "to": "NetArchTest.TestStructure.Dependencies.Examples.GenericClass`1<System.Double>[] NetArchTest.TestStructure.Dependencies.Examples.Factory::dependencyArrayOfDoubles",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Examples/Factory.cs",
+        "line": 36,
+        "column": 13
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.Dependencies.Examples.BaseCtorCall::.ctor()",
+        "to": "NetArchTest.TestStructure.Dependencies.Examples.Id NetArchTest.TestStructure.Dependencies.Examples.StaticType::SomeId",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Examples/BaseCtorCall.cs",
+        "line": 24,
+        "column": 13
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.AttributeOnEvent::add_foo(System.Action)",
+        "to": "System.Action NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.AttributeOnEvent::foo",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Search/DependencyLocation/AttributeOnEvent.cs"
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.AttributeOnEvent::remove_foo(System.Action)",
+        "to": "System.Action NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.AttributeOnEvent::foo",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Search/DependencyLocation/AttributeOnEvent.cs"
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.EventPublic::add_ExampleProperty(System.Action`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency>)",
+        "to": "System.Action`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency> NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.EventPublic::ExampleProperty",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Search/DependencyLocation/EventPublic.cs"
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.EventPublic::remove_ExampleProperty(System.Action`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency>)",
+        "to": "System.Action`1<NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency> NetArchTest.TestStructure.Dependencies.Search.DependencyLocation.EventPublic::ExampleProperty",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Search/DependencyLocation/EventPublic.cs"
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.Dependencies.Search.DependencyType.ConstStringFieldValue::.ctor()",
+        "to": "NetArchTest.TestStructure.Dependencies.Examples.ExampleDependency NetArchTest.TestStructure.Dependencies.Search.DependencyType.ConstStringFieldValue::dummy",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/Search/DependencyType/ConstStringFieldValue.cs",
+        "line": 9,
+        "column": 9
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.Dependencies.TypeOfSearch.Class_A::.ctor()",
+        "to": "System.String NetArchTest.TestStructure.Dependencies.TypeOfSearch.Class_A::stringField",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/Dependencies/TypeOfSearch/Classes.cs",
+        "line": 12,
+        "column": 9
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.FalsePositives.ClassMatchingExample::.ctor()",
+        "to": "NetArchTest.TestStructure.FalsePositives.NamespaceMatch.PatternMatchToo NetArchTest.TestStructure.FalsePositives.ClassMatchingExample::dependency",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/FalsePositives/ClassMatchingExample.cs",
+        "line": 9,
+        "column": 13
+      },
+      {
+        "from": "System.Void NetArchTest.TestStructure.FalsePositives.ImplementationExample::.ctor()",
+        "to": "NetArchTest.TestStructure.FalsePositives.NamespaceMatchToo.ExampleClass NetArchTest.TestStructure.FalsePositives.ImplementationExample::dependency",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "test/NetArchTest.TestStructure/FalsePositives/NamespaceMatchingExample.cs",
+        "line": 9,
         "column": 13
       }
     ]

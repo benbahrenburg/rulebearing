@@ -1,5 +1,70 @@
 {
   "code": {
+    "accesses": [
+      {
+        "column": 30,
+        "file": "src/Order.cs",
+        "from": "Sample.Customers.Customer Sample.Orders.Order::get_Owner()",
+        "language": "dotnet",
+        "line": 18,
+        "mode": "get",
+        "to": "Sample.Customers.Customer Sample.Orders.Order::_customer"
+      },
+      {
+        "column": 30,
+        "file": "src/Order.Lines.cs",
+        "from": "System.Collections.Generic.IEnumerable`1<Sample.Orders.Order/Line> Sample.Orders.Order::Positive()",
+        "language": "dotnet",
+        "line": 31,
+        "mode": "get",
+        "to": "System.Collections.Generic.List`1<Sample.Orders.Order/Line> Sample.Orders.Order::_lines"
+      },
+      {
+        "column": 9,
+        "file": "src/Order.Lines.cs",
+        "from": "System.Decimal Sample.Orders.Order::Total()",
+        "language": "dotnet",
+        "line": 20,
+        "mode": "get",
+        "to": "System.Collections.Generic.List`1<Sample.Orders.Order/Line> Sample.Orders.Order::_lines"
+      },
+      {
+        "column": 5,
+        "file": "src/Shared.cs",
+        "from": "System.Void Sample.Marker::.ctor()",
+        "language": "dotnet",
+        "line": 26,
+        "mode": "set",
+        "to": "System.Type Sample.Marker::Kind"
+      },
+      {
+        "column": 9,
+        "file": "src/Order.cs",
+        "from": "System.Void Sample.Orders.Order::.ctor(Sample.Customers.Customer)",
+        "language": "dotnet",
+        "line": 13,
+        "mode": "set",
+        "to": "Sample.Customers.Customer Sample.Orders.Order::_customer"
+      },
+      {
+        "column": 5,
+        "file": "src/Order.Lines.cs",
+        "from": "System.Void Sample.Orders.Order::.ctor(Sample.Customers.Customer)",
+        "language": "dotnet",
+        "line": 11,
+        "mode": "set",
+        "to": "System.Collections.Generic.List`1<Sample.Orders.Order/Line> Sample.Orders.Order::_lines"
+      },
+      {
+        "column": 9,
+        "file": "src/Order.Lines.cs",
+        "from": "System.Void Sample.Orders.Order::Add(Sample.Orders.Order/Line)",
+        "language": "dotnet",
+        "line": 15,
+        "mode": "get",
+        "to": "System.Collections.Generic.List`1<Sample.Orders.Order/Line> Sample.Orders.Order::_lines"
+      }
+    ],
     "attributes": [
       {
         "arguments": [
@@ -9,6 +74,7 @@
         "file": "src/Shared.cs",
         "language": "dotnet",
         "line": 12,
+        "meta": true,
         "target": "Sample.AuditAttribute"
       },
       {

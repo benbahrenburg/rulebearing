@@ -1,10 +1,10 @@
 //! Slice rules: types or modules grouped by a pattern, and the two conditions on the groups.
 //!
-//! - Source: [design § Slice rules](../../../docs/artifacts/design.md#slice-rules)
-//! - Coverage: [`ArchUnitNET` § Slices](../../../docs/artifacts/archunitnet-0.13.4-coverage.md#slices-sliceruledefinition)
-//! - Plan: [Wave 2, Step 6](../../../docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#26-step-6-slice-and-diagram-rules-2c)
-//! - Decision: [ADR-0034](../../../docs/adr/0034-slices-group-types-or-modules-and-segments.md)
-//! - Requirement: [FR-RULE-04](../../../docs/prd.md#fr-rule-04)
+//! - Source: [design § Slice rules](../../../../docs/artifacts/design.md#slice-rules)
+//! - Coverage: [`ArchUnitNET` § Slices](../../../../docs/artifacts/archunitnet-0.13.4-coverage.md#slices-sliceruledefinition)
+//! - Plan: [Wave 2, Step 6](../../../../docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#26-step-6-slice-and-diagram-rules-2c)
+//! - Decision: [ADR-0034](../../../../docs/adr/0034-slices-group-types-or-modules-and-segments.md)
+//! - Requirement: [FR-RULE-04](../../../../docs/prd.md#fr-rule-04)
 //! - Specification: `ArchUnitNET` 0.13.4 `Fluent/Slices/SliceRuleInitializer.cs` (`Matching`,
 //!   `MatchingWithPackages`, `AssignFunc`), `SlicesShould.cs`, `Domain/SliceIdentifier.cs`
 //!
@@ -26,9 +26,19 @@
 //! JavaScript and Python modules, joined by their imports (the capability table's slice unit):
 //! a TypeScript module by its path, a Python module by its dotted name.
 //!
-//! A slice rule's `graph` ([ADR-0038](../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md))
+//! A slice rule's `graph` ([ADR-0038](../../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md))
 //! takes module imports out before the slices are joined; an `ignore` entry that matches no
 //! import is reported as the rule's vacuous side `graph.ignore[<n>]`, unless `allowEmpty`.
+//!
+//! Java types are sliced as `ArchUnit` slices them (the capability table's slice pattern):
+//! `matching` is a package identifier, and the slice is every group it captures, joined by `:`.
+//! `definedBy` ([`roots`]) makes a slice of the package of a type and those below it, and
+//! `naming` names slices by what was captured.
+//!
+//! `respectAllowedDependencies` and `onlyDependThrough` ([`checks`]) are `ArchUnit`'s module
+//! rules. `ignoreDependency` takes dependencies out before any condition sees them; an entry
+//! that matches none is the vacuous side `ignoreDependency[<n>]`, and a name in
+//! `respectAllowedDependencies` that is no slice `respectAllowedDependencies.<name>`.
 //!
 //! `notDependOnEachOther` fails each slice with a dependency on another, listing the edges;
 //! `beFreeOfCycles` fails each cycle of the slice graph (Tarjan's strongly connected components of
@@ -36,12 +46,21 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use rb_config::capability::{SliceUnit, slice_unit};
+use rb_config::capability::{
+    ModuleProperty, NamespacePattern, Recorded, SliceUnit, namespace_pattern, records, slice_unit,
+};
 use rb_config::elements::{SliceCondition, SliceRule};
+use rb_config::slices::{AllowedSlices, ExposedTypes, SliceBy, SliceScope};
 use rb_model::Language;
 
-use crate::elements::{Architecture, ElementError};
+use crate::elements::{Architecture, ElementError, Evaluator};
 use crate::graph::view::View;
+
+mod checks;
+mod roots;
+
+use checks::SliceEdges;
+use roots::{Root, refuse};
 
 /// How a namespace is sliced.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -137,9 +156,11 @@ impl Assignment {
 /// One failing slice or cycle.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SliceFailure {
-    /// The condition that failed.
-    pub condition: SliceCondition,
-    /// The slice, or every slice of the cycle, sorted.
+    /// The key of the condition that failed.
+    pub condition: &'static str,
+    /// The slice; every slice of the cycle, sorted; or, for `respectAllowedDependencies` and
+    /// `onlyDependThrough`, the slice that depends and the one (or the type in none) it depends
+    /// on.
     pub slices: Vec<String>,
     /// The type edges that make it fail, `(from type, to type)`, sorted.
     pub edges: Vec<(String, String)>,
@@ -159,6 +180,9 @@ pub struct SliceOutcome {
     /// The `graph.ignore` entries, by index, that match no module import, when the rule does
     /// not allow it.
     pub unmatched_ignores: Vec<usize>,
+    /// The other parts of the rule that match nothing, by their place in it
+    /// (`ignoreDependency[0]`, `respectAllowedDependencies.orders`), when it does not allow it.
+    pub unmatched: Vec<String>,
 }
 
 /// Tarjan's strongly connected components over slice indexes, iterative: each frame of the
@@ -223,71 +247,6 @@ fn components(graph: &BTreeMap<usize, BTreeSet<usize>>, count: usize) -> Vec<Vec
     found
 }
 
-/// The slice edges with the member edges behind them, by `(from slice, to slice)` index.
-type SliceEdges = BTreeMap<(usize, usize), BTreeSet<(String, String)>>;
-
-/// Each condition's failures over the slice graph: for `notDependOnEachOther` one per slice with
-/// an outgoing edge (its edges read with one range of the ordered map), for `beFreeOfCycles` one
-/// per strongly connected component of two or more slices (the edges grouped by component in
-/// one pass). Sorted by slices, then condition.
-fn failures(names: &[&String], edges: &SliceEdges, should: &[SliceCondition]) -> Vec<SliceFailure> {
-    let mut failures = Vec::new();
-    for condition in should {
-        match condition {
-            SliceCondition::NotDependOnEachOther => {
-                for (i, name) in names.iter().enumerate() {
-                    let behind: BTreeSet<(String, String)> = edges
-                        .range((i, 0)..=(i, usize::MAX))
-                        .flat_map(|(_, e)| e.iter().cloned())
-                        .collect();
-                    if !behind.is_empty() {
-                        failures.push(SliceFailure {
-                            condition: *condition,
-                            slices: vec![(*name).clone()],
-                            edges: behind.into_iter().collect(),
-                        });
-                    }
-                }
-            }
-            SliceCondition::BeFreeOfCycles => {
-                let mut graph: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
-                for (from, to) in edges.keys() {
-                    graph.entry(*from).or_default().insert(*to);
-                }
-                let cycles: Vec<Vec<usize>> = components(&graph, names.len())
-                    .into_iter()
-                    .filter(|c| c.len() >= 2)
-                    .collect();
-                let mut group = vec![None; names.len()];
-                for (at, component) in cycles.iter().enumerate() {
-                    for &slice in component {
-                        group[slice] = Some(at);
-                    }
-                }
-                let mut behind: Vec<BTreeSet<(String, String)>> =
-                    vec![BTreeSet::new(); cycles.len()];
-                for ((from, to), e) in edges {
-                    let (Some(Some(a)), Some(Some(b))) = (group.get(*from), group.get(*to)) else {
-                        continue;
-                    };
-                    if a == b {
-                        behind[*a].extend(e.iter().cloned());
-                    }
-                }
-                for (component, behind) in cycles.iter().zip(behind) {
-                    failures.push(SliceFailure {
-                        condition: *condition,
-                        slices: component.iter().map(|i| names[*i].clone()).collect(),
-                        edges: behind.into_iter().collect(),
-                    });
-                }
-            }
-        }
-    }
-    failures.sort_by(|a, b| (&a.slices, a.condition as u8).cmp(&(&b.slices, b.condition as u8)));
-    failures
-}
-
 /// One thing a slice can hold: its identity, the text the pattern is matched against, the
 /// identities it depends on, and whether it is a .NET type.
 struct Member<'a> {
@@ -295,6 +254,7 @@ struct Member<'a> {
     text: &'a str,
     targets: Vec<&'a str>,
     is_type: bool,
+    language: Language,
 }
 
 /// What slices group, per language ([`slice_unit`]): the analysed types by namespace with their
@@ -305,26 +265,30 @@ fn members<'a>(
     separator: char,
     view: Option<&'a View>,
 ) -> Vec<Member<'a>> {
-    let by_types =
-        |language: Option<Language>| language.is_some_and(|l| slice_unit(l) == SliceUnit::Types);
     let mut members: Vec<Member<'a>> = architecture
         .types
         .values()
-        .filter(|t| t.referenced != Some(true) && by_types(Some(t.location.language)))
+        .filter(|t| {
+            t.referenced != Some(true) && slice_unit(t.location.language) == SliceUnit::Types
+        })
         .map(|t| Member {
             key: t.full_name.as_str(),
             text: t.namespace.as_deref().unwrap_or_default(),
             targets: t.dependencies.iter().map(|d| d.target.as_str()).collect(),
             is_type: true,
+            language: t.location.language,
         })
         .collect();
     for module in architecture.modules {
         let local = module.core_module != Some(true)
             && module.could_not_resolve != Some(true)
             && module.followable != Some(false);
-        if !local || by_types(module.language) || module.language.is_none() {
+        let Some(language) = module
+            .language
+            .filter(|l| local && slice_unit(*l) != SliceUnit::Types)
+        else {
             continue;
-        }
+        };
         let text = if separator == '/' {
             Some(module.source.as_str())
         } else {
@@ -354,6 +318,7 @@ fn members<'a>(
                     .map(|d| view.map_or(d.resolved.as_str(), |v| v.target(&d.resolved)))
                     .collect(),
                 is_type: false,
+                language,
             });
         }
     }
@@ -361,7 +326,7 @@ fn members<'a>(
 }
 
 /// The slices a pattern makes, for drawing them (the `plantuml` reporter,
-/// [Wave 3, Step 9](../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#22-steps-for-sub-wave-3b-the-remaining-reporters-and-the-sidecar)):
+/// [Wave 3, Step 9](../../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#22-steps-for-sub-wave-3b-the-remaining-reporters-and-the-sidecar)):
 /// what `ArchUnitNET`'s `Matching` or `MatchingWithPackages` gives `PlantUmlFileBuilder`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Slicing {
@@ -392,32 +357,25 @@ pub fn slicing(
     with_packages: bool,
     rule: &str,
 ) -> Result<Slicing, ElementError> {
-    let assignment = parse(pattern).map_err(|_| ElementError::Pattern {
-        rule: rule.to_owned(),
-        pattern: pattern.to_owned(),
-    })?;
+    let reading = Reading::new(pattern, rule)?;
     let asterisks = (!pattern.contains("(**)")).then(|| pattern.matches("(*)").count());
-    let prefix = assignment
-        .prefix
-        .strip_prefix(assignment.separator)
-        .unwrap_or(&assignment.prefix);
+    let written = reading
+        .rewritten
+        .as_ref()
+        .map(|a| a.prefix.as_str())
+        .unwrap_or_default();
+    let prefix = written.strip_prefix(reading.separator).unwrap_or(written);
     let mut found = Slicing {
         asterisks,
         namespace: with_packages.then(|| prefix.to_owned()),
-        separator: assignment.separator,
+        separator: reading.separator,
         ..Slicing::default()
     };
-    for member in members(architecture, assignment.separator, None) {
-        let assigned = assignment
-            .slice(member.text)
-            .map_err(|()| ElementError::Slice {
-                rule: rule.to_owned(),
-                object: member.key.to_owned(),
-                pattern: assignment.pattern.clone(),
-            })?;
-        let Some(slice) = assigned else {
+    for member in members(architecture, reading.separator, None) {
+        let Some(parts) = reading.parts(member.language, member.text, member.key, rule)? else {
             continue;
         };
+        let slice = parts.join(":");
         let name = if with_packages {
             format!("{prefix}{slice}")
         } else {
@@ -439,100 +397,459 @@ pub fn slicing(
     Ok(found)
 }
 
-/// The slice `text` falls in under `rule`: [`Assignment::slice`], then `segments`, `ignore` and
-/// `where`. `Ok(None)` when it falls in none; `key` names the object in an error.
-fn assign(
-    assignment: &Assignment,
-    rule: &SliceRule,
-    text: &str,
-    key: &str,
-) -> Result<Option<String>, ElementError> {
-    let assigned = assignment.slice(text).map_err(|()| ElementError::Slice {
-        rule: rule.name.clone(),
-        object: key.to_owned(),
-        pattern: assignment.pattern.clone(),
-    })?;
-    let Some(mut slice) = assigned else {
-        return Ok(None);
-    };
-    if let Some(n) = rule.segments {
-        let separator = assignment.separator.to_string();
-        slice = slice
-            .split(assignment.separator)
-            .take(n)
-            .collect::<Vec<_>>()
-            .join(&separator);
-    }
-    if rule.ignore.contains(&slice) {
-        return Ok(None);
-    }
-    if let Some(where_) = &rule.where_ {
-        if crate::patterns::get(where_).is_none() {
+/// A `matching` pattern as each language reads it ([`namespace_pattern`]).
+struct Reading {
+    pattern: String,
+    /// As `ArchUnitNET` rewrites it, when it accepts it.
+    rewritten: Option<Assignment>,
+    /// The regular expression of it as a package identifier, when it is one that captures.
+    identifier: Option<String>,
+    separator: char,
+}
+
+impl Reading {
+    /// Reads `pattern`.
+    ///
+    /// # Errors
+    /// [`ElementError::Pattern`] when no language could read it.
+    fn new(pattern: &str, rule: &str) -> Result<Self, ElementError> {
+        let rewritten = parse(pattern).ok();
+        let identifier = rb_model::package_identifier::to_regex(pattern)
+            .ok()
+            .filter(|_| pattern.contains('('));
+        if rewritten.is_none() && identifier.is_none() {
             return Err(ElementError::Pattern {
-                rule: rule.name.clone(),
-                pattern: where_.clone(),
+                rule: rule.to_owned(),
+                pattern: pattern.to_owned(),
             });
         }
-        if !crate::patterns::test(where_, &slice) {
-            return Ok(None);
+        Ok(Self {
+            separator: rewritten.as_ref().map_or('.', |a| a.separator),
+            pattern: pattern.to_owned(),
+            rewritten,
+            identifier,
+        })
+    }
+
+    /// What the pattern captures of `text`, which is the namespace, dotted name or path of `key`;
+    /// `Ok(None)` when it does not match.
+    fn parts(
+        &self,
+        language: Language,
+        text: &str,
+        key: &str,
+        rule: &str,
+    ) -> Result<Option<Vec<String>>, ElementError> {
+        let unreadable = || ElementError::Pattern {
+            rule: rule.to_owned(),
+            pattern: self.pattern.clone(),
+        };
+        match namespace_pattern(language) {
+            NamespacePattern::Rewritten => {
+                let assignment = self.rewritten.as_ref().ok_or_else(unreadable)?;
+                let slice = assignment.slice(text).map_err(|()| ElementError::Slice {
+                    rule: rule.to_owned(),
+                    object: key.to_owned(),
+                    pattern: assignment.pattern.clone(),
+                })?;
+                Ok(slice.map(|s| vec![s]))
+            }
+            // A pattern over paths is about another language's modules.
+            NamespacePattern::PackageIdentifier if self.separator == '/' => Ok(None),
+            NamespacePattern::PackageIdentifier => {
+                let regex = self.identifier.as_ref().ok_or_else(unreadable)?;
+                // The whole match comes first.
+                let mut groups = crate::patterns::groups(regex, text).into_iter();
+                Ok(groups.next().map(|_| groups.collect()))
+            }
         }
     }
-    Ok(Some(slice))
+}
+
+/// The name of the slice of `parts`: `naming` with each `$n` and `$@` replaced, or the parts
+/// joined by `:`.
+fn named(naming: Option<&str>, parts: &[String], rule: &str) -> Result<String, ElementError> {
+    let Some(naming) = naming else {
+        return Ok(parts.join(":"));
+    };
+    let mut out = String::new();
+    let mut rest = naming;
+    while let Some((before, after)) = rest.split_once('$') {
+        out.push_str(before);
+        if let Some(after) = after.strip_prefix('@') {
+            out.push_str(&parts.join(":"));
+            rest = after;
+            continue;
+        }
+        let digits = after.len() - after.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+        let (number, after) = after.split_at(digits);
+        let part = number
+            .parse::<usize>()
+            .ok()
+            .and_then(|n| n.checked_sub(1))
+            .and_then(|n| parts.get(n));
+        let Some(part) = part else {
+            return Err(refuse(
+                rule,
+                format!(
+                    "`naming` has `${number}`, but the slice has {} part(s): write `$1` to `${}`, or `$@` for all of them",
+                    parts.len(),
+                    parts.len()
+                ),
+            ));
+        };
+        out.push_str(part);
+        rest = after;
+    }
+    out.push_str(rest);
+    Ok(out)
+}
+
+/// Whether the slice `name` takes part: `ignore` leaves it out, `where` must match it.
+fn takes_part(rule: &SliceRule, name: &str) -> Result<bool, ElementError> {
+    if rule.ignore.iter().any(|i| i == name) {
+        return Ok(false);
+    }
+    let Some(where_) = &rule.where_ else {
+        return Ok(true);
+    };
+    if crate::patterns::get(where_).is_none() {
+        return Err(ElementError::Pattern {
+            rule: rule.name.clone(),
+            pattern: where_.clone(),
+        });
+    }
+    Ok(crate::patterns::test(where_, name))
+}
+
+/// The first `segments` segments of each part.
+fn cut(rule: &SliceRule, parts: Vec<String>, separator: char) -> Vec<String> {
+    let Some(n) = rule.segments else {
+        return parts;
+    };
+    parts
+        .into_iter()
+        .map(|part| {
+            part.split(separator)
+                .take(n)
+                .collect::<Vec<_>>()
+                .join(&separator.to_string())
+        })
+        .collect()
 }
 
 /// Whether `rule` slices by path (its `matching` has a `/`), so a module's path is what it
 /// cuts; otherwise it cuts namespaces and dotted module names.
 pub fn by_path(rule: &SliceRule) -> bool {
-    parse(&rule.matching).is_ok_and(|a| a.separator == '/')
+    rule.matching()
+        .is_some_and(|pattern| parse(pattern).is_ok_and(|a| a.separator == '/'))
 }
 
-/// The slice `name` (a module path, a namespace or a dotted module name) falls in under `rule`,
-/// exactly as [`evaluate`] assigns a member: `Ok(None)` when it falls in none. `changelog` uses it
-/// to tell an edge between two slices ([Wave 3, Step 13](../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#23-steps-for-sub-wave-3c-presets-lifecycle-fields-snapshot-and-changelog)).
+/// The slice `name` (a module path, a .NET namespace or a dotted module name) falls in under
+/// `rule`, exactly as [`evaluate`] assigns a member: `Ok(None)` when it falls in none, or when
+/// types define the slices. `changelog` uses it to tell an edge between two slices
+/// ([Wave 3, Step 13](../../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#23-steps-for-sub-wave-3c-presets-lifecycle-fields-snapshot-and-changelog)).
 ///
 /// # Errors
 /// [`ElementError::Pattern`] for a pattern `ArchUnitNET` would refuse, [`ElementError::Slice`]
 /// for a name the pattern cannot cut.
 pub fn slice_name(rule: &SliceRule, name: &str) -> Result<Option<String>, ElementError> {
-    let assignment = parse(&rule.matching).map_err(|_| ElementError::Pattern {
-        rule: rule.name.clone(),
-        pattern: rule.matching.clone(),
-    })?;
-    assign(&assignment, rule, name, name)
+    let Some(pattern) = rule.matching() else {
+        return Ok(None);
+    };
+    let reading = Reading::new(pattern, &rule.name)?;
+    let Some(parts) = reading.parts(Language::Typescript, name, name, &rule.name)? else {
+        return Ok(None);
+    };
+    let parts = cut(rule, parts, reading.separator);
+    let slice = named(rule.naming.as_deref(), &parts, &rule.name)?;
+    Ok(takes_part(rule, &slice)?.then_some(slice))
 }
 
-/// Evaluates one slice rule.
-///
-/// # Errors
-/// [`ElementError::Pattern`] for a `matching` or `where` pattern `ArchUnitNET` would refuse.
-pub fn evaluate(
-    architecture: &Architecture<'_>,
+/// The packages of what a dependency points at: a type's namespace, a module's namespaces.
+fn is_in_packages(architecture: &Architecture<'_>, target: &str, patterns: &[String]) -> bool {
+    let matches = |package: &str| patterns.iter().any(|p| crate::patterns::test(p, package));
+    match architecture.module_rows.get(target) {
+        Some(module) => module.namespaces.iter().flatten().any(|n| matches(n)),
+        None => matches(&crate::plantuml::namespace_of(architecture, target)),
+    }
+}
+
+/// The slice of each member, and the root that defines each slice.
+struct Placed<'a> {
+    slice_of: BTreeMap<&'a str, String>,
+    roots: BTreeMap<String, Root<'a>>,
+}
+
+/// Slices by `matching`.
+fn by_pattern<'a>(
     rule: &SliceRule,
-) -> Result<SliceOutcome, ElementError> {
-    let error = |_| ElementError::Pattern {
-        rule: rule.name.clone(),
-        pattern: rule.matching.clone(),
-    };
-    let assignment = parse(&rule.matching).map_err(error)?;
-    let mut slices: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    let mut slice_of: BTreeMap<&str, String> = BTreeMap::new();
-    let view = rule.graph.as_ref().map(View::new);
-    let members = members(architecture, assignment.separator, view.as_ref());
-    for member in &members {
-        let Some(slice) = assign(&assignment, rule, member.text, member.key)? else {
+    reading: &Reading,
+    members: &[Member<'a>],
+) -> Result<Placed<'a>, ElementError> {
+    let mut slice_of = BTreeMap::new();
+    let mut identities: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for member in members {
+        let Some(parts) = reading.parts(member.language, member.text, member.key, &rule.name)?
+        else {
             continue;
         };
-        if member.is_type && view.is_some() {
+        let parts = cut(rule, parts, reading.separator);
+        let name = named(rule.naming.as_deref(), &parts, &rule.name)?;
+        if !takes_part(rule, &name)? {
+            continue;
+        }
+        if member.is_type && rule.graph.is_some() {
             return Err(ElementError::SliceGraph {
                 rule: rule.name.clone(),
                 object: member.key.to_owned(),
             });
         }
-        slice_of.insert(member.key, slice.clone());
+        let identity = identities
+            .entry(name.clone())
+            .or_insert_with(|| parts.clone());
+        if *identity != parts {
+            return Err(refuse(
+                &rule.name,
+                format!(
+                    "`naming` gives the slices {identity:?} and {parts:?} one name, `{name}`; name every part that tells them apart"
+                ),
+            ));
+        }
+        slice_of.insert(member.key, name);
+    }
+    Ok(Placed {
+        slice_of,
+        roots: BTreeMap::new(),
+    })
+}
+
+/// Slices by `definedBy`.
+fn by_roots<'a>(
+    evaluator: &Evaluator<'_, 'a>,
+    rule: &SliceRule,
+    members: &[Member<'a>],
+) -> Result<Placed<'a>, ElementError> {
+    let (found, names) = match &rule.by {
+        SliceBy::Matching(_) => (Vec::new(), BTreeMap::new()),
+        SliceBy::Annotation { annotation, name } => {
+            let found = roots::annotated(evaluator, annotation)?;
+            let architecture = evaluator.architecture();
+            let names = roots::names(architecture, &rule.name, &found, annotation, name)?;
+            (found, names)
+        }
+        SliceBy::RootClasses(selector) => {
+            let found = roots::selected(evaluator, selector)?;
+            let names = found
+                .iter()
+                .map(|root| {
+                    let parts = [root.package.to_owned()];
+                    named(rule.naming.as_deref(), &parts, &rule.name)
+                        .map(|name| (root.ty.full_name.clone(), name))
+                })
+                .collect::<Result<_, _>>()?;
+            (found, names)
+        }
+    };
+    let mut by_name: BTreeMap<String, Root<'a>> = BTreeMap::new();
+    for root in found {
+        let Some(name) = names.get(&root.ty.full_name) else {
+            continue;
+        };
+        if let Some(other) = by_name.get(name) {
+            return Err(refuse(
+                &rule.name,
+                format!(
+                    "`{}` and `{}` both define a slice named `{name}`; give each its own name",
+                    other.ty.full_name, root.ty.full_name
+                ),
+            ));
+        }
+        by_name.insert(name.clone(), root);
+    }
+    let mut roots = BTreeMap::new();
+    for (name, root) in by_name {
+        if takes_part(rule, &name)? {
+            roots.insert(name, root);
+        }
+    }
+    let slice_of = members
+        .iter()
+        .filter(|m| m.is_type)
+        .filter_map(|m| {
+            roots
+                .iter()
+                .find(|(_, root)| root.holds(m.text, m.language))
+                .map(|(name, _)| (m.key, name.clone()))
+        })
+        .collect();
+    Ok(Placed { slice_of, roots })
+}
+
+/// Refuses a rule that reads the packages of modules of a language that has none.
+fn check_packages(
+    rule: &SliceRule,
+    members: &[Member<'_>],
+    placed: &Placed<'_>,
+) -> Result<(), ElementError> {
+    let reads = matches!(rule.considering, SliceScope::Packages(_))
+        || rule.should.iter().any(|c| {
+            matches!(
+                c,
+                SliceCondition::OnlyDependThrough(ExposedTypes::Packages(_))
+            )
+        });
+    if !reads {
+        return Ok(());
+    }
+    for member in members
+        .iter()
+        .filter(|m| placed.slice_of.contains_key(m.key))
+    {
+        if let Recorded::No(why) = records(member.language, ModuleProperty::Namespaces) {
+            return Err(ElementError::Unanswerable {
+                rule: rule.name.clone(),
+                key: "packages".into(),
+                language: member.language.as_str().to_owned(),
+                why: why.to_owned(),
+            });
+        }
+    }
+    Ok(())
+}
+
+/// The dependencies of the sliced members.
+#[derive(Default)]
+struct Joined {
+    /// Between two slices.
+    edges: SliceEdges,
+    /// On what is in no slice, when the rule judges it: `(slice, origin, target)`.
+    outside: BTreeSet<(String, String, String)>,
+    /// The `ignoreDependency` entries, by index, that took one out.
+    ignored: BTreeSet<usize>,
+}
+
+fn join(
+    architecture: &Architecture<'_>,
+    rule: &SliceRule,
+    members: &[Member<'_>],
+    slice_of: &BTreeMap<&str, String>,
+    index: &BTreeMap<&str, usize>,
+) -> Result<Joined, ElementError> {
+    let packages = match &rule.considering {
+        SliceScope::Packages(identifiers) => {
+            let identifiers = identifiers.as_slice().iter().map(String::as_str);
+            checks::patterns(&rule.name, identifiers)?
+        }
+        SliceScope::Slices | SliceScope::All => Vec::new(),
+    };
+    let mut joined = Joined::default();
+    for member in members {
+        let Some(from) = slice_of.get(member.key) else {
+            continue;
+        };
+        for target in &member.targets {
+            let excepted: Vec<usize> = rule
+                .ignore_dependency
+                .iter()
+                .enumerate()
+                .filter(|(_, entry)| crate::graph::types::excepts(entry, member.key, target))
+                .map(|(at, _)| at)
+                .collect();
+            if !excepted.is_empty() {
+                joined.ignored.extend(excepted);
+                continue;
+            }
+            match slice_of.get(target) {
+                Some(to) if to == from => {}
+                Some(to) => {
+                    joined
+                        .edges
+                        .entry((index[from.as_str()], index[to.as_str()]))
+                        .or_default()
+                        .insert((member.key.to_owned(), (*target).to_owned()));
+                }
+                None if match &rule.considering {
+                    SliceScope::Slices => false,
+                    SliceScope::All => true,
+                    SliceScope::Packages(_) => is_in_packages(architecture, target, &packages),
+                } =>
+                {
+                    joined.outside.insert((
+                        from.clone(),
+                        member.key.to_owned(),
+                        (*target).to_owned(),
+                    ));
+                }
+                None => {}
+            }
+        }
+    }
+    Ok(joined)
+}
+
+/// The parts of `rule` that match nothing, by their place in it.
+fn unmatched(
+    rule: &SliceRule,
+    slices: &BTreeMap<String, BTreeSet<String>>,
+    ignored: &BTreeSet<usize>,
+) -> Vec<String> {
+    let mut found: Vec<String> = (0..rule.ignore_dependency.len())
+        .filter(|at| !ignored.contains(at))
+        .map(|at| format!("ignoreDependency[{at}]"))
+        .collect();
+    let named: BTreeSet<&String> = rule
+        .should
+        .iter()
+        .filter_map(|condition| match condition {
+            SliceCondition::RespectAllowedDependencies(AllowedSlices::Listed(allowed)) => {
+                Some(allowed)
+            }
+            _ => None,
+        })
+        .flat_map(|allowed| {
+            allowed
+                .iter()
+                .flat_map(|(k, v)| std::iter::once(k).chain(v))
+        })
+        .collect();
+    found.extend(
+        named
+            .into_iter()
+            .filter(|name| !slices.contains_key(*name))
+            .map(|name| format!("respectAllowedDependencies.{name}")),
+    );
+    found
+}
+
+/// Evaluates one slice rule.
+///
+/// # Errors
+/// [`ElementError::Pattern`] for a `matching` or `where` pattern `ArchUnitNET` would refuse,
+/// [`ElementError::SliceDefinition`] for slices that cannot be told apart or named.
+pub fn evaluate(
+    architecture: &Architecture<'_>,
+    rule: &SliceRule,
+) -> Result<SliceOutcome, ElementError> {
+    let evaluator = Evaluator::new(architecture, &rule.name);
+    let view = rule.graph.as_ref().map(View::new);
+    let (members, placed) = if let Some(pattern) = rule.matching() {
+        let reading = Reading::new(pattern, &rule.name)?;
+        let members = members(architecture, reading.separator, view.as_ref());
+        let placed = by_pattern(rule, &reading, &members)?;
+        (members, placed)
+    } else {
+        let members = members(architecture, '.', None);
+        let placed = by_roots(&evaluator, rule, &members)?;
+        (members, placed)
+    };
+    check_packages(rule, &members, &placed)?;
+    let mut slices: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (member, slice) in &placed.slice_of {
         slices
-            .entry(slice)
+            .entry(slice.clone())
             .or_default()
-            .insert(member.key.to_owned());
+            .insert((*member).to_owned());
     }
     let names: Vec<&String> = slices.keys().collect();
     let index: BTreeMap<&str, usize> = names
@@ -540,24 +857,15 @@ pub fn evaluate(
         .enumerate()
         .map(|(i, n)| (n.as_str(), i))
         .collect();
-    // Slice edges with the member edges behind them.
-    let mut edges: SliceEdges = BTreeMap::new();
-    for member in &members {
-        let Some(from_slice) = slice_of.get(member.key) else {
-            continue;
-        };
-        for target in &member.targets {
-            if let Some(to_slice) = slice_of.get(target)
-                && to_slice != from_slice
-            {
-                edges
-                    .entry((index[from_slice.as_str()], index[to_slice.as_str()]))
-                    .or_default()
-                    .insert((member.key.to_owned(), (*target).to_owned()));
-            }
-        }
-    }
-    let failures = failures(&names, &edges, &rule.should);
+    let joined = join(architecture, rule, &members, &placed.slice_of, &index)?;
+    let checks = checks::resolve(&evaluator, rule, &placed.roots)?;
+    let failures = checks::failures(
+        architecture,
+        &names,
+        &joined.edges,
+        &joined.outside,
+        &checks,
+    );
     let unmatched_ignores = match &view {
         Some(view) if !rule.allow_empty => {
             view.unmatched(architecture.modules.iter().flat_map(|m| {
@@ -571,6 +879,11 @@ pub fn evaluate(
     Ok(SliceOutcome {
         rule: rule.name.clone(),
         unmatched_ignores,
+        unmatched: if rule.allow_empty {
+            Vec::new()
+        } else {
+            unmatched(rule, &slices, &joined.ignored)
+        },
         vacuous: slices.is_empty() && !rule.allow_empty,
         slices,
         failures,
@@ -579,6 +892,7 @@ pub fn evaluate(
 
 #[cfg(test)]
 mod tests {
+    use super::checks::{Check, failures};
     use super::*;
 
     /// A .NET type in `S.A` and one referenced in `S.B`, a TypeScript type (which slices by its
@@ -898,12 +1212,12 @@ mod tests {
     fn failures_by_scan(
         names: &[&String],
         edges: &SliceEdges,
-        should: &[SliceCondition],
+        checks: &[Check],
     ) -> Vec<SliceFailure> {
         let mut failures = Vec::new();
-        for condition in should {
-            match condition {
-                SliceCondition::NotDependOnEachOther => {
+        for check in checks {
+            match check {
+                Check::NotDependOnEachOther => {
                     for (i, name) in names.iter().enumerate() {
                         let behind: BTreeSet<(String, String)> = edges
                             .iter()
@@ -912,14 +1226,14 @@ mod tests {
                             .collect();
                         if !behind.is_empty() {
                             failures.push(SliceFailure {
-                                condition: *condition,
+                                condition: "notDependOnEachOther",
                                 slices: vec![(*name).clone()],
                                 edges: behind.into_iter().collect(),
                             });
                         }
                     }
                 }
-                SliceCondition::BeFreeOfCycles => {
+                Check::BeFreeOfCycles => {
                     let mut graph: BTreeMap<usize, BTreeSet<usize>> = BTreeMap::new();
                     for (from, to) in edges.keys() {
                         graph.entry(*from).or_default().insert(*to);
@@ -937,16 +1251,19 @@ mod tests {
                             .flat_map(|(_, e)| e.iter().cloned())
                             .collect();
                         failures.push(SliceFailure {
-                            condition: *condition,
+                            condition: "beFreeOfCycles",
                             slices: component.iter().map(|i| names[*i].clone()).collect(),
                             edges: behind.into_iter().collect(),
                         });
                     }
                 }
+                Check::Allowed(_) | Check::Exposed(_) => {}
             }
         }
-        failures
-            .sort_by(|a, b| (&a.slices, a.condition as u8).cmp(&(&b.slices, b.condition as u8)));
+        failures.sort_by(|a, b| {
+            (&a.slices, a.condition == "beFreeOfCycles")
+                .cmp(&(&b.slices, b.condition == "beFreeOfCycles"))
+        });
         failures
     }
 
@@ -971,9 +1288,10 @@ mod tests {
                 }
             }
             proptest::prop_assert_eq!(components(&graph, count), components_recursive(&graph, count));
-            let both = [SliceCondition::NotDependOnEachOther, SliceCondition::BeFreeOfCycles];
+            let nothing = rb_model::GraphDocument::default();
+            let both = [Check::NotDependOnEachOther, Check::BeFreeOfCycles];
             proptest::prop_assert_eq!(
-                failures(&refs, &edges, &both),
+                failures(&Architecture::new(&nothing), &refs, &edges, &BTreeSet::new(), &both),
                 failures_by_scan(&refs, &edges, &both)
             );
         }

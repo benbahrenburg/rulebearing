@@ -1,5 +1,5 @@
 dropped 4 item(s) dependency-cruiser cannot hold:
-  rules.layers, rules.independence: expanded into forbidden rules
+  rules.layers, rules.onion, rules.independence: expanded into forbidden rules
   forbidden[clean:2-to-1].fix: a Rulebearing rule field
   forbidden[clean:3-to-1].fix: a Rulebearing rule field
   forbidden[clean:3-to-2].fix: a Rulebearing rule field

@@ -3,9 +3,10 @@
 # test may need a JDK; the javap listings beside them are what the class-file reader is checked
 # against.
 #
-#   tools/build-fixtures.sh <version>=<JAVA_HOME>...    # 21 builds the shop; each builds Forms
+#   tools/build-fixtures.sh <version>=<JAVA_HOME>...    # each builds Forms; 21 builds the shop,
+#                                                       # 21 and 25 the coding-rules preset's fixture
 #
-# Plan 0006, Steps 2 and 3.
+# Plan 0006, Steps 2, 3 and 6.
 set -euo pipefail
 
 fixtures=$(cd "$(dirname "$0")/../tests/fixtures" && pwd)
@@ -14,16 +15,18 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 home=""
+newest=""
 for pair in "$@"; do
   version=${pair%%=*}
   java=${pair#*=}
   if [[ "$version" == 21 ]]; then home=$java; fi
+  if [[ "$version" == 25 ]]; then newest=$java; fi
   out="$fixtures/forms/$version"
   mkdir -p "$out"
   "$java/bin/javac" -g:source,lines -d "$out" "$fixtures/Forms.java"
   "$java/bin/javap" -c -p -s -cp "$out" Forms "Forms\$Reader" > "$out/Forms.javap"
 done
-[[ -n "$home" ]] || { echo "usage: $0 21=<JAVA_HOME> [<version>=<JAVA_HOME>...]" >&2; exit 2; }
+[[ -n "$home" && -n "$newest" ]] || { echo "usage: $0 21=<JAVA_HOME> 25=<JAVA_HOME> [<version>=<JAVA_HOME>...]" >&2; exit 2; }
 
 compile() { # <out> <class path> <flags> <source folder>
   local out=$1 path=$2 flags=$3 source=$4
@@ -51,3 +54,10 @@ data = open(source, "rb").read()
 assert data.count(java) == 1
 open(target, "wb").write(data.replace(java, kotlin))
 PY
+
+# The preset rulebearing:java-coding-rules (crates/rb-cli/tests/java_coding_rules.rs).
+rules="$fixtures/../../../rb-cli/tests/fixtures/java-coding-rules"
+compile "$work/annotations" "" -g "$rules/vendor"
+compile "$rules/out/classes" "$work/annotations" -g "$rules/src/main/java"
+"$newest/bin/javac" --release 25 -proc:none -g -d "$rules/out/classes" \
+  "$rules/src/main/java25/com/shop/streams/PrintsWithIo.java"

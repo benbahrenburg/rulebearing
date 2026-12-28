@@ -29,7 +29,7 @@ use std::collections::{HashMap, HashSet};
 
 use chrono::NaiveDate;
 use rayon::prelude::*;
-use rb_config::model::{DependencyRules, Family, Rules};
+use rb_config::model::{DependencyRules, Family, GraphFilter, Rules};
 use rb_config::{Config, Rule, decision_token};
 use rb_model::options::Patterns;
 use rb_model::violation_id::violation_id;
@@ -545,6 +545,17 @@ fn stats_and_liveness(
                     ));
                 }
             }
+            if let Some(filter) = rule.graph.as_ref().filter(|g| !g.ignore_types.is_empty())
+                && liveness
+                && !rule.meta.allow_empty
+            {
+                for at in facts.type_edges().unmatched(&filter.ignore_types) {
+                    vacuous.push(VacuousRule::new(
+                        name.clone(),
+                        format!("graph.ignoreTypes[{at}]"),
+                    ));
+                }
+            }
             stats.push(RuleStats {
                 name,
                 family,
@@ -641,6 +652,29 @@ fn merge(target: &mut Value, verdict: Value) {
     }
 }
 
+/// The facts the rules read; none when no rule reads any, since reading them takes a walk.
+fn facts_for(
+    rules: &DependencyRules,
+    document: &GraphDocument,
+) -> Result<ModuleFacts, EngineError> {
+    let narrowed = |reads: fn(&GraphFilter) -> bool| {
+        rules
+            .forbidden
+            .iter()
+            .filter_map(|r| r.graph.as_ref())
+            .any(reads)
+    };
+    let mut facts = ModuleFacts::default();
+    if uses_cross_language(rules) || narrowed(|g| g.packages.is_some()) {
+        crate::matchers::refuse_unrecorded(rules, &document.modules)?;
+        facts = ModuleFacts::new(&document.modules, document.code.as_ref());
+    }
+    if narrowed(|g| !g.ignore_types.is_empty()) {
+        facts = facts.with_type_edges(&document.modules, document.code.as_ref());
+    }
+    Ok(facts)
+}
+
 /// Runs the whole analysis.
 ///
 /// # Errors
@@ -665,12 +699,7 @@ pub fn evaluate(
     let families = !config.rules.elements.is_empty()
         || !config.rules.slices.is_empty()
         || !config.rules.diagrams.is_empty();
-    let facts = if uses_cross_language(rules) {
-        crate::matchers::refuse_unrecorded(rules, &document.modules)?;
-        ModuleFacts::new(&document.modules, document.code.as_ref())
-    } else {
-        ModuleFacts::default()
-    };
+    let facts = facts_for(rules, &document)?;
     let element_input = families.then(|| GraphDocument {
         modules: document.modules.clone(),
         code: document.code.clone(),

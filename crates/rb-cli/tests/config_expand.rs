@@ -8,7 +8,10 @@
 //! - Requirement: [FR-CFG-05](../../../docs/prd.md#fr-cfg-05)
 //!
 //! The input is `tests/config-expand/rulebearing.yaml`, the expected output
-//! `tests/config-expand/expanded.yaml` (YAML) and `expanded.json` (`--json`). Regenerate them
+//! `tests/config-expand/expanded.yaml` (YAML) and `expanded.json` (`--json`). `architectures.yaml`
+//! and `architectures-expanded.yaml` do the same for every form of the layered shorthands
+//! ([plan 0006, Step 6](../../../docs/plans/pending/0006-java-archunit.md#step-6-layered-onion-modules-plantuml-considering-the-coding-rules-preset-6c),
+//! [ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)). Regenerate them
 //! deliberately with `RB_UPDATE_SNAPSHOTS=1 cargo test -p rb-cli --test config_expand`.
 
 use std::error::Error;
@@ -20,12 +23,13 @@ const BIN: &str = env!("CARGO_BIN_EXE_rulebearing");
 #[test]
 fn config_expand_matches_the_fixture() -> Result<(), Box<dyn Error>> {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/config-expand");
-    for (flags, file) in [
-        (&[][..], "expanded.yaml"),
-        (&["--json"][..], "expanded.json"),
+    for (input, flags, file) in [
+        ("rulebearing.yaml", &[][..], "expanded.yaml"),
+        ("rulebearing.yaml", &["--json"][..], "expanded.json"),
+        ("architectures.yaml", &[][..], "architectures-expanded.yaml"),
     ] {
         let output = Command::new(BIN)
-            .args(["config", "expand", "rulebearing.yaml"])
+            .args(["config", "expand", input])
             .args(flags)
             .current_dir(&dir)
             .output()?;
@@ -37,7 +41,7 @@ fn config_expand_matches_the_fixture() -> Result<(), Box<dyn Error>> {
         );
         let actual = String::from_utf8(output.stdout)?;
         let again = Command::new(BIN)
-            .args(["config", "expand", "rulebearing.yaml"])
+            .args(["config", "expand", input])
             .args(flags)
             .current_dir(&dir)
             .output()?;

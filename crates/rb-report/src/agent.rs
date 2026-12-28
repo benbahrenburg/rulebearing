@@ -10,7 +10,7 @@
 //! Each violation carries `cost`: `edgesToMove` (one for a dependency, the steps of the cycle or
 //! the reachability path, zero for a module finding) plus `targetFanIn` (how many modules depend on
 //! the target), summed into `score`. Violations are ordered by `score`, then `from` and `to`; rules
-//! by their cheapest violation, then name. `maxFindings` caps each rule's shown violations; `count`
+//! by their cheapest violation, then `priority`, then name. `maxFindings` caps each rule's shown violations; `count`
 //! keeps the total and `budget.truncated` says whether anything was cut.
 //!
 //! When a language was read in source mode (`summary.inspected.<language>.mode` is `source`),
@@ -32,7 +32,7 @@ use std::collections::HashMap;
 
 use serde_json::{Map, Value, json};
 
-use crate::{Edges, Rendered, find_rule, severity, text};
+use crate::{Edges, Rendered, find_rule, priority, severity, text};
 
 /// The default number of violations shown per rule.
 pub const DEFAULT_MAX_FINDINGS: usize = 5;
@@ -174,7 +174,10 @@ pub fn render(result: &Value, max_findings: usize) -> Rendered {
     }
     groups.sort_by(|(na, _, a), (nb, _, b)| {
         let min = |l: &Vec<Weighed>| l.first().map_or(u64::MAX, |(s, _, _, _)| *s);
-        min(a).cmp(&min(b)).then_with(|| na.cmp(nb))
+        min(a)
+            .cmp(&min(b))
+            .then_with(|| priority(rule_set, na).cmp(&priority(rule_set, nb)))
+            .then_with(|| na.cmp(nb))
     });
     let mut truncated = false;
     let rules: Vec<Value> = groups
@@ -309,6 +312,38 @@ mod tests {
         assert!(
             report.get("approximate").is_none(),
             "compiled mode has no header"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn priority_orders_rules_that_cost_the_same() -> Result<(), serde_json::Error> {
+        let violation = |rule: &str, kind: &str| json!({ "type": kind, "from": "a", "to": "b", "rule": { "name": rule, "severity": "error" } });
+        let result = json!({ "summary": {
+            "violations": [
+                violation("a-low", "module"), violation("b-none", "module"),
+                violation("c-medium", "module"), violation("d-high", "module"),
+                violation("e-high-dearer", "dependency"),
+            ],
+            "ruleSetUsed": {
+                "forbidden": [
+                    { "name": "a-low", "priority": "low" }, { "name": "b-none" },
+                    { "name": "c-medium", "priority": "medium" },
+                    { "name": "e-high-dearer", "priority": "high" },
+                ],
+                "elements": [{ "name": "d-high", "priority": "high" }],
+            }
+        } });
+        let report: Value = serde_json::from_str(&render(&result, 1).output)?;
+        let names: Vec<&str> = report["rules"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| r["name"].as_str())
+            .collect();
+        assert_eq!(
+            names,
+            ["d-high", "b-none", "c-medium", "a-low", "e-high-dearer"]
         );
         Ok(())
     }

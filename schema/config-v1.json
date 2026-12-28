@@ -194,6 +194,34 @@
       },
       "type": "object"
     },
+    "Considering": {
+      "description": "Which dependencies a layering judges.",
+      "oneOf": [
+        {
+          "const": "all",
+          "description": "Every dependency, those from and to code in no layer and to libraries included.",
+          "type": "string"
+        },
+        {
+          "const": "layers",
+          "description": "Those between two of the layers.",
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Those whose two ends are in packages these package identifiers name.",
+          "properties": {
+            "packages": {
+              "$ref": "#/$defs/Patterns"
+            }
+          },
+          "required": [
+            "packages"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "Define": {
       "additionalProperties": false,
       "description": "`defines.<name>`: a value read from a JSON file\n([FR-CFG-04](../../../docs/prd.md#fr-cfg-04)).",
@@ -469,9 +497,77 @@
       "type": "object"
     },
     "ElementCondition": {
-      "description": "One of `ArchUnitNET`'s conditions (`Should()`), or `all`, `any`, `not` around more. The loader rejects any other key and names the nearest one, and an empty expression (only an empty `select.where` means \"no filter\"); `...That` forms (`dependOnAnyTypesThat`) take a nested selector.",
+      "description": "One of `ArchUnitNET`'s or `ArchUnit`'s conditions (`Should()`), or `all`, `any`, `not` around more. The loader rejects any other key and names the nearest one, and an empty expression (only an empty `select.where` means \"no filter\"); `...That` forms (`dependOnAnyTypesThat`) take a nested selector.",
       "minProperties": 1,
       "properties": {
+        "accessAny": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "accessField": {
+          "additionalProperties": false,
+          "description": "`accessField`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "minProperties": 1,
+          "properties": {
+            "field": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            },
+            "mode": {
+              "description": "Default `any`.",
+              "enum": [
+                "any",
+                "get",
+                "set"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
         "adhereToPlantUmlDiagram": {
           "description": "`adhereToPlantUmlDiagram`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
           "type": "string"
@@ -513,6 +609,48 @@
           "description": "`abstract`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: an `ABC` base or an `@abstractmethod`. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
         },
+        "beAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessedBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "beAnnotations": {
+          "description": "`annotations`. .NET: attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "beAnonymousClasses": {
+          "description": "`anonymousClasses`. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "beAssignableFrom": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`assignableFrom`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
         "beAssignableTo": {
           "anyOf": [
             {
@@ -547,6 +685,10 @@
           ],
           "description": "`calledBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "beCodeUnits": {
+          "description": "`codeUnits`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "beConstructor": {
           "description": "`constructor`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
@@ -580,9 +722,42 @@
           "description": "`immutable`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `readonly` fields and get-only accessors. JavaScript: reads `readonly` fields and get-only accessors. Python: `@dataclass(frozen=True)`. Java: every field is `final`.",
           "type": "boolean"
         },
+        "beInnerClasses": {
+          "description": "`innerClasses`. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "beInterfaces": {
+          "description": "`interfaces`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (the language has no interfaces; a protocol is a class): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "beInternal": {
           "description": "`internal`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `export`: an exported declaration is public, any other internal to its module. JavaScript: reads `export`: an exported declaration is public, any other internal to its module. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
+        },
+        "beLocalClasses": {
+          "description": "`localClasses`. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "beMemberClasses": {
+          "description": "`memberClasses`. .NET: a nested type. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: a class defined in a class body. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "beMetaAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`metaAnnotatedWith`. .NET: reads the attributes on attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "beNested": {
           "description": "`nested`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
@@ -607,6 +782,10 @@
         },
         "beNoConstructor": {
           "description": "`constructor`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "bePackagePrivate": {
+          "description": "`packagePrivate`. .NET: unanswerable (`internal` is visible in the assembly, not in the namespace): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
         },
         "bePrivate": {
@@ -649,6 +828,10 @@
           "description": "`structs`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "beTopLevelClasses": {
+          "description": "`topLevelClasses`. .NET: answered as `ArchUnitNET` defines it. TypeScript: a type that is not nested. JavaScript: a type that is not nested. Python: a class that is not nested. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "beValueTypes": {
           "description": "`valueTypes`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
@@ -656,6 +839,23 @@
         "beVirtual": {
           "description": "`virtual`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Python: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Java: a method that is not `final`, `static` or `private`.",
           "type": "boolean"
+        },
+        "belongToAnyOf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`belongToAnyOf`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "callAny": {
           "anyOf": [
@@ -674,6 +874,176 @@
           ],
           "description": "`callAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "callOwnMethodsAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethodsAnnotatedWith`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "containAnyCodeUnitsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyCodeUnits`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyConstructorsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyConstructors`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyFieldsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyFields`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `field`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyMembersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMembers`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `member`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyMethodsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMethods`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyStaticInitializersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyStaticInitializers`. .NET: static constructors. TypeScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no static initialisers): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containNumberOfElements": {
+          "additionalProperties": false,
+          "description": "`containNumberOfElements`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "minProperties": 1,
+          "properties": {
+            "max": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "min": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "declareThrows": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`declareThrows`. .NET: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "dependOnAny": {
           "anyOf": [
             {
@@ -690,6 +1060,10 @@
             }
           ],
           "description": "`dependOnAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "dependOnUpperPackages": {
+          "description": "`dependOnUpperPackages`. .NET: a package is a namespace. TypeScript: a package is a folder. JavaScript: a package is a folder. Python: a package is a folder. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
         },
         "exist": {
           "description": "`exist`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
@@ -988,6 +1362,20 @@
           ],
           "description": "`haveMethodMemberWithName`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
+        "haveModifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveModifier`. .NET: `static`, `abstract`, the access modifiers, and `final` as `sealed` on a type and `readonly` on a field; any other name is refused. TypeScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. JavaScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. Python: `static` and `abstract`; any other name is refused. Java: answered as `ArchUnitNET` defines it."
+        },
         "haveName": {
           "anyOf": [
             {
@@ -1055,6 +1443,28 @@
         "haveNoSetter": {
           "description": "`haveSetter`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: `@property` and `@name.setter`. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
+        },
+        "haveOnlyFinalFields": {
+          "description": "`haveOnlyFinalFields`. .NET: every field is `readonly`. TypeScript: every field is `readonly`. JavaScript: every field is `readonly`. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "haveOnlyPrivateConstructors": {
+          "description": "`haveOnlyPrivateConstructors`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (`__init__` is never private): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "haveParameterTypes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveParameterTypes`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "havePrivateGetter": {
           "description": "`havePrivateGetter`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
@@ -1131,6 +1541,23 @@
           "description": "`haveSetter`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: `@property` and `@name.setter`. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "haveType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`haveType`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "implementAny": {
           "anyOf": [
             {
@@ -1190,6 +1617,74 @@
           ],
           "description": "The item does not hold."
         },
+        "notAccessAny": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notAccessField": {
+          "additionalProperties": false,
+          "description": "`accessField`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "minProperties": 1,
+          "properties": {
+            "field": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            },
+            "mode": {
+              "description": "Default `any`.",
+              "enum": [
+                "any",
+                "get",
+                "set"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
         "notAdhereToPlantUmlDiagram": {
           "description": "`adhereToPlantUmlDiagram`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
           "type": "string"
@@ -1214,6 +1709,48 @@
         "notBeAbstract": {
           "description": "`abstract`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: an `ABC` base or an `@abstractmethod`. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
+        },
+        "notBeAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessedBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notBeAnnotations": {
+          "description": "`annotations`, negated. .NET: attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "notBeAnonymousClasses": {
+          "description": "`anonymousClasses`, negated. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "notBeAssignableFrom": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`assignableFrom`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "notBeAssignableTo": {
           "anyOf": [
@@ -1249,6 +1786,10 @@
           ],
           "description": "`calledBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "notBeCodeUnits": {
+          "description": "`codeUnits`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "notBeConstructor": {
           "description": "`constructor`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
@@ -1282,9 +1823,42 @@
           "description": "`immutable`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `readonly` fields and get-only accessors. JavaScript: reads `readonly` fields and get-only accessors. Python: `@dataclass(frozen=True)`. Java: every field is `final`.",
           "type": "boolean"
         },
+        "notBeInnerClasses": {
+          "description": "`innerClasses`, negated. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "notBeInterfaces": {
+          "description": "`interfaces`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (the language has no interfaces; a protocol is a class): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "notBeInternal": {
           "description": "`internal`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `export`: an exported declaration is public, any other internal to its module. JavaScript: reads `export`: an exported declaration is public, any other internal to its module. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
+        },
+        "notBeLocalClasses": {
+          "description": "`localClasses`, negated. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "notBeMemberClasses": {
+          "description": "`memberClasses`, negated. .NET: a nested type. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: a class defined in a class body. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "notBeMetaAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`metaAnnotatedWith`, negated. .NET: reads the attributes on attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "notBeNested": {
           "description": "`nested`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
@@ -1306,6 +1880,10 @@
             }
           ],
           "description": "`nestedIn`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notBePackagePrivate": {
+          "description": "`packagePrivate`, negated. .NET: unanswerable (`internal` is visible in the assembly, not in the namespace): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
         },
         "notBePrivate": {
           "description": "`private`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the `private` and `protected` modifiers and `#private` names on class members. JavaScript: reads the `private` and `protected` modifiers and `#private` names on class members. Python: reads the leading underscore: `_name` is private, any other name public. Java: answered as `ArchUnitNET` defines it.",
@@ -1347,6 +1925,10 @@
           "description": "`structs`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "notBeTopLevelClasses": {
+          "description": "`topLevelClasses`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: a type that is not nested. JavaScript: a type that is not nested. Python: a class that is not nested. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "notBeValueTypes": {
           "description": "`valueTypes`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
@@ -1354,6 +1936,23 @@
         "notBeVirtual": {
           "description": "`virtual`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Python: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Java: a method that is not `final`, `static` or `private`.",
           "type": "boolean"
+        },
+        "notBelongToAnyOf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`belongToAnyOf`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "notCallAny": {
           "anyOf": [
@@ -1372,6 +1971,176 @@
           ],
           "description": "`callAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "notCallOwnMethodsAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethodsAnnotatedWith`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notContainAnyCodeUnitsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyCodeUnits`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "notContainAnyConstructorsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyConstructors`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "notContainAnyFieldsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyFields`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `field`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "notContainAnyMembersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMembers`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `member`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "notContainAnyMethodsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMethods`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "notContainAnyStaticInitializersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyStaticInitializers`, negated. .NET: static constructors. TypeScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no static initialisers): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "notContainNumberOfElements": {
+          "additionalProperties": false,
+          "description": "`containNumberOfElements`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "minProperties": 1,
+          "properties": {
+            "max": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "min": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "notDeclareThrows": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`declareThrows`, negated. .NET: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "notDependOnAny": {
           "anyOf": [
             {
@@ -1388,6 +2157,10 @@
             }
           ],
           "description": "`dependOnAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notDependOnUpperPackages": {
+          "description": "`dependOnUpperPackages`, negated. .NET: a package is a namespace. TypeScript: a package is a folder. JavaScript: a package is a folder. Python: a package is a folder. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
         },
         "notExist": {
           "description": "`exist`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
@@ -1653,6 +2426,20 @@
           ],
           "description": "`haveMethodMemberWithName`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
+        "notHaveModifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveModifier`, negated. .NET: `static`, `abstract`, the access modifiers, and `final` as `sealed` on a type and `readonly` on a field; any other name is refused. TypeScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. JavaScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. Python: `static` and `abstract`; any other name is refused. Java: answered as `ArchUnitNET` defines it."
+        },
         "notHaveName": {
           "anyOf": [
             {
@@ -1712,6 +2499,28 @@
             }
           ],
           "description": "`haveNameStartingWith`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notHaveOnlyFinalFields": {
+          "description": "`haveOnlyFinalFields`, negated. .NET: every field is `readonly`. TypeScript: every field is `readonly`. JavaScript: every field is `readonly`. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "notHaveOnlyPrivateConstructors": {
+          "description": "`haveOnlyPrivateConstructors`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (`__init__` is never private): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "notHaveParameterTypes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveParameterTypes`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "notHavePrivateGetter": {
           "description": "`havePrivateGetter`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
@@ -1788,6 +2597,23 @@
           "description": "`haveSetter`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: `@property` and `@name.setter`. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "notHaveType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`haveType`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "notImplementAnyInterfaces": {
           "anyOf": [
             {
@@ -1822,6 +2648,74 @@
           ],
           "description": "`implementInterface`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `extends` and `implements`. JavaScript: reads `extends` and `implements`. Python: reads base classes. Java: answered as `ArchUnitNET` defines it."
         },
+        "notOnlyAccess": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyAccess`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notOnlyBeAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeAccessedBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notOnlyBeCalledBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeCalledBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "notOnlyCall": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyCall`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "notOnlyDependOn": {
           "anyOf": [
             {
@@ -1855,6 +2749,23 @@
             }
           ],
           "description": "`onlyHaveAttributes`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads decorators. JavaScript: reads decorators. Python: reads decorators. Java: reads annotations."
+        },
+        "notOnlyHaveDependents": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyHaveDependents`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "notResideInAssembly": {
           "anyOf": [
@@ -1892,6 +2803,105 @@
           "description": "`resideInNamespaceMatching`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: the namespace is the module's path. JavaScript: the namespace is the module's path. Python: the namespace is the dotted module path. Java: the namespace is the package.",
           "type": "string"
         },
+        "notResideInPackage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`resideInPackage`, negated. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
+        },
+        "notTransitivelyDependOn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`transitivelyDependOn`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "onlyAccess": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyAccess`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "onlyBeAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeAccessedBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "onlyBeCalledBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeCalledBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "onlyCall": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyCall`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "onlyDependOn": {
           "anyOf": [
             {
@@ -1925,6 +2935,23 @@
             }
           ],
           "description": "`onlyHaveAttributes`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads decorators. JavaScript: reads decorators. Python: reads decorators. Java: reads annotations."
+        },
+        "onlyHaveDependents": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyHaveDependents`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "resideInAssembly": {
           "anyOf": [
@@ -1962,6 +2989,20 @@
           "description": "`resideInNamespaceMatching`. .NET: answered as `ArchUnitNET` defines it. TypeScript: the namespace is the module's path. JavaScript: the namespace is the module's path. Python: the namespace is the dotted module path. Java: the namespace is the package.",
           "type": "string"
         },
+        "resideInPackage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`resideInPackage`. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
+        },
         "setterVisibility": {
           "description": "The property's setter has this visibility (`HavePublicSetter` and its twins). Per value: `public`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected-internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private-protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "oneOf": [
@@ -1990,13 +3031,98 @@
               "description": "`havePrivateProtectedSetter`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out."
             }
           ]
+        },
+        "transitivelyDependOn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`transitivelyDependOn`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         }
       },
       "type": "object"
     },
     "ElementPredicate": {
-      "description": "One of `ArchUnitNET`'s predicates (`That()`), or `all`, `any`, `not` around more. The loader rejects any other key and names the nearest one, and an empty expression (only an empty `select.where` means \"no filter\"); `...That` forms (`dependOnAnyTypesThat`) take a nested selector.",
+      "description": "One of `ArchUnitNET`'s or `ArchUnit`'s predicates (`That()`), or `all`, `any`, `not` around more. The loader rejects any other key and names the nearest one, and an empty expression (only an empty `select.where` means \"no filter\"); `...That` forms (`dependOnAnyTypesThat`) take a nested selector.",
       "properties": {
+        "accessAny": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "accessField": {
+          "additionalProperties": false,
+          "description": "`accessField`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "minProperties": 1,
+          "properties": {
+            "field": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            },
+            "mode": {
+              "description": "Default `any`.",
+              "enum": [
+                "any",
+                "get",
+                "set"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
         "all": {
           "description": "Every item holds (`And()`, `AndShould()`).",
           "items": {
@@ -2034,6 +3160,48 @@
           "description": "`abstract`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: an `ABC` base or an `@abstractmethod`. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
         },
+        "areAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessedBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "areAnnotations": {
+          "description": "`annotations`. .NET: attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areAnonymousClasses": {
+          "description": "`anonymousClasses`. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areAssignableFrom": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`assignableFrom`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
         "areAssignableTo": {
           "anyOf": [
             {
@@ -2067,6 +3235,10 @@
             }
           ],
           "description": "`calledBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "areCodeUnits": {
+          "description": "`codeUnits`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
         },
         "areConstructor": {
           "description": "`constructor`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
@@ -2105,9 +3277,42 @@
           "description": "`immutable`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `readonly` fields and get-only accessors. JavaScript: reads `readonly` fields and get-only accessors. Python: `@dataclass(frozen=True)`. Java: every field is `final`.",
           "type": "boolean"
         },
+        "areInnerClasses": {
+          "description": "`innerClasses`. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areInterfaces": {
+          "description": "`interfaces`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (the language has no interfaces; a protocol is a class): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "areInternal": {
           "description": "`internal`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `export`: an exported declaration is public, any other internal to its module. JavaScript: reads `export`: an exported declaration is public, any other internal to its module. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
+        },
+        "areLocalClasses": {
+          "description": "`localClasses`. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areMemberClasses": {
+          "description": "`memberClasses`. .NET: a nested type. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: a class defined in a class body. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areMetaAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`metaAnnotatedWith`. .NET: reads the attributes on attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "areNested": {
           "description": "`nested`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
@@ -2155,6 +3360,48 @@
           "description": "`abstract`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: an `ABC` base or an `@abstractmethod`. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
         },
+        "areNotAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessedBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "areNotAnnotations": {
+          "description": "`annotations`, negated. .NET: attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areNotAnonymousClasses": {
+          "description": "`anonymousClasses`, negated. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areNotAssignableFrom": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`assignableFrom`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
         "areNotAssignableTo": {
           "anyOf": [
             {
@@ -2189,6 +3436,10 @@
           ],
           "description": "`calledBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "areNotCodeUnits": {
+          "description": "`codeUnits`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "areNotConstructor": {
           "description": "`constructor`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
@@ -2222,9 +3473,42 @@
           "description": "`immutable`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `readonly` fields and get-only accessors. JavaScript: reads `readonly` fields and get-only accessors. Python: `@dataclass(frozen=True)`. Java: every field is `final`.",
           "type": "boolean"
         },
+        "areNotInnerClasses": {
+          "description": "`innerClasses`, negated. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areNotInterfaces": {
+          "description": "`interfaces`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (the language has no interfaces; a protocol is a class): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "areNotInternal": {
           "description": "`internal`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `export`: an exported declaration is public, any other internal to its module. JavaScript: reads `export`: an exported declaration is public, any other internal to its module. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
+        },
+        "areNotLocalClasses": {
+          "description": "`localClasses`, negated. .NET: unanswerable (a nested type is always a static member of its outer type): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areNotMemberClasses": {
+          "description": "`memberClasses`, negated. .NET: a nested type. TypeScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (how a nested type is declared is not recorded): exit 3 unless `select.language` leaves it out. Python: a class defined in a class body. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "areNotMetaAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`metaAnnotatedWith`, negated. .NET: reads the attributes on attribute types. TypeScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Python: unanswerable (a decorator is a function, not a type): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "areNotNested": {
           "description": "`nested`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
@@ -2246,6 +3530,10 @@
             }
           ],
           "description": "`nestedIn`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "areNotPackagePrivate": {
+          "description": "`packagePrivate`, negated. .NET: unanswerable (`internal` is visible in the assembly, not in the namespace): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
         },
         "areNotPrivate": {
           "description": "`private`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the `private` and `protected` modifiers and `#private` names on class members. JavaScript: reads the `private` and `protected` modifiers and `#private` names on class members. Python: reads the leading underscore: `_name` is private, any other name public. Java: answered as `ArchUnitNET` defines it.",
@@ -2287,12 +3575,20 @@
           "description": "`structs`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "areNotTopLevelClasses": {
+          "description": "`topLevelClasses`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: a type that is not nested. JavaScript: a type that is not nested. Python: a class that is not nested. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "areNotValueTypes": {
           "description": "`valueTypes`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
         "areNotVirtual": {
           "description": "`virtual`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Python: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Java: a method that is not `final`, `static` or `private`.",
+          "type": "boolean"
+        },
+        "arePackagePrivate": {
+          "description": "`packagePrivate`. .NET: unanswerable (`internal` is visible in the assembly, not in the namespace): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has only the leading-underscore convention): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
           "type": "boolean"
         },
         "arePrivate": {
@@ -2335,6 +3631,10 @@
           "description": "`structs`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "areTopLevelClasses": {
+          "description": "`topLevelClasses`. .NET: answered as `ArchUnitNET` defines it. TypeScript: a type that is not nested. JavaScript: a type that is not nested. Python: a class that is not nested. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
         "areValueTypes": {
           "description": "`valueTypes`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no value types): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
@@ -2342,6 +3642,23 @@
         "areVirtual": {
           "description": "`virtual`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Python: unanswerable (every method can be overridden): exit 3 unless `select.language` leaves it out. Java: a method that is not `final`, `static` or `private`.",
           "type": "boolean"
+        },
+        "belongToAnyOf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`belongToAnyOf`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "callAny": {
           "anyOf": [
@@ -2360,6 +3677,160 @@
           ],
           "description": "`callAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "callOwnMethodsAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethodsAnnotatedWith`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "containAnyCodeUnitsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyCodeUnits`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyConstructorsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyConstructors`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyFieldsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyFields`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `field`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyMembersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMembers`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `member`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyMethodsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMethods`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "containAnyStaticInitializersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyStaticInitializers`. .NET: static constructors. TypeScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no static initialisers): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "declareThrows": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`declareThrows`. .NET: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "dependOnAny": {
           "anyOf": [
             {
@@ -2376,6 +3847,95 @@
             }
           ],
           "description": "`dependOnAny`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "dependOnUpperPackages": {
+          "description": "`dependOnUpperPackages`. .NET: a package is a namespace. TypeScript: a package is a folder. JavaScript: a package is a folder. Python: a package is a folder. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "doNotAccessAny": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`accessAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotAccessField": {
+          "additionalProperties": false,
+          "description": "`accessField`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (reads and writes of properties are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "minProperties": 1,
+          "properties": {
+            "field": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            },
+            "mode": {
+              "description": "Default `any`.",
+              "enum": [
+                "any",
+                "get",
+                "set"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "$ref": "#/$defs/ElementSelector"
+                }
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "doNotBelongToAnyOf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`belongToAnyOf`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "doNotCallAny": {
           "anyOf": [
@@ -2394,6 +3954,160 @@
           ],
           "description": "`callAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
+        "doNotCallOwnMethodsAnnotatedWith": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`callOwnMethodsAnnotatedWith`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotContainAnyCodeUnitsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyCodeUnits`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "doNotContainAnyConstructorsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyConstructors`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: `__init__`. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "doNotContainAnyFieldsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyFields`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `field`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "doNotContainAnyMembersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMembers`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `member`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "doNotContainAnyMethodsThat": {
+          "additionalProperties": false,
+          "description": "`containAnyMethods`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `method`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "doNotContainAnyStaticInitializersThat": {
+          "additionalProperties": false,
+          "description": "`containAnyStaticInitializers`, negated. .NET: static constructors. TypeScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (static initialisation blocks are not recorded): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no static initialisers): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "properties": {
+            "kind": {
+              "description": "Default `codeUnit`.",
+              "enum": [
+                "member",
+                "field",
+                "method",
+                "property",
+                "codeUnit"
+              ]
+            },
+            "where": {
+              "$ref": "#/$defs/ElementPredicate"
+            }
+          },
+          "type": "object"
+        },
+        "doNotDeclareThrows": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`declareThrows`, negated. .NET: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. TypeScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Python: unanswerable (the language has no checked exceptions): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "doNotDependOnAny": {
           "anyOf": [
             {
@@ -2410,6 +4124,10 @@
             }
           ],
           "description": "`dependOnAny`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotDependOnUpperPackages": {
+          "description": "`dependOnUpperPackages`, negated. .NET: a package is a namespace. TypeScript: a package is a folder. JavaScript: a package is a folder. Python: a package is a folder. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
         },
         "doNotHaveAnyAttributes": {
           "anyOf": [
@@ -2671,6 +4389,20 @@
           ],
           "description": "`haveMethodMemberWithName`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
+        "doNotHaveModifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveModifier`, negated. .NET: `static`, `abstract`, the access modifiers, and `final` as `sealed` on a type and `readonly` on a field; any other name is refused. TypeScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. JavaScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. Python: `static` and `abstract`; any other name is refused. Java: answered as `ArchUnitNET` defines it."
+        },
         "doNotHaveName": {
           "anyOf": [
             {
@@ -2730,6 +4462,28 @@
             }
           ],
           "description": "`haveNameStartingWith`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotHaveOnlyFinalFields": {
+          "description": "`haveOnlyFinalFields`, negated. .NET: every field is `readonly`. TypeScript: every field is `readonly`. JavaScript: every field is `readonly`. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "doNotHaveOnlyPrivateConstructors": {
+          "description": "`haveOnlyPrivateConstructors`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (`__init__` is never private): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "doNotHaveParameterTypes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveParameterTypes`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "doNotHavePrivateGetter": {
           "description": "`havePrivateGetter`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
@@ -2806,6 +4560,23 @@
           "description": "`haveSetter`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: `@property` and `@name.setter`. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "doNotHaveType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`haveType`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "doNotImplementAnyInterfaces": {
           "anyOf": [
             {
@@ -2840,6 +4611,74 @@
           ],
           "description": "`implementInterface`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `extends` and `implements`. JavaScript: reads `extends` and `implements`. Python: reads base classes. Java: answered as `ArchUnitNET` defines it."
         },
+        "doNotOnlyAccess": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyAccess`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotOnlyBeAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeAccessedBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotOnlyBeCalledBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeCalledBy`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "doNotOnlyCall": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyCall`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "doNotOnlyDependOn": {
           "anyOf": [
             {
@@ -2873,6 +4712,23 @@
             }
           ],
           "description": "`onlyHaveAttributes`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads decorators. JavaScript: reads decorators. Python: reads decorators. Java: reads annotations."
+        },
+        "doNotOnlyHaveDependents": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyHaveDependents`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "doNotResideInAssembly": {
           "anyOf": [
@@ -2909,6 +4765,37 @@
         "doNotResideInNamespaceMatching": {
           "description": "`resideInNamespaceMatching`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: the namespace is the module's path. JavaScript: the namespace is the module's path. Python: the namespace is the dotted module path. Java: the namespace is the package.",
           "type": "string"
+        },
+        "doNotResideInPackage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`resideInPackage`, negated. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
+        },
+        "doNotTransitivelyDependOn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`transitivelyDependOn`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "getterVisibility": {
           "description": "The property's getter has this visibility (`HavePublicGetter` and its twins). Per value: `public`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected-internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private-protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
@@ -3203,6 +5090,20 @@
           ],
           "description": "`haveMethodMemberWithName`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
+        "haveModifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveModifier`. .NET: `static`, `abstract`, the access modifiers, and `final` as `sealed` on a type and `readonly` on a field; any other name is refused. TypeScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. JavaScript: `static`, `abstract`, `readonly` and the access modifiers; any other name is refused. Python: `static` and `abstract`; any other name is refused. Java: answered as `ArchUnitNET` defines it."
+        },
         "haveName": {
           "anyOf": [
             {
@@ -3270,6 +5171,28 @@
         "haveNoSetter": {
           "description": "`haveSetter`, negated. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: `@property` and `@name.setter`. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
+        },
+        "haveOnlyFinalFields": {
+          "description": "`haveOnlyFinalFields`. .NET: every field is `readonly`. TypeScript: every field is `readonly`. JavaScript: every field is `readonly`. Python: unanswerable (class attributes are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "haveOnlyPrivateConstructors": {
+          "description": "`haveOnlyPrivateConstructors`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: unanswerable (`__init__` is never private): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it.",
+          "type": "boolean"
+        },
+        "haveParameterTypes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`haveParameterTypes`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
         },
         "havePrivateGetter": {
           "description": "`havePrivateGetter`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
@@ -3346,6 +5269,23 @@
           "description": "`haveSetter`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: `@property` and `@name.setter`. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "type": "boolean"
         },
+        "haveType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`haveType`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the type annotations. JavaScript: reads the type annotations. Python: unanswerable (type annotations are not recorded): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "implementAny": {
           "anyOf": [
             {
@@ -3405,6 +5345,74 @@
           ],
           "description": "The item does not hold."
         },
+        "onlyAccess": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyAccess`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "onlyBeAccessedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeAccessedBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "onlyBeCalledBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyBeCalledBy`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
+        "onlyCall": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyCall`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads the calls whose target is resolved. JavaScript: reads the calls whose target is resolved. Python: unanswerable (method bodies are not analysed): exit 3 unless `select.language` leaves it out. Java: answered as `ArchUnitNET` defines it."
+        },
         "onlyDependOn": {
           "anyOf": [
             {
@@ -3438,6 +5446,23 @@
             }
           ],
           "description": "`onlyHaveAttributes`. .NET: answered as `ArchUnitNET` defines it. TypeScript: reads decorators. JavaScript: reads decorators. Python: reads decorators. Java: reads annotations."
+        },
+        "onlyHaveDependents": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`onlyHaveDependents`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         },
         "resideInAssembly": {
           "anyOf": [
@@ -3475,6 +5500,20 @@
           "description": "`resideInNamespaceMatching`. .NET: answered as `ArchUnitNET` defines it. TypeScript: the namespace is the module's path. JavaScript: the namespace is the module's path. Python: the namespace is the dotted module path. Java: the namespace is the package.",
           "type": "string"
         },
+        "resideInPackage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "description": "`resideInPackage`. .NET: the package is the namespace. TypeScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the namespace is a path, which has no packages; use `resideInNamespaceMatching`): exit 3 unless `select.language` leaves it out. Python: the package is the dotted module path. Java: `ArchUnit`'s package identifiers."
+        },
         "setterVisibility": {
           "description": "The property's setter has this visibility (`HavePublicSetter` and its twins). Per value: `public`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `protected-internal`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private`: .NET: answered as `ArchUnitNET` defines it. TypeScript: reads `get` and `set` accessors. JavaScript: reads `get` and `set` accessors. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out. `private-protected`: .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out.",
           "oneOf": [
@@ -3503,6 +5542,23 @@
               "description": "`havePrivateProtectedSetter`. .NET: answered as `ArchUnitNET` defines it. TypeScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. JavaScript: unanswerable (the language has no such access level): exit 3 unless `select.language` leaves it out. Python: unanswerable (accessors have no access level of their own): exit 3 unless `select.language` leaves it out. Java: unanswerable (the language has no properties; a getter is a method, `select.kind: method`): exit 3 unless `select.language` leaves it out."
             }
           ]
+        },
+        "transitivelyDependOn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ElementSelector"
+            }
+          ],
+          "description": "`transitivelyDependOn`. .NET: answered as `ArchUnitNET` defines it. TypeScript: answered as `ArchUnitNET` defines it. JavaScript: answered as `ArchUnitNET` defines it. Python: answered as `ArchUnitNET` defines it. Java: answered as `ArchUnitNET` defines it."
         }
       },
       "type": "object"
@@ -3516,7 +5572,7 @@
           "type": "boolean"
         },
         "kind": {
-          "description": "`Types()`, `Classes()`, `Interfaces()`, `Attributes()`, `Members()`, `FieldMembers()`, `MethodMembers()`, `PropertyMembers()`; `function` and `module` are TypeScript and Python additions.",
+          "description": "`Types()`, `Classes()`, `Interfaces()`, `Attributes()`, `Members()`, `FieldMembers()`, `MethodMembers()`, `PropertyMembers()`; `function` and `module` are TypeScript and Python additions; `codeUnit` is `ArchUnit`'s `codeUnits()`, methods, constructors and static initialisers.",
           "enum": [
             "type",
             "class",
@@ -3527,7 +5583,8 @@
             "method",
             "property",
             "function",
-            "module"
+            "module",
+            "codeUnit"
           ]
         },
         "language": {
@@ -3537,7 +5594,8 @@
                 "typescript",
                 "javascript",
                 "dotnet",
-                "python"
+                "python",
+                "java"
               ]
             },
             {
@@ -3546,7 +5604,8 @@
                   "typescript",
                   "javascript",
                   "dotnet",
-                  "python"
+                  "python",
+                  "java"
                 ]
               },
               "minItems": 1,
@@ -3886,6 +5945,13 @@
           },
           "type": "array"
         },
+        "ignoreTypes": {
+          "description": "Dependencies between types that do not count, each `{ from, to }`, patterns over full\nnames: an edge is removed when every type dependency behind it is one of them. An entry\nthat matches no dependency makes the rule vacuous, as an `ignore` entry does. On direct\nrules only.",
+          "items": {
+            "$ref": "#/$defs/IgnoredEdges"
+          },
+          "type": "array"
+        },
         "modulesNot": {
           "anyOf": [
             {
@@ -3896,6 +5962,17 @@
             }
           ],
           "description": "Modules whose path matches lose every edge from or to them."
+        },
+        "packages": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Package identifiers (`com.shop..`): only an edge whose two ends are in a package one of\nthem names remains. On direct rules only\n([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md))."
         },
         "redirect": {
           "description": "Imports led to another module, each `{ to, into }`: an edge whose resolved target matches\n`to` leads to the module `into` in the rule's graph, before the other keys apply, and an\nedge a redirect leads back to its importer is removed. grimp's attribution of an import of\na module it does not walk to the root package that holds it\n([ADR-0051](../../../docs/adr/0051-a-rule-redirects-the-imports-it-sees.md)).",
@@ -3996,6 +6073,17 @@
         "pattern": {
           "description": "A path pattern with exactly one capturing group naming the module, for example\n`^apps/web/src/features/([^/]+)/`.",
           "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How soon its violations are read: `high`, `medium` (the default) or `low`. It orders\noutput and never changes the exit code."
         },
         "replacedBy": {
           "description": "The rule, shorthand or ratchet that takes over; `config lint` checks it exists.",
@@ -4235,9 +6323,22 @@
       ],
       "type": "string"
     },
+    "LayerEntry": {
+      "anyOf": [
+        {
+          "description": "A path pattern, its place in the list being its rank.",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/NamedLayer",
+          "description": "A named layer."
+        }
+      ],
+      "description": "One entry of `layers`: a path pattern or a named layer. One list holds one form."
+    },
     "LayersShorthand": {
       "additionalProperties": false,
-      "description": "`rules.layers[]`: one `forbidden` rule per lower-to-higher pair\n([design § Shorthands](../../../docs/artifacts/design.md#shorthands)).",
+      "description": "`rules.layers[]`: one `forbidden` rule per lower-to-higher pair of a list of paths\n([design § Shorthands](../../../docs/artifacts/design.md#shorthands)), or per pair of named\nlayers that may not depend on each other\n([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)).",
       "properties": {
         "allowEmpty": {
           "description": "Opt out of liveness for every expanded rule.",
@@ -4249,6 +6350,32 @@
             "string",
             "null"
           ]
+        },
+        "complete": {
+          "description": "Named layers only: every type (every module, when the layers are given by `path`) must be\nin a layer.",
+          "type": "boolean"
+        },
+        "completeIgnoring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The packages, as package identifiers (`..config..`), or the paths that `complete` leaves\nout."
+        },
+        "considering": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Considering"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Named layers only: which dependencies count. Default `layers`."
         },
         "deprecated": {
           "description": "The release it was deprecated in; it is still evaluated\n([ADR-0007](../../../docs/adr/0007-vacuous-rules-fail-by-default.md)).",
@@ -4275,16 +6402,34 @@
           ],
           "description": "What each expanded rule takes out of its graph, copied to every one\n([ADR-0038](../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md))."
         },
-        "layers": {
-          "description": "Path patterns from the highest layer to the lowest; a lower layer may not depend on a\nhigher one.",
+        "ignoreDependency": {
+          "description": "Named layers only: dependencies left out, each `{ from, to }`, patterns over the full\nnames of types, or over paths when every layer is given by `path`.",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/IgnoredEdges"
+          },
+          "type": "array"
+        },
+        "layers": {
+          "description": "Either path patterns from the highest layer to the lowest, where a lower layer may not\ndepend on a higher one; or named layers, each with what may access it and what it may\naccess.",
+          "items": {
+            "$ref": "#/$defs/LayerEntry"
           },
           "type": "array"
         },
         "name": {
-          "description": "The rule name; each expanded rule is `<name>:<lower>-to-<higher>`.",
+          "description": "The rule name. A list of paths expands to `<name>:<lower>-to-<higher>`, named layers to\n`<name>:<layer>-accessed-by-<other>` and `<name>:<layer>-accesses-<other>`.",
           "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How soon its violations are read: `high`, `medium` (the default) or `low`. It orders\noutput and never changes the exit code."
         },
         "replacedBy": {
           "description": "The rule, shorthand or ratchet that takes over; `config lint` checks it exists.",
@@ -4423,6 +6568,85 @@
       ],
       "type": "string"
     },
+    "NamedLayer": {
+      "additionalProperties": false,
+      "description": "A layer by name, as `ArchUnit`'s `layeredArchitecture()` defines one. It is given by exactly\none of `package`, `packages` and `path`.",
+      "properties": {
+        "mayNotAccessAnyLayer": {
+          "description": "It may depend on nothing but itself.",
+          "type": "boolean"
+        },
+        "mayNotBeAccessedByAnyLayer": {
+          "description": "Nothing but the layer itself may depend on it.",
+          "type": "boolean"
+        },
+        "mayOnlyAccessLayers": {
+          "description": "It may depend on these layers and itself only.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "mayOnlyBeAccessedByLayers": {
+          "description": "Only these layers, and the layer itself, may depend on it.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The name the other layers and the expanded rules use.",
+          "type": "string"
+        },
+        "optional": {
+          "description": "The layer may be empty; otherwise a layer that selects nothing makes the run fail.",
+          "type": "boolean"
+        },
+        "package": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Package identifiers: `com.shop.web..` is that package and every one below it."
+        },
+        "packages": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Regular expressions over the package or namespace."
+        },
+        "path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Regular expressions over the module's path."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
     "NativeLanguages": {
       "additionalProperties": false,
       "description": "`languages`.",
@@ -4501,7 +6725,7 @@
             "additionalProperties": false,
             "properties": {
               "adhereTo": {
-                "description": "The `PlantUML` component diagram, relative to the configuration (`AdhereToPlantUmlDiagram`).",
+                "description": "The `PlantUML` component diagram, relative to the configuration (`AdhereToPlantUmlDiagram`). Its stereotypes are regular expressions over a .NET type's namespace and package identifiers over a Java type's package.",
                 "type": "string"
               },
               "allowEmpty": {
@@ -4511,6 +6735,40 @@
               "comment": {
                 "description": "Why the rule exists; the decision token (`adr:NNNN`) goes here.",
                 "type": "string"
+              },
+              "considering": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "all",
+                      "diagram"
+                    ]
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "packages": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        ],
+                        "description": "Package identifiers, for example `com.shop..`."
+                      }
+                    },
+                    "required": [
+                      "packages"
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "description": "Which dependencies are judged, as `ArchUnit` configures it: every one, those on types in the diagram, or those on types in these packages. A type with a judged dependency that is in no component, or in two, is then a violation. Without it, those on types in the diagram, and outside Java such a type is an error, as in `ArchUnitNET`."
               },
               "deprecated": {
                 "description": "The release the rule was deprecated in. The rule is still evaluated and a rule that matches nothing still fails unless `allowEmpty` (ADR-0007); `changelog` lists it as retired.",
@@ -4525,6 +6783,45 @@
                 "description": "What to do about a violation; every reporter prints it.",
                 "type": "string"
               },
+              "ignoreDependencies": {
+                "description": "The dependencies between types, by full name, that are not judged. An entry that matches none makes the run fail.",
+                "items": {
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "from": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      ],
+                      "description": "Regular expressions the type that depends must match."
+                    },
+                    "to": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      ],
+                      "description": "Regular expressions the type it depends on must match."
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "name": {
                 "description": "The rule's name, unique in the configuration.",
                 "type": "string"
@@ -4532,6 +6829,14 @@
               "owner": {
                 "description": "Who answers for the rule.",
                 "type": "string"
+              },
+              "priority": {
+                "description": "How soon the rule's violations are read. Default `medium`. It orders output and never changes the exit code.",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
               },
               "replacedBy": {
                 "description": "The rule that takes over from this one; `config lint` warns when no rule has that name.",
@@ -4602,6 +6907,14 @@
                 "description": "Who answers for the rule.",
                 "type": "string"
               },
+              "priority": {
+                "description": "How soon the rule's violations are read. Default `medium`. It orders output and never changes the exit code.",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
+              },
               "replacedBy": {
                 "description": "The rule that takes over from this one; `config lint` warns when no rule has that name.",
                 "type": "string"
@@ -4657,6 +6970,17 @@
             "null"
           ]
         },
+        "onion": {
+          "default": null,
+          "description": "Onion architectures, expanded as named layers are.",
+          "items": {
+            "$ref": "#/$defs/OnionShorthand"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "ratchets": {
           "default": null,
           "description": "Counts of direct edges that may only fall.",
@@ -4673,6 +6997,18 @@
           "description": "Slice rules: types grouped by a namespace, module or path pattern.",
           "items": {
             "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "matching"
+                ]
+              },
+              {
+                "required": [
+                  "definedBy"
+                ]
+              }
+            ],
             "properties": {
               "allowEmpty": {
                 "description": "An empty slicing is not vacuous.",
@@ -4681,6 +7017,74 @@
               "comment": {
                 "description": "Why the rule exists; the decision token (`adr:NNNN`) goes here.",
                 "type": "string"
+              },
+              "considering": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "all",
+                      "slices"
+                    ]
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "packages": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "items": {
+                              "type": "string"
+                            },
+                            "type": "array"
+                          }
+                        ],
+                        "description": "Package identifiers, for example `com.shop..`."
+                      }
+                    },
+                    "required": [
+                      "packages"
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "description": "Which dependencies on what is in no slice `respectAllowedDependencies` reports: none (`slices`, the default), every one, or those on types in these packages."
+              },
+              "definedBy": {
+                "anyOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "annotation": {
+                        "description": "The full name of the annotation that such a type has.",
+                        "type": "string"
+                      },
+                      "name": {
+                        "description": "The element of the annotation that names the slice. Default `name`.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "annotation"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "rootClasses": {
+                        "$ref": "#/$defs/ElementSelector"
+                      }
+                    },
+                    "required": [
+                      "rootClasses"
+                    ],
+                    "type": "object"
+                  }
+                ],
+                "description": "The types that each define a slice, which holds the type's package and those below it; instead of `matching`."
               },
               "deprecated": {
                 "description": "The release the rule was deprecated in. The rule is still evaluated and a rule that matches nothing still fails unless `allowEmpty` (ADR-0007); `changelog` lists it as retired.",
@@ -4713,17 +7117,68 @@
                 ],
                 "description": "Slice names left out."
               },
+              "ignoreDependency": {
+                "description": "The dependencies between types, by full name (between modules, by path), that no condition sees. An entry that matches none makes the run fail.",
+                "items": {
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "properties": {
+                    "from": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      ],
+                      "description": "Regular expressions the type that depends must match."
+                    },
+                    "to": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      ],
+                      "description": "Regular expressions the type it depends on must match."
+                    }
+                  },
+                  "type": "object"
+                },
+                "type": "array"
+              },
               "matching": {
-                "description": "`Matching(\"Ns.(*)\")` or `MatchingWithPackages(\"Ns.(**)\")`: a namespace, dotted module or path pattern; either names a slice by what follows the prefix, and `Ns.(**)..` by its first segment.",
+                "description": "`Matching(\"Ns.(*)\")` or `MatchingWithPackages(\"Ns.(**)\")`: a namespace, dotted module or path pattern; either names a slice by what follows the prefix, and `Ns.(**)..` by its first segment. Over Java types it is a package identifier (`com.shop.(*)..`) and every group is part of the slice.",
                 "type": "string"
               },
               "name": {
                 "description": "The rule's name, unique in the configuration.",
                 "type": "string"
               },
+              "naming": {
+                "description": "The slice's name: `$1` is the first part the pattern captured (for `definedBy.rootClasses`, the package), `$@` all of them joined by `:`. Default `$@`.",
+                "type": "string"
+              },
               "owner": {
                 "description": "Who answers for the rule.",
                 "type": "string"
+              },
+              "priority": {
+                "description": "How soon the rule's violations are read. Default `medium`. It orders output and never changes the exit code.",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ]
               },
               "replacedBy": {
                 "description": "The rule that takes over from this one; `config lint` warns when no rule has that name.",
@@ -4746,23 +7201,243 @@
               "should": {
                 "anyOf": [
                   {
-                    "enum": [
-                      "notDependOnEachOther",
-                      "beFreeOfCycles"
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "notDependOnEachOther",
+                          "beFreeOfCycles"
+                        ]
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "respectAllowedDependencies": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "fromAnnotation": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "fromAnnotation"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "additionalProperties": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "type": "array"
+                                    }
+                                  ],
+                                  "description": "The slices it may depend on."
+                                },
+                                "not": {
+                                  "required": [
+                                    "fromAnnotation"
+                                  ]
+                                },
+                                "type": "object"
+                              }
+                            ],
+                            "description": "Which slices each may depend on: a list by slice name (one that is not a key may depend on none), or the element of the defining annotation that lists them."
+                          }
+                        },
+                        "required": [
+                          "respectAllowedDependencies"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "onlyDependThrough": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "annotation": {
+                                    "description": "The annotation of `definedBy`.",
+                                    "type": "string"
+                                  },
+                                  "packages": {
+                                    "description": "The element that lists package identifiers.",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "annotation",
+                                  "packages"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "packages": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "type": "array"
+                                      }
+                                    ],
+                                    "description": "Package identifiers."
+                                  }
+                                },
+                                "required": [
+                                  "packages"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "$ref": "#/$defs/ElementSelector"
+                              }
+                            ],
+                            "description": "The types of another slice a slice may use: those a selector selects, those in packages, or those in the packages an element of the other slice's defining annotation lists."
+                          }
+                        },
+                        "required": [
+                          "onlyDependThrough"
+                        ],
+                        "type": "object"
+                      }
                     ]
                   },
                   {
                     "items": {
-                      "enum": [
-                        "notDependOnEachOther",
-                        "beFreeOfCycles"
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "notDependOnEachOther",
+                            "beFreeOfCycles"
+                          ]
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "respectAllowedDependencies": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "fromAnnotation": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "fromAnnotation"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "items": {
+                                          "type": "string"
+                                        },
+                                        "type": "array"
+                                      }
+                                    ],
+                                    "description": "The slices it may depend on."
+                                  },
+                                  "not": {
+                                    "required": [
+                                      "fromAnnotation"
+                                    ]
+                                  },
+                                  "type": "object"
+                                }
+                              ],
+                              "description": "Which slices each may depend on: a list by slice name (one that is not a key may depend on none), or the element of the defining annotation that lists them."
+                            }
+                          },
+                          "required": [
+                            "respectAllowedDependencies"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "onlyDependThrough": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "annotation": {
+                                      "description": "The annotation of `definedBy`.",
+                                      "type": "string"
+                                    },
+                                    "packages": {
+                                      "description": "The element that lists package identifiers.",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "annotation",
+                                    "packages"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "packages": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "items": {
+                                            "type": "string"
+                                          },
+                                          "type": "array"
+                                        }
+                                      ],
+                                      "description": "Package identifiers."
+                                    }
+                                  },
+                                  "required": [
+                                    "packages"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "$ref": "#/$defs/ElementSelector"
+                                }
+                              ],
+                              "description": "The types of another slice a slice may use: those a selector selects, those in packages, or those in the packages an element of the other slice's defining annotation lists."
+                            }
+                          },
+                          "required": [
+                            "onlyDependThrough"
+                          ],
+                          "type": "object"
+                        }
                       ]
                     },
                     "minItems": 1,
                     "type": "array"
                   }
                 ],
-                "description": "`NotDependOnEachOther()`, `BeFreeOfCycles()`, or both."
+                "description": "What the slices must satisfy: one condition, or a list of which every one must hold."
               },
               "since": {
                 "description": "The release the rule arrived in. A version string; compared as semver when it is one. Informational: it does not change how the rule is evaluated.",
@@ -4775,7 +7450,6 @@
             },
             "required": [
               "name",
-              "matching",
               "should"
             ],
             "type": "object"
@@ -4812,6 +7486,154 @@
           "type": "array"
         }
       ]
+    },
+    "OnionShorthand": {
+      "additionalProperties": false,
+      "description": "`rules.onion[]`: an onion architecture, as `ArchUnit`'s `onionArchitecture()` defines one.\nThe domain models depend on nothing, the domain services on the models, the application\nservices on both, and an adapter on all three but on no other adapter\n([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)).",
+      "properties": {
+        "adapters": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Ring"
+          },
+          "description": "The same for each adapter, by name.",
+          "type": "object"
+        },
+        "applicationServices": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ring"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The same for the application services."
+        },
+        "comment": {
+          "description": "Why the layering exists.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "complete": {
+          "description": "Every type must be in a ring.",
+          "type": "boolean"
+        },
+        "completeIgnoring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The packages, as package identifiers, that `complete` leaves out."
+        },
+        "considering": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Considering"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which dependencies count. Default `all`, as in `ArchUnit`: code in no ring may depend on\nno ring."
+        },
+        "deprecated": {
+          "description": "The release it was deprecated in; it is still evaluated\n([ADR-0007](../../../docs/adr/0007-vacuous-rules-fail-by-default.md)).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "domainModels": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ring"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The domain models: regular expressions over the package or namespace, or\n`{ package: … }` with package identifiers."
+        },
+        "domainServices": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ring"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The same for the domain services."
+        },
+        "fix": {
+          "description": "The fix shared by every expanded rule.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ignoreDependency": {
+          "description": "Dependencies left out, each `{ from, to }`, patterns over the full names of types.",
+          "items": {
+            "$ref": "#/$defs/IgnoredEdges"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "The rule name; the expanded rules are named as those of named `layers` are, with the\nlayers `domainModels`, `domainServices`, `applicationServices` and `adapter-<name>`.",
+          "type": "string"
+        },
+        "optional": {
+          "description": "Every ring may be empty.",
+          "type": "boolean"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How soon its violations are read: `high`, `medium` (the default) or `low`. It orders\noutput and never changes the exit code."
+        },
+        "replacedBy": {
+          "description": "The rule, shorthand or ratchet that takes over; `config lint` checks it exists.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Severity"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Severity of every expanded rule. Default `error`."
+        },
+        "since": {
+          "description": "The release it arrived in ([`crate::version`]); informational.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
     },
     "Only": {
       "description": "The word `only`.",
@@ -5215,6 +8037,26 @@
       ],
       "description": "One regular expression or several, dependency-cruiser's `REAsStringsType`."
     },
+    "Priority": {
+      "description": "`ArchUnit`'s `Priority`: how soon a rule's violations are read. The `agent` reporter orders\nrules by it after their fix cost, `err` and `err-long` print the higher nearest the summary; it\nnever changes a severity or the exit code\n([ADR-0043](../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md)).",
+      "oneOf": [
+        {
+          "const": "high",
+          "description": "First.",
+          "type": "string"
+        },
+        {
+          "const": "medium",
+          "description": "What a rule without a priority has.",
+          "type": "string"
+        },
+        {
+          "const": "low",
+          "description": "Last.",
+          "type": "string"
+        }
+      ]
+    },
     "PythonOptions": {
       "additionalProperties": false,
       "description": "`languages.python`.",
@@ -5355,6 +8197,33 @@
       },
       "type": "object"
     },
+    "Ring": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RingPackages",
+          "description": "Package identifiers."
+        },
+        {
+          "$ref": "#/$defs/Patterns",
+          "description": "Regular expressions over the package or namespace."
+        }
+      ],
+      "description": "What is in a ring of an onion."
+    },
+    "RingPackages": {
+      "additionalProperties": false,
+      "description": "`{ package: com.shop.domain.. }`.",
+      "properties": {
+        "package": {
+          "$ref": "#/$defs/Patterns",
+          "description": "Package identifiers: `com.shop.domain..` is that package and every one below it."
+        }
+      },
+      "required": [
+        "package"
+      ],
+      "type": "object"
+    },
     "Rule": {
       "description": "One dependency rule, in dependency-cruiser's shape plus the native metadata.",
       "properties": {
@@ -5441,6 +8310,17 @@
             "string",
             "null"
           ]
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How soon its violations are read: `high`, `medium` (the default) or `low`. It orders\noutput and never changes the exit code."
         },
         "replacedBy": {
           "description": "The rule that takes over from this one; `config lint` checks it exists.",

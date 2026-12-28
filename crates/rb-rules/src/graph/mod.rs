@@ -9,4 +9,5 @@
 pub mod consolidate;
 pub mod filters;
 pub mod indexed;
+pub mod types;
 pub mod view;

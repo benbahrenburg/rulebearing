@@ -395,7 +395,7 @@ fn a_slice_rule_over_dotnet_types_refuses_graph() -> Result<()> {
         .map(|e| e.to_string())
         .unwrap_or_default();
     assert!(
-        error.starts_with("rule `types`: `graph` narrows module imports, but the rule slices .NET types (\"TestAssembly.Slices."),
+        error.starts_with("rule `types`: `graph` narrows module imports, but the rule slices .NET or Java types (\"TestAssembly.Slices."),
         "{error}"
     );
     Ok(())

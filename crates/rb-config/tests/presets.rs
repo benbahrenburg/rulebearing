@@ -43,6 +43,7 @@ const LINES: &[(&str, &str)] = &[
     ),
     ("[rulebearing:java, rulebearing:recommended]", "java-only"),
     ("rulebearing:quality", "quality"),
+    ("rulebearing:java-coding-rules", "java-coding-rules"),
     ("rulebearing:nextjs", "nextjs"),
     ("rulebearing:clean-architecture", "clean-architecture"),
     ("rulebearing:django", "django"),
@@ -443,12 +444,62 @@ fn every_framework_preset_has_its_readme_section() -> Result<(), Box<dyn Error>>
     Ok(())
 }
 
+/// `rulebearing:java-coding-rules` is opt-in
+/// ([plan 0006, Step 6](../../../docs/plans/pending/0006-java-archunit.md#step-6-layered-onion-modules-plantuml-considering-the-coding-rules-preset-6c)):
+/// element rules only, each over Java alone, with a fix, a reason and the decision, and no preset
+/// extends it. None selects with a `where`, so none is vacuous on a build that has classes.
+#[test]
+fn java_coding_rules_are_opt_in_and_select_every_class() -> Result<(), Box<dyn Error>> {
+    let preset = written("java-coding-rules")?;
+    let top: Vec<&str> = preset
+        .as_object()
+        .map(|o| o.keys().map(String::as_str).collect())
+        .unwrap_or_default();
+    assert_eq!(top, ["rules"], "rules only");
+    for (other, text) in NATIVE_PRESETS
+        .iter()
+        .filter(|(n, _)| *n != "java-coding-rules")
+    {
+        assert!(
+            !text.contains("rulebearing:java-coding-rules"),
+            "{other} extends it"
+        );
+    }
+    let rules = preset
+        .pointer("/rules/elements")
+        .and_then(Value::as_array)
+        .ok_or("no element rules")?;
+    assert_eq!(rules.len(), 10);
+    for rule in rules {
+        let name = rule["name"].as_str().unwrap_or_default();
+        let comment = rule["comment"].as_str().unwrap_or_default();
+        assert_eq!(
+            rb_config::decision_token(comment),
+            Some("adr:0041".to_owned()),
+            "{name}"
+        );
+        for key in ["fix", "because"] {
+            assert!(
+                rule[key].as_str().is_some_and(|t| !t.is_empty()),
+                "{name}: {key}"
+            );
+        }
+        assert_eq!(rule["severity"], "error", "{name}");
+        assert_eq!(rule["select"]["language"], "java", "{name}");
+        assert!(rule["select"].get("where").is_none(), "{name}");
+    }
+    Ok(())
+}
+
 /// No opt-in preset carries a warning into the run of a repository that extends it: no pattern
 /// nests a quantifier, which dependency-cruiser's safe-regex would refuse and the loader would
 /// report on every run.
 #[test]
 fn opt_in_presets_load_without_warnings() -> Result<(), Box<dyn Error>> {
-    for name in FRAMEWORK_PRESETS.iter().chain(&["quality"]) {
+    for name in FRAMEWORK_PRESETS
+        .iter()
+        .chain(&["quality", "java-coding-rules"])
+    {
         let config = load_text(
             &format!("extends: rulebearing:{name}\n"),
             Syntax::Yaml,
