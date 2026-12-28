@@ -1,0 +1,8 @@
+rules:
+  diagrams:
+    - name: matches-the-context-diagram
+      comment: "docs/components.puml is the reviewed picture; code follows it. plan:0005-guard-catalogue"
+      fix: "Either remove the dependency or change the diagram in the same pull request, with the reason."
+      severity: error
+      select: { kind: type, where: { resideInAssemblyMatching: "^Shop\\." } }
+      adhereTo: docs/components.puml

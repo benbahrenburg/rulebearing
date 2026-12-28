@@ -1,0 +1,29 @@
+{
+  "violations": [
+    {
+      "from": "src/Shop.Web/Customers.cs",
+      "to": "Shop.Web.Controllers.Customers",
+      "type": "element",
+      "rule": {
+        "name": "controllers-are-named-and-placed",
+        "severity": "error"
+      },
+      "comment": "A controller outside Shop.Web.Controllers is not picked up by the route convention. plan:0005-guard-catalogue",
+      "id": "RB-378bc6e0",
+      "fix": "Rename the class to end in Controller and move it under Shop.Web.Controllers."
+    },
+    {
+      "from": "src/Shop.Web/ReportsController.cs",
+      "to": "Shop.Web.Admin.ReportsController",
+      "type": "element",
+      "rule": {
+        "name": "controllers-are-named-and-placed",
+        "severity": "error"
+      },
+      "comment": "A controller outside Shop.Web.Controllers is not picked up by the route convention. plan:0005-guard-catalogue",
+      "id": "RB-df85fdb6",
+      "fix": "Rename the class to end in Controller and move it under Shop.Web.Controllers."
+    }
+  ],
+  "vacuousRules": []
+}

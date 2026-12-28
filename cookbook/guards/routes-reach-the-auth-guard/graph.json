@@ -1,0 +1,125 @@
+{
+  "modules": [
+    {
+      "source": "apps/web/src/app/api/health/route.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": true,
+      "language": "typescript"
+    },
+    {
+      "source": "apps/web/src/app/api/orders/route.ts",
+      "dependencies": [
+        {
+          "module": "../../../server/middleware",
+          "resolved": "apps/web/src/server/middleware.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "apps/web/src/server/middleware.ts",
+      "dependencies": [
+        {
+          "module": "./auth/guard",
+          "resolved": "apps/web/src/server/auth/guard.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "apps/web/src/server/auth/guard.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "apps/web/src/app/api/users/route.ts",
+      "dependencies": [
+        {
+          "module": "../../../server/users",
+          "resolved": "apps/web/src/server/users.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "apps/web/src/server/users.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 6,
+    "totalDependenciesCruised": 3,
+    "optionsUsed": {}
+  }
+}

@@ -1,0 +1,11 @@
+rules:
+  dependencies:
+    forbidden:
+      - name: shared-means-shared
+        comment: "Code under shared/ with one importer belongs beside that importer. plan:0005-guard-catalogue"
+        fix: "Move the module into the folder of its only importer, or delete it."
+        severity: warn
+        module: { path: "^src/shared/", numberOfDependentsLessThan: 2 }
+        examples:
+          forbidden: ["src/shared/format-money.ts -> src/money/currency.ts"]
+          allowed: ["src/orders/page.ts -> src/money/currency.ts"]

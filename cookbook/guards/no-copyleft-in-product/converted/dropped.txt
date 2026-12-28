@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[no-copyleft-in-product].fix: a Rulebearing rule field
+  forbidden[no-copyleft-in-product].examples: a Rulebearing rule field

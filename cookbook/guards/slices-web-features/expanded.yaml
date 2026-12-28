@@ -1,0 +1,9 @@
+rules:
+  slices:
+  - name: web-features-are-slices
+    comment: The same rule for the TypeScript front end. plan:0005-guard-catalogue
+    fix: Move the shared code into packages/.
+    severity: error
+    matching: apps/web/src/features/(*)/
+    segments: 1
+    should: notDependOnEachOther

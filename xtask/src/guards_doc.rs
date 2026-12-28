@@ -11,6 +11,9 @@
 //! one rule, taken from the file line by line and never through a YAML round trip, so the bytes
 //! compared are the author's.
 //!
+//! One block may be `yaml skeleton`: the shape of the whole file, which no single recipe has. It is
+//! validated against the configuration schema by `crates/rb-cli/tests/guard_catalogue.rs` instead.
+//!
 //! The check cannot pass by having nothing to compare. A missing page is an error, a page with no
 //! `guard=` block is a finding, a YAML block without `guard=` is a finding, and so is a fixture no
 //! block copies. It runs in `cargo xtask lint` and in the `docs-links` job, not in `cargo build`,
@@ -30,6 +33,9 @@ pub const FIXTURES: &str = "cookbook/guards";
 
 /// The file in a fixture directory that a block copies.
 pub const RECIPE: &str = "rulebearing.yaml";
+
+/// The info string of the one YAML block that copies no fixture: the file's overall shape.
+pub const SKELETON: &str = "yaml skeleton";
 
 /// One thing wrong with the page.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -252,7 +258,19 @@ fn expected_text(target: &Target<'_>, recipe: Option<String>) -> Result<String, 
 /// Checks `page` against the fixtures `read` returns by slug.
 pub fn check_page(page: &str, read: impl Fn(&str) -> Option<String>) -> Report {
     let mut report = Report::default();
+    let mut skeletons = 0;
     for fence in fences(page) {
+        if fence.info == SKELETON {
+            skeletons += 1;
+            if skeletons > 1 {
+                report.findings.push(Finding {
+                    line: fence.line,
+                    guard: String::new(),
+                    message: format!("a second `{SKELETON}` block; the page has one"),
+                });
+            }
+            continue;
+        }
         let Some((value, parsed)) = parse_info(fence.info) else {
             continue;
         };
@@ -462,6 +480,28 @@ mod tests {
         assert_eq!(check_page(&plain, fixture).findings, []);
         let report = check_page(&page("yaml", "a: 1\n"), fixture);
         assert!(messages(&report)[0].contains("without guard=<slug>"));
+    }
+
+    #[test]
+    fn one_skeleton_block_is_allowed_and_a_second_is_a_finding() {
+        let recipe = page("yaml guard=sample", RECIPE_TEXT);
+        let one = format!("{}{recipe}", page("yaml skeleton", "rules: {}\n"));
+        let report = check_page(&one, fixture);
+        assert_eq!(report.findings, []);
+        assert_eq!(report.blocks, 1);
+        let three = format!("{one}{0}{0}", page("yaml skeleton", "rules: {}\n"));
+        let second = "a second `yaml skeleton` block; the page has one";
+        assert_eq!(
+            messages(&check_page(&three, fixture)),
+            [
+                format!("docs/guards.md:22: guard=: {second}"),
+                format!("docs/guards.md:27: guard=: {second}")
+            ]
+        );
+        let longer = format!("{recipe}{}", page("yaml skeleton x", "a: 1\n"));
+        assert!(messages(&check_page(&longer, fixture))[0].contains("without guard=<slug>"));
+        // A page of nothing but the skeleton has nothing to compare.
+        assert!(!check_page(&page("yaml skeleton", "a: 1\n"), fixture).is_clean());
     }
 
     /// The info string vocabulary: each malformed form, and why.

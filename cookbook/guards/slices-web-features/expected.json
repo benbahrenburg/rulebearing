@@ -1,0 +1,23 @@
+{
+  "violations": [
+    {
+      "from": "cart",
+      "to": "orders",
+      "type": "slice",
+      "rule": {
+        "name": "web-features-are-slices",
+        "severity": "error"
+      },
+      "via": [
+        {
+          "name": "apps/web/src/features/cart/cart.ts -> apps/web/src/features/orders/orders.ts",
+          "dependencyTypes": []
+        }
+      ],
+      "comment": "The same rule for the TypeScript front end. plan:0005-guard-catalogue",
+      "id": "RB-50b48a98",
+      "fix": "Move the shared code into packages/."
+    }
+  ],
+  "vacuousRules": []
+}

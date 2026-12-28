@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "src/Shop.Modules/Refund.cs",
+      "to": "Shop.Billing.Refund",
+      "type": "element",
+      "rule": {
+        "name": "matches-the-context-diagram",
+        "severity": "error"
+      },
+      "comment": "docs/components.puml is the reviewed picture; code follows it. plan:0005-guard-catalogue",
+      "id": "RB-ea0574d0",
+      "fix": "Either remove the dependency or change the diagram in the same pull request, with the reason."
+    }
+  ],
+  "vacuousRules": []
+}

@@ -1,0 +1,9 @@
+rules:
+  slices:
+    - name: bounded-contexts-do-not-know-each-other
+      comment: "Modular monolith: each context owns its data and talks through the shared kernel. plan:0005-guard-catalogue"
+      fix: "Publish an event or a shared-kernel interface instead of referencing the other context."
+      severity: error
+      matching: "Shop.(*)"
+      should: [notDependOnEachOther, beFreeOfCycles]
+      ignore: [SharedKernel] # the name (*) captures, not the namespace

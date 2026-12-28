@@ -1,0 +1,577 @@
+{
+  "modules": [
+    {
+      "source": "System.Runtime",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Application/CancelOrderHandler.cs",
+        "src/Shop.Application/CreateOrderHandler.cs",
+        "src/Shop.Application/OrderHandler.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "src/Shop.Application/CancelOrderHandler.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 31,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Application/bin/Release/net10.0/Shop.Application.dll",
+      "namespaces": [
+        "Shop.Application.Orders"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Application/CreateOrderHandler.cs",
+      "dependencies": [
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework",
+            "signature-only"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 31,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "Shop.Application.Orders.OrderHandler",
+          "resolved": "src/Shop.Application/OrderHandler.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "Shop.Application.Orders.OrderHandler",
+          "resolved": "src/Shop.Application/OrderHandler.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 31,
+          "dependencyKind": "body",
+          "member": "Shop.Application.Orders.OrderHandler..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Application/bin/Release/net10.0/Shop.Application.dll",
+      "namespaces": [
+        "Shop.Application.Orders"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Application/OrderHandler.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Application/CreateOrderHandler.cs"
+      ],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Application/bin/Release/net10.0/Shop.Application.dll",
+      "namespaces": [
+        "Shop.Application.Orders"
+      ],
+      "attribution": "pdb"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 4,
+    "totalDependenciesCruised": 9,
+    "optionsUsed": {}
+  },
+  "code": {
+    "types": [
+      {
+        "fullName": "Shop.Application.Orders.CancelOrderHandler",
+        "name": "CancelOrderHandler",
+        "namespace": "Shop.Application.Orders",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CancelOrderHandler.cs",
+        "line": 5,
+        "attribution": "pdb",
+        "assembly": "Shop.Application",
+        "visibility": "public",
+        "sealed": false,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Application.Orders.CancelOrderHandler, Shop.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Application.Orders.CreateOrderHandler",
+        "name": "CreateOrderHandler",
+        "namespace": "Shop.Application.Orders",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CreateOrderHandler.cs",
+        "line": 5,
+        "attribution": "pdb",
+        "assembly": "Shop.Application",
+        "visibility": "internal",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "Shop.Application.Orders.OrderHandler",
+        "baseTypes": [
+          "Shop.Application.Orders.OrderHandler",
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Application.Orders.CreateOrderHandler, Shop.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Application.Orders.OrderHandler",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "Shop.Application.Orders.OrderHandler",
+            "kind": "body",
+            "member": "get_Accepted",
+            "line": 5
+          },
+          {
+            "target": "Shop.Application.Orders.OrderHandler",
+            "kind": "inherits",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Application.Orders.OrderHandler",
+        "name": "OrderHandler",
+        "namespace": "Shop.Application.Orders",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Application/OrderHandler.cs",
+        "line": 5,
+        "attribution": "pdb",
+        "assembly": "Shop.Application",
+        "visibility": "internal",
+        "sealed": false,
+        "abstract": true,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Application.Orders.OrderHandler, Shop.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "fullName": "System.Object",
+        "name": "Object",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.String",
+        "name": "String",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      }
+    ],
+    "members": [
+      {
+        "declaringType": "Shop.Application.Orders.CancelOrderHandler",
+        "name": "Handle()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CancelOrderHandler.cs",
+        "line": 5,
+        "column": 31,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Application.Orders.CancelOrderHandler::Handle()",
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Application.Orders.CancelOrderHandler",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CancelOrderHandler.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Application.Orders.CancelOrderHandler::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Application.Orders.CreateOrderHandler",
+        "name": "Handle()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CreateOrderHandler.cs",
+        "line": 5,
+        "column": 31,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Application.Orders.CreateOrderHandler::Handle()",
+        "dependencies": [
+          {
+            "target": "Shop.Application.Orders.OrderHandler",
+            "kind": "body",
+            "member": "get_Accepted",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Application.Orders.CreateOrderHandler",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CreateOrderHandler.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Application.Orders.CreateOrderHandler::.ctor()",
+        "dependencies": [
+          {
+            "target": "Shop.Application.Orders.OrderHandler",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Application.Orders.OrderHandler",
+        "name": "Accepted",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Application/OrderHandler.cs",
+        "line": 5,
+        "visibility": "protected",
+        "static": true,
+        "virtual": false,
+        "readonly": true,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Application.Orders.OrderHandler::Accepted()",
+        "getter": {
+          "visibility": "protected"
+        },
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Application.Orders.OrderHandler",
+        "name": "get_Accepted()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Application/OrderHandler.cs",
+        "line": 5,
+        "column": 41,
+        "visibility": "protected",
+        "static": true,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Application.Orders.OrderHandler::get_Accepted()",
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Application.Orders.OrderHandler",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Application/OrderHandler.cs",
+        "visibility": "protected",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Application.Orders.OrderHandler::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      }
+    ],
+    "attributes": [],
+    "calls": [
+      {
+        "from": "System.String Shop.Application.Orders.CreateOrderHandler::Handle()",
+        "to": "System.String Shop.Application.Orders.OrderHandler::get_Accepted()",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CreateOrderHandler.cs",
+        "line": 5,
+        "column": 31
+      },
+      {
+        "from": "System.Void Shop.Application.Orders.CancelOrderHandler::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CancelOrderHandler.cs"
+      },
+      {
+        "from": "System.Void Shop.Application.Orders.CreateOrderHandler::.ctor()",
+        "to": "System.Void Shop.Application.Orders.OrderHandler::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Application/CreateOrderHandler.cs"
+      },
+      {
+        "from": "System.Void Shop.Application.Orders.OrderHandler::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Application/OrderHandler.cs"
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "required": [
+    {
+      "name": "routes-reach-the-auth-guard",
+      "comment": "Every API route is authenticated; an unguarded route is the one that leaks. plan:0005-guard-catalogue",
+      "to": {
+        "path": "^apps/web/src/server/auth/guard\\.ts$",
+        "reachable": true
+      },
+      "severity": "error",
+      "module": {
+        "path": "^apps/web/src/app/api/.*/route\\.ts$",
+        "pathNot": "^apps/web/src/app/api/(health|public)/"
+      }
+    }
+  ]
+}

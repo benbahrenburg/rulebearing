@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "apps/web/src/app/api/users/route.ts",
+      "to": "apps/web/src/app/api/users/route.ts",
+      "type": "module",
+      "rule": {
+        "name": "routes-reach-the-auth-guard",
+        "severity": "error"
+      },
+      "id": "RB-6d4906b7",
+      "fix": "Wrap the handler in withAuth from src/server/auth/guard.ts, or import a middleware that does.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

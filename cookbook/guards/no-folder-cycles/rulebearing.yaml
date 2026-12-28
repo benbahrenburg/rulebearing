@@ -1,0 +1,12 @@
+rules:
+  dependencies:
+    forbidden:
+      - name: no-folder-cycles
+        comment: "Folders are the units people reason about; a cycle between them hides behind file-level green. plan:0005-guard-catalogue"
+        fix: "Move the file that closes the folder cycle into the folder it really belongs to."
+        severity: warn
+        scope: folder
+        from: { path: "^src/" }
+        to: { circular: true }
+        examples:
+          allowed: ["src/orders/api.ts -> src/users/names.ts"]

@@ -1,0 +1,27 @@
+rules:
+  dependencies:
+    forbidden:
+    - name: clean:2-to-1
+      comment: 'Clean architecture: web calls application, application calls domain, never the reverse. plan:0005-guard-catalogue'
+      fix: Depend inward. Put the interface in the lower layer and the implementation in the higher one.
+      severity: error
+      from:
+        path: ^src/application/
+      to:
+        path: ^src/web/
+    - name: clean:3-to-1
+      comment: 'Clean architecture: web calls application, application calls domain, never the reverse. plan:0005-guard-catalogue'
+      fix: Depend inward. Put the interface in the lower layer and the implementation in the higher one.
+      severity: error
+      from:
+        path: ^src/domain/
+      to:
+        path: ^src/web/
+    - name: clean:3-to-2
+      comment: 'Clean architecture: web calls application, application calls domain, never the reverse. plan:0005-guard-catalogue'
+      fix: Depend inward. Put the interface in the lower layer and the implementation in the higher one.
+      severity: error
+      from:
+        path: ^src/domain/
+      to:
+        path: ^src/application/

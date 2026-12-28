@@ -1,0 +1,49 @@
+{
+  "violations": [
+    {
+      "from": "src/orders",
+      "to": "src/users",
+      "type": "cycle",
+      "rule": {
+        "name": "no-folder-cycles",
+        "severity": "warn"
+      },
+      "cycle": [
+        {
+          "name": "src/users",
+          "dependencyTypes": []
+        },
+        {
+          "name": "src/orders",
+          "dependencyTypes": []
+        }
+      ],
+      "id": "RB-e2bfb4c1",
+      "fix": "Move the file that closes the folder cycle into the folder it really belongs to.",
+      "decision": "plan:0005-guard-catalogue"
+    },
+    {
+      "from": "src/users",
+      "to": "src/orders",
+      "type": "cycle",
+      "rule": {
+        "name": "no-folder-cycles",
+        "severity": "warn"
+      },
+      "cycle": [
+        {
+          "name": "src/orders",
+          "dependencyTypes": []
+        },
+        {
+          "name": "src/users",
+          "dependencyTypes": []
+        }
+      ],
+      "id": "RB-cb8ffd5b",
+      "fix": "Move the file that closes the folder cycle into the folder it really belongs to.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

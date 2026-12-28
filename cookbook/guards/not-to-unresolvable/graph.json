@@ -1,0 +1,84 @@
+{
+  "modules": [
+    {
+      "source": "src/main.ts",
+      "dependencies": [
+        {
+          "module": "./orders/discount",
+          "resolved": "./orders/discount",
+          "coreModule": false,
+          "dependencyTypes": [
+            "unknown"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": true,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 2,
+          "column": 1,
+          "dependencyKind": "import"
+        },
+        {
+          "module": "./orders/total",
+          "resolved": "src/orders/total.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "./orders/discount",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "followable": false,
+      "matchesDoNotFollow": false,
+      "coreModule": false,
+      "couldNotResolve": true,
+      "dependencyTypes": [
+        "unknown"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "src/orders/total.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 3,
+    "totalDependenciesCruised": 2,
+    "optionsUsed": {}
+  }
+}

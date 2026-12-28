@@ -1,0 +1,16 @@
+{
+  "forbidden": [
+    {
+      "name": "no-folder-cycles",
+      "comment": "Folders are the units people reason about; a cycle between them hides behind file-level green. plan:0005-guard-catalogue",
+      "to": {
+        "circular": true
+      },
+      "severity": "warn",
+      "scope": "folder",
+      "from": {
+        "path": "^src/"
+      }
+    }
+  ]
+}

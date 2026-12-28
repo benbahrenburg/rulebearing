@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[not-to-unresolvable].fix: a Rulebearing rule field
+  forbidden[not-to-unresolvable].examples: a Rulebearing rule field

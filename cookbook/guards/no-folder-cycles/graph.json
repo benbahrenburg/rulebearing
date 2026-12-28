@@ -1,0 +1,182 @@
+{
+  "modules": [
+    {
+      "source": "src/main.ts",
+      "dependencies": [
+        {
+          "module": "./orders/api",
+          "resolved": "src/orders/api.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        },
+        {
+          "module": "./users/history",
+          "resolved": "src/users/history.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 2,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "src/orders/api.ts",
+      "dependencies": [
+        {
+          "module": "../users/names",
+          "resolved": "src/users/names.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "src/users/names.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "src/users/history.ts",
+      "dependencies": [
+        {
+          "module": "../orders/totals",
+          "resolved": "src/orders/totals.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "src/orders/totals.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    }
+  ],
+  "summary": {
+    "violations": [
+      {
+        "from": "src/orders",
+        "to": "src/users",
+        "type": "cycle",
+        "rule": {
+          "name": "no-folder-cycles",
+          "severity": "warn"
+        },
+        "cycle": [
+          {
+            "name": "src/users",
+            "dependencyTypes": []
+          },
+          {
+            "name": "src/orders",
+            "dependencyTypes": []
+          }
+        ],
+        "id": "RB-e2bfb4c1",
+        "fix": "Move the file that closes the folder cycle into the folder it really belongs to.",
+        "decision": "plan:0005-guard-catalogue"
+      },
+      {
+        "from": "src/users",
+        "to": "src/orders",
+        "type": "cycle",
+        "rule": {
+          "name": "no-folder-cycles",
+          "severity": "warn"
+        },
+        "cycle": [
+          {
+            "name": "src/orders",
+            "dependencyTypes": []
+          },
+          {
+            "name": "src/users",
+            "dependencyTypes": []
+          }
+        ],
+        "id": "RB-cb8ffd5b",
+        "fix": "Move the file that closes the folder cycle into the folder it really belongs to.",
+        "decision": "plan:0005-guard-catalogue"
+      }
+    ],
+    "error": 0,
+    "warn": 2,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 5,
+    "totalDependenciesCruised": 4,
+    "optionsUsed": {}
+  }
+}

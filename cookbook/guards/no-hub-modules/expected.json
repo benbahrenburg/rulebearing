@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "src/lib/util.ts",
+      "to": "src/lib/util.ts",
+      "type": "module",
+      "rule": {
+        "name": "no-hub-modules",
+        "severity": "warn"
+      },
+      "id": "RB-a95ca1a1",
+      "fix": "Split the module by the concerns its importers use, so each importer depends on one of them.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

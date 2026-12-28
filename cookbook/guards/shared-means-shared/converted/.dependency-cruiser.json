@@ -1,0 +1,13 @@
+{
+  "forbidden": [
+    {
+      "name": "shared-means-shared",
+      "comment": "Code under shared/ with one importer belongs beside that importer. plan:0005-guard-catalogue",
+      "module": {
+        "path": "^src/shared/",
+        "numberOfDependentsLessThan": 2
+      },
+      "severity": "warn"
+    }
+  ]
+}

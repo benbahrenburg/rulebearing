@@ -1,0 +1,17 @@
+rules:
+  dependencies:
+    forbidden:
+      - name: no-orphans
+        comment: "A module nothing imports and that imports nothing is usually dead code. plan:0005-guard-catalogue"
+        fix: "Delete the module, import it from where it belongs, or add its path to this rule's from.pathNot if it is an entry point."
+        severity: warn
+        from:
+          orphan: true
+          pathNot:
+            - "(^|/)\\.[^/]+\\.(js|cjs|mjs|ts|cts|mts|json)$" # dotfiles
+            - "\\.d\\.(c|m)?ts$" # type declarations
+            - "(^|/)(page|layout|route|loading|error)\\.tsx?$" # framework entry files by convention
+            - "(^|/)(vite|vitest|eslint|prettier|next)\\.config\\.(js|cjs|mjs|ts)$"
+        to: {}
+        examples:
+          allowed: ["src/main.ts -> src/orders/total.ts"]

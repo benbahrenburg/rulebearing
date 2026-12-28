@@ -1,0 +1,18 @@
+rules:
+  dependencies:
+    forbidden:
+      - name: packages-are-entered-through-index
+        comment: "A package's public API is its src/index.ts; deep imports freeze its file layout. plan:0005-guard-catalogue"
+        fix: "Export the symbol from the package's src/index.ts and import it from the package name."
+        severity: error
+        from: { path: "^(apps|packages)/([^/]+)/" }
+        to:
+          path: "^packages/([^/]+)/src/"
+          pathNot:
+            - "^packages/$2/" # a package may import its own files
+            - "^packages/[^/]+/src/index\\.ts$" # the public entry point
+        examples:
+          forbidden: ["apps/web/src/form.ts -> packages/ui/src/button/button.ts"]
+          allowed:
+            - "apps/web/src/page.ts -> packages/ui/src/index.ts"
+            - "packages/ui/src/index.ts -> packages/ui/src/button/button.ts"

@@ -1,0 +1,12 @@
+rules:
+  elements:
+  - name: domain-entities-are-immutable
+    comment: An entity mutated from outside the aggregate skips its invariants. plan:0005-guard-catalogue
+    fix: Make each property get-only or init-only and each field readonly, and return a new entity from a method that changes one.
+    severity: error
+    select:
+      kind: class
+      where:
+        resideInNamespaceMatching: ^Shop\.Domain\.Entities
+    should:
+      beImmutable: true

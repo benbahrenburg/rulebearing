@@ -1,0 +1,286 @@
+{
+  "modules": [
+    {
+      "source": "apps/admin/src/orders.ts",
+      "dependencies": [
+        {
+          "module": "../../../packages/core/src/order",
+          "resolved": "packages/core/src/order.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0.4,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 1,
+      "language": "typescript"
+    },
+    {
+      "source": "packages/core/src/order.ts",
+      "dependencies": [
+        {
+          "module": "../../pricing/src/pricing",
+          "resolved": "packages/pricing/src/pricing.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0.75,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        },
+        {
+          "module": "./money",
+          "resolved": "packages/core/src/money.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0,
+          "line": 2,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 0.4,
+      "language": "typescript"
+    },
+    {
+      "source": "packages/pricing/src/pricing.ts",
+      "dependencies": [
+        {
+          "module": "../../core/src/money",
+          "resolved": "packages/core/src/money.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "type-only",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0,
+          "line": 3,
+          "column": 1,
+          "dependencyKind": "import"
+        },
+        {
+          "module": "./rates",
+          "resolved": "packages/pricing/src/rates.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        },
+        {
+          "module": "./rounding",
+          "resolved": "packages/pricing/src/rounding.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0,
+          "line": 2,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 0.75,
+      "language": "typescript"
+    },
+    {
+      "source": "packages/core/src/money.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 0,
+      "language": "typescript"
+    },
+    {
+      "source": "packages/pricing/src/rates.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 0,
+      "language": "typescript"
+    },
+    {
+      "source": "packages/pricing/src/rounding.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 0,
+      "language": "typescript"
+    },
+    {
+      "source": "apps/web/src/cart.ts",
+      "dependencies": [
+        {
+          "module": "../../../packages/core/src/order",
+          "resolved": "packages/core/src/order.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0.4,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 1,
+      "language": "typescript"
+    },
+    {
+      "source": "apps/web/src/checkout.ts",
+      "dependencies": [
+        {
+          "module": "../../../packages/core/src/order",
+          "resolved": "packages/core/src/order.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "instability": 0.4,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "instability": 1,
+      "language": "typescript"
+    }
+  ],
+  "summary": {
+    "violations": [
+      {
+        "from": "packages/core/src/order.ts",
+        "to": "packages/pricing/src/pricing.ts",
+        "unresolvedTo": "../../pricing/src/pricing",
+        "dependencyTypes": [
+          "local",
+          "import"
+        ],
+        "type": "instability",
+        "rule": {
+          "name": "stable-never-depends-on-unstable",
+          "severity": "warn"
+        },
+        "metrics": {
+          "from": {
+            "instability": 0.4
+          },
+          "to": {
+            "instability": 0.75
+          }
+        },
+        "id": "RB-c56633e5",
+        "fix": "Invert the edge behind an interface in the stable package, or move the volatile code up.",
+        "decision": "plan:0005-guard-catalogue"
+      }
+    ],
+    "error": 0,
+    "warn": 1,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 8,
+    "totalDependenciesCruised": 8,
+    "optionsUsed": {}
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "forbidden": [
+    {
+      "name": "no-copyleft-in-product",
+      "comment": "The product is distributed under MIT; a copyleft dependency changes that. adr:0019",
+      "to": {
+        "license": "(GPL|AGPL|LGPL|SSPL)"
+      },
+      "severity": "error",
+      "from": {
+        "path": "^(apps|packages)/",
+        "pathNot": "^packages/tooling/"
+      }
+    }
+  ]
+}

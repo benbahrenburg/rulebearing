@@ -1,0 +1,19 @@
+rules:
+  elements:
+  - name: handlers-are-internal-and-sealed
+    comment: A handler is reached through the mediator, never referenced directly. plan:0005-guard-catalogue
+    fix: Mark the handler internal sealed. Nothing outside the Application project may name it.
+    severity: error
+    select:
+      kind: class
+      where:
+        all:
+        - haveNameEndingWith: Handler
+        - resideInNamespaceMatching: ^Shop\.Application\.
+        - not:
+            areAbstract: true
+    should:
+      all:
+      - beInternal: true
+      - beSealed: true
+    because: a handler is an implementation detail of the Application project
