@@ -1,0 +1,10 @@
+@startuml
+[Orders] <<Shop.Orders.*>>
+[Billing] <<Shop.Billing.*>>
+[Shipping] <<Shop.Shipping.*>>
+[SharedKernel] <<Shop.SharedKernel.*>>
+Orders --> Billing
+Orders --> SharedKernel
+Billing --> SharedKernel
+Shipping --> SharedKernel
+@enduml

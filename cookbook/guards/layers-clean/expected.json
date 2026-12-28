@@ -1,0 +1,39 @@
+{
+  "violations": [
+    {
+      "from": "src/application/create-order.ts",
+      "to": "src/web/session.ts",
+      "unresolvedTo": "../web/session",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "clean:2-to-1",
+        "severity": "error"
+      },
+      "id": "RB-217287a5",
+      "fix": "Depend inward. Put the interface in the lower layer and the implementation in the higher one.",
+      "decision": "plan:0005-guard-catalogue"
+    },
+    {
+      "from": "src/domain/order.ts",
+      "to": "src/application/clock.ts",
+      "unresolvedTo": "../application/clock",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "clean:3-to-2",
+        "severity": "error"
+      },
+      "id": "RB-e4d08317",
+      "fix": "Depend inward. Put the interface in the lower layer and the implementation in the higher one.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

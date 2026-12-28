@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[production-never-uses-dev-dependencies].fix: a Rulebearing rule field
+  forbidden[production-never-uses-dev-dependencies].examples: a Rulebearing rule field

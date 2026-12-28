@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "apps/web/src/features/orders/register.ts",
+      "to": "apps/web/src/features/orders/register.ts",
+      "type": "module",
+      "rule": {
+        "name": "features-register-their-public-api",
+        "severity": "error"
+      },
+      "id": "RB-d8af5e39",
+      "fix": "Add an index.ts to the feature's folder, export its entry points there, and import only that from register.ts.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

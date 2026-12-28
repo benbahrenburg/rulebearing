@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[no-folder-cycles].fix: a Rulebearing rule field
+  forbidden[no-folder-cycles].examples: a Rulebearing rule field

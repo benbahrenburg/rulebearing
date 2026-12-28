@@ -1,0 +1,22 @@
+{
+  "violations": [
+    {
+      "from": "apps/web/src/chart.ts",
+      "to": "node_modules/copyleft-chart/index.js",
+      "unresolvedTo": "copyleft-chart",
+      "dependencyTypes": [
+        "npm",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "no-copyleft-in-product",
+        "severity": "error"
+      },
+      "id": "RB-5f66081b",
+      "fix": "Replace the package with an MIT, BSD or Apache-2.0 alternative, or keep it in tooling that is never shipped.",
+      "decision": "adr:0019"
+    }
+  ],
+  "vacuousRules": []
+}

@@ -1,0 +1,24 @@
+{
+  "forbidden": [
+    {
+      "name": "production-never-uses-dev-dependencies",
+      "comment": "A devDependency is absent from a production install. plan:0005-guard-catalogue",
+      "to": {
+        "dependencyTypes": [
+          "npm-dev"
+        ],
+        "dependencyTypesNot": [
+          "type-only"
+        ]
+      },
+      "severity": "error",
+      "from": {
+        "path": "^src/",
+        "pathNot": [
+          "\\.(test|spec)\\.[jt]sx?$",
+          "(^|/)__tests__/"
+        ]
+      }
+    }
+  ]
+}

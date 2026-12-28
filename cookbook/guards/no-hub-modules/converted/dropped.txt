@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[no-hub-modules].fix: a Rulebearing rule field
+  forbidden[no-hub-modules].examples: a Rulebearing rule field

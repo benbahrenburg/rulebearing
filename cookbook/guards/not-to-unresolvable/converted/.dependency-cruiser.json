@@ -1,0 +1,13 @@
+{
+  "forbidden": [
+    {
+      "name": "not-to-unresolvable",
+      "comment": "An import that resolves to nothing fails at run time or hides a missing package. plan:0005-guard-catalogue",
+      "to": {
+        "couldNotResolve": true
+      },
+      "severity": "error",
+      "from": {}
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+rules:
+  elements:
+    - name: python-classes-are-sealed
+      comment: "Python cannot forbid subclassing, so no Python class can answer this. plan:0005-guard-catalogue"
+      fix: "Drop the rule, or select a language that has sealed classes."
+      severity: error
+      select: { kind: class, language: python, where: { areSealed: true } }
+      should: { haveNameMatching: "^[A-Z]" }

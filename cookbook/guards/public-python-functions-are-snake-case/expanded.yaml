@@ -1,0 +1,14 @@
+rules:
+  elements:
+  - name: public-python-functions-are-snake-case
+    comment: PEP 8 names for the public surface of the service. plan:0005-guard-catalogue
+    fix: Rename the function to snake_case, or prefix it with an underscore if it is private.
+    severity: error
+    select:
+      kind: function
+      where:
+        all:
+        - resideInNamespaceMatching: ^svc\.api\.
+        - arePublic: true
+    should:
+      haveNameMatching: ^[a-z][a-z0-9_]*$

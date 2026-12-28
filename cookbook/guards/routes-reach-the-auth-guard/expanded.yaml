@@ -1,0 +1,18 @@
+rules:
+  dependencies:
+    required:
+    - name: routes-reach-the-auth-guard
+      comment: Every API route is authenticated; an unguarded route is the one that leaks. plan:0005-guard-catalogue
+      fix: Wrap the handler in withAuth from src/server/auth/guard.ts, or import a middleware that does.
+      severity: error
+      module:
+        path: ^apps/web/src/app/api/.*/route\.ts$
+        pathNot: ^apps/web/src/app/api/(health|public)/
+      to:
+        path: ^apps/web/src/server/auth/guard\.ts$
+        reachable: true
+      examples:
+        forbidden:
+        - apps/web/src/app/api/users/route.ts -> apps/web/src/server/users.ts
+        allowed:
+        - apps/web/src/app/api/orders/route.ts -> apps/web/src/server/auth/guard.ts

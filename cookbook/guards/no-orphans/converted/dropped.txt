@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[no-orphans].fix: a Rulebearing rule field
+  forbidden[no-orphans].examples: a Rulebearing rule field

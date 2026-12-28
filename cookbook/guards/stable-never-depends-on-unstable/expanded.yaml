@@ -1,0 +1,16 @@
+rules:
+  dependencies:
+    forbidden:
+    - name: stable-never-depends-on-unstable
+      comment: A stable package pulled toward an unstable one inherits its churn. plan:0005-guard-catalogue
+      fix: Invert the edge behind an interface in the stable package, or move the volatile code up.
+      severity: warn
+      from:
+        path: ^packages/(core|domain)/
+      to:
+        moreUnstable: true
+        dependencyTypesNot:
+        - type-only
+      examples:
+        allowed:
+        - packages/core/src/order.ts -> packages/core/src/money.ts

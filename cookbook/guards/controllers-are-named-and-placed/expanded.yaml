@@ -1,0 +1,14 @@
+rules:
+  elements:
+  - name: controllers-are-named-and-placed
+    comment: A controller outside Shop.Web.Controllers is not picked up by the route convention. plan:0005-guard-catalogue
+    fix: Rename the class to end in Controller and move it under Shop.Web.Controllers.
+    severity: error
+    select:
+      kind: class
+      where:
+        areAssignableTo: Microsoft.AspNetCore.Mvc.ControllerBase
+    should:
+      all:
+      - haveNameEndingWith: Controller
+      - resideInNamespaceMatching: ^Shop\.Web\.Controllers

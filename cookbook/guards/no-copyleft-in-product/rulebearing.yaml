@@ -1,0 +1,11 @@
+rules:
+  dependencies:
+    forbidden:
+      - name: no-copyleft-in-product
+        comment: "The product is distributed under MIT; a copyleft dependency changes that. adr:0019"
+        fix: "Replace the package with an MIT, BSD or Apache-2.0 alternative, or keep it in tooling that is never shipped."
+        severity: error
+        from: { path: "^(apps|packages)/", pathNot: "^packages/tooling/" }
+        to: { license: "(GPL|AGPL|LGPL|SSPL)" }
+        examples:
+          allowed: ["packages/tooling/src/report.ts -> node_modules/copyleft-chart/index.js"]

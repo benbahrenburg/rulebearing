@@ -1,0 +1,39 @@
+{
+  "violations": [
+    {
+      "from": "apps/web/src/features/cart/cart.ts",
+      "to": "apps/web/src/features/orders/orders.ts",
+      "unresolvedTo": "../orders/orders",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "features-are-independent",
+        "severity": "error"
+      },
+      "id": "RB-75a03fb2",
+      "fix": "Move the shared code into packages/, or expose it from the feature's public API and register it there.",
+      "decision": "plan:0005-guard-catalogue"
+    },
+    {
+      "from": "apps/admin/src/report.ts",
+      "to": "apps/web/src/features/orders/orders.ts",
+      "unresolvedTo": "../../web/src/features/orders/orders",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "no-app-to-app",
+        "severity": "error"
+      },
+      "id": "RB-ae3d69e7",
+      "fix": "Call the other app over its API, or move the shared code into packages/.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

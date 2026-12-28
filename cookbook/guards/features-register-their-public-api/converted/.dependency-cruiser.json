@@ -1,0 +1,15 @@
+{
+  "required": [
+    {
+      "name": "features-register-their-public-api",
+      "comment": "A feature hands the app its index and nothing else; a feature without one has no public API to fence. plan:0005-guard-catalogue",
+      "to": {
+        "path": "^apps/web/src/features/$1/index\\.ts$"
+      },
+      "severity": "error",
+      "module": {
+        "path": "^apps/web/src/features/([^/]+)/register\\.ts$"
+      }
+    }
+  ]
+}

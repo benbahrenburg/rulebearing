@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[production-never-imports-tests].fix: a Rulebearing rule field
+  forbidden[production-never-imports-tests].examples: a Rulebearing rule field

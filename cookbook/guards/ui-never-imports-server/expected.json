@@ -1,0 +1,39 @@
+{
+  "violations": [
+    {
+      "from": "apps/web/src/app/orders/client/filter.tsx",
+      "to": "apps/web/src/server/orders.ts",
+      "unresolvedTo": "../../../server/orders",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "ui-never-imports-server",
+        "severity": "error"
+      },
+      "id": "RB-b318d947",
+      "fix": "Call the server through a route handler or a server action; import only types from the server tree.",
+      "decision": "plan:0005-guard-catalogue"
+    },
+    {
+      "from": "apps/web/src/components/order-list.tsx",
+      "to": "apps/web/src/server/db.ts",
+      "unresolvedTo": "../server/db",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "ui-never-imports-server",
+        "severity": "error"
+      },
+      "id": "RB-5f307fc8",
+      "fix": "Call the server through a route handler or a server action; import only types from the server tree.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

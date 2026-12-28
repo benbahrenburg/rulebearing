@@ -19,19 +19,25 @@ Both runners run in the `guards` CI job; the docs site renders the question page
 
 | File | Required | Holds |
 | --- | --- | --- |
-| `rulebearing.yaml` | yes | the recipe: each rule with `comment` (ending in a decision token), `fix`, `severity` and `examples` with at least one `forbidden` and one `allowed` edge |
+| `rulebearing.yaml` | yes | the recipe: each rule with `comment` (ending in a decision token), `fix`, `severity` and `examples`: a `forbidden` and an `allowed` edge, or only `allowed` when the rule reads a fact an example cannot state (below) |
 | `graph.json` | yes | a small graph in dependency-cruiser's `cruise-result` shape, holding only the modules the recipe needs, with every module fact as the extractor writes it |
 | `expected.json` | yes | `summary.violations` and `summary.vacuousRules` exactly as `cruise -T json` prints them |
 | `README.md` | yes | what the graph holds and why, which extractor supplies each fact in a real run, and any difference from the cookbook export |
 | `expanded.yaml` | when the recipe uses `defines` or a shorthand | `config expand`'s output |
-| `converted/.dependency-cruiser.json`, `converted/dropped.txt` | for a dependency-layer recipe | `config convert --to dependency-cruiser`'s output and its report of what it dropped |
+| `converted/.dependency-cruiser.json`, `converted/dropped.txt` | for a recipe with a dependency-layer rule | `config convert --to dependency-cruiser`'s output and its report of what it dropped |
 | `budget.json` | for a ratchet recipe | the budget file |
 | `exit-code` | when the recipe's gate is part of its point | the code `cruise --require-comment-token -T err` must exit with |
 | `negative/<case>/` | when the recipe has a failure to prove | the files that differ from the fixture, and the control files below |
 
+An example is one plain edge between two paths. It cannot say that a package is a devDependency, what a licence is, how many dependents a module has or that two folders form a cycle, so a recipe about one of those carries only an `allowed` example, and its graph proves that it fires. Element, slice and diagram rules take no `examples`; their graphs prove them.
+
 The graph makes every rule non-vacuous, so `vacuousRules` is empty, except in a recipe whose point is `allowEmpty`.
 
 `expected.json` also holds `summary.ratchets` and `summary.expired` when the run has them. A relative `budget` resolves against the working directory, so the runner runs each command in the fixture's folder.
+
+## The compiled and Python samples
+
+The element, slice and diagram recipes run over what the .NET and Python extractors read, not over a graph written by hand. `guards/_dotnet-shop/` is a small C# solution and `guards/_python-svc/` a small Python package, both written for this catalogue. A folder that starts with `_` is a source, not a recipe, and `run.sh` skips it. [`guards/extract.sh`](guards/extract.sh) builds the sources and writes each recipe's `graph.json` from them. It needs the .NET SDK. CI reads the committed graphs and does not run it.
 
 ## A negative case
 
@@ -57,7 +63,7 @@ cookbook/guards/run.sh --all           # every fixture, one line each
 
 ## The page
 
-[docs/guards.md](../docs/guards.md) copies the recipes. A fence with the info string `yaml guard=<slug>` is a byte copy of `guards/<slug>/rulebearing.yaml`, and `yaml guard=<slug>#<rule>` is a byte copy of that one rule. `cargo xtask lint` and `cargo xtask guards-doc` fail when a block differs from its fixture, names a fixture or rule that does not exist, or carries no `guard=`, and when a fixture has no block ([plan 0005, Step 5](../docs/plans/pending/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)).
+[docs/guards.md](../docs/guards.md) copies the recipes. A fence with the info string `yaml guard=<slug>` is a byte copy of `guards/<slug>/rulebearing.yaml`, and `yaml guard=<slug>#<rule>` is a byte copy of that one rule. The page also has one `yaml skeleton` block, the file every recipe fits into, which [`guard_catalogue.rs`](../crates/rb-cli/tests/guard_catalogue.rs) checks against `schema/config-v1.json`. `cargo xtask lint` and `cargo xtask guards-doc` fail when a block differs from its fixture, names a fixture or rule that does not exist, carries no `guard=`, or is a second skeleton, and when a fixture has no block ([plan 0005, Step 5](../docs/plans/pending/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)).
 
 ## Adding a recipe
 

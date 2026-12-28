@@ -1,0 +1,19 @@
+{
+  "forbidden": [
+    {
+      "name": "packages-are-entered-through-index",
+      "comment": "A package's public API is its src/index.ts; deep imports freeze its file layout. plan:0005-guard-catalogue",
+      "to": {
+        "path": "^packages/([^/]+)/src/",
+        "pathNot": [
+          "^packages/$2/",
+          "^packages/[^/]+/src/index\\.ts$"
+        ]
+      },
+      "severity": "error",
+      "from": {
+        "path": "^(apps|packages)/([^/]+)/"
+      }
+    }
+  ]
+}

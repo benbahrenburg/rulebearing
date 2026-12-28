@@ -1,0 +1,20 @@
+defines:
+  legacyApps: { fromJson: eng/legacy-apps.json, select: "apps[*].name" } # joined with | by default
+rules:
+  independence:
+    - name: features-are-independent
+      comment: "A feature talks to another feature through packages/, never by import. plan:0005-guard-catalogue"
+      fix: "Move the shared code into packages/, or expose it from the feature's public API and register it there."
+      severity: error
+      pattern: "^apps/web/src/features/([^/]+)/"
+  dependencies:
+    forbidden:
+      - name: no-app-to-app
+        comment: "Apps share only packages/ and HTTP; the legacy apps are exempt until their split lands. plan:0005-guard-catalogue"
+        fix: "Call the other app over its API, or move the shared code into packages/."
+        severity: error
+        from: { path: "^apps/([^/]+)/", pathNot: "^apps/(${legacyApps})/" }
+        to: { path: "^apps/([^/]+)/", pathNot: "^apps/$1/" }
+        examples:
+          forbidden: ["apps/web/src/a.ts -> apps/admin/src/b.ts"]
+          allowed: ["apps/web/src/a.ts -> apps/web/src/b.ts", "apps/intranet/src/a.ts -> apps/web/src/b.ts"]

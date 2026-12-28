@@ -1,0 +1,13 @@
+rules:
+  elements:
+    - name: endpoints-do-not-return-http-response-message
+      comment: "HttpResponseMessage bypasses the result filters. plan:0005-guard-catalogue"
+      fix: "Return IResult or ActionResult and let the filters shape the response."
+      severity: error
+      select:
+        kind: method
+        where:
+          all:
+            - declaredInTypesThat: { kind: type, where: { resideInNamespaceMatching: "^Shop\\.Api\\.Endpoints" } }
+            - arePublic: true
+      should: { notHaveReturnType: ["System.Net.Http.HttpResponseMessage"] }

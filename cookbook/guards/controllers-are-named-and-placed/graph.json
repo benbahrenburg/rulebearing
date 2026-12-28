@@ -1,0 +1,715 @@
+{
+  "modules": [
+    {
+      "source": "Microsoft.AspNetCore.Mvc.Core",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Web/Customers.cs",
+        "src/Shop.Web/OrdersController.cs",
+        "src/Shop.Web/ReportsController.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "System.Runtime",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Web/Customers.cs",
+        "src/Shop.Web/OrdersController.cs",
+        "src/Shop.Web/ReportFormatter.cs",
+        "src/Shop.Web/ReportsController.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "src/Shop.Web/Customers.cs",
+      "dependencies": [
+        {
+          "module": "Microsoft.AspNetCore.Mvc.ControllerBase",
+          "resolved": "Microsoft.AspNetCore.Mvc.Core",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "Microsoft.AspNetCore.Mvc.ControllerBase",
+          "resolved": "Microsoft.AspNetCore.Mvc.Core",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "Microsoft.AspNetCore.Mvc.ControllerBase..ctor"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework",
+            "signature-only"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 28,
+          "dependencyKind": "signature"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Web/bin/Release/net10.0/Shop.Web.dll",
+      "namespaces": [
+        "Shop.Web.Controllers"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Web/OrdersController.cs",
+      "dependencies": [
+        {
+          "module": "Microsoft.AspNetCore.Mvc.ControllerBase",
+          "resolved": "Microsoft.AspNetCore.Mvc.Core",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "Microsoft.AspNetCore.Mvc.ControllerBase",
+          "resolved": "Microsoft.AspNetCore.Mvc.Core",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "Microsoft.AspNetCore.Mvc.ControllerBase..ctor"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework",
+            "signature-only"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 28,
+          "dependencyKind": "signature"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Web/bin/Release/net10.0/Shop.Web.dll",
+      "namespaces": [
+        "Shop.Web.Controllers"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Web/ReportFormatter.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 31,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Web/bin/Release/net10.0/Shop.Web.dll",
+      "namespaces": [
+        "Shop.Web.Admin"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Web/ReportsController.cs",
+      "dependencies": [
+        {
+          "module": "Microsoft.AspNetCore.Mvc.ControllerBase",
+          "resolved": "Microsoft.AspNetCore.Mvc.Core",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "Microsoft.AspNetCore.Mvc.ControllerBase",
+          "resolved": "Microsoft.AspNetCore.Mvc.Core",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "Microsoft.AspNetCore.Mvc.ControllerBase..ctor"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework",
+            "signature-only"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 28,
+          "dependencyKind": "signature"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Web/bin/Release/net10.0/Shop.Web.dll",
+      "namespaces": [
+        "Shop.Web.Admin"
+      ],
+      "attribution": "pdb"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 6,
+    "totalDependenciesCruised": 12,
+    "optionsUsed": {}
+  },
+  "code": {
+    "types": [
+      {
+        "fullName": "Microsoft.AspNetCore.Mvc.ControllerBase",
+        "name": "ControllerBase",
+        "namespace": "Microsoft.AspNetCore.Mvc",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "Shop.Web.Admin.ReportFormatter",
+        "name": "ReportFormatter",
+        "namespace": "Shop.Web.Admin",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportFormatter.cs",
+        "line": 5,
+        "attribution": "pdb",
+        "assembly": "Shop.Web",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Web.Admin.ReportFormatter, Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Web.Admin.ReportsController",
+        "name": "ReportsController",
+        "namespace": "Shop.Web.Admin",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportsController.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Web",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "Microsoft.AspNetCore.Mvc.ControllerBase",
+        "baseTypes": [
+          "Microsoft.AspNetCore.Mvc.ControllerBase"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Web.Admin.ReportsController, Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "inherits",
+            "line": 7
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Web.Controllers.Customers",
+        "name": "Customers",
+        "namespace": "Shop.Web.Controllers",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Web/Customers.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Web",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "Microsoft.AspNetCore.Mvc.ControllerBase",
+        "baseTypes": [
+          "Microsoft.AspNetCore.Mvc.ControllerBase"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Web.Controllers.Customers, Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "inherits",
+            "line": 7
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Web.Controllers.OrdersController",
+        "name": "OrdersController",
+        "namespace": "Shop.Web.Controllers",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Web/OrdersController.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Web",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "Microsoft.AspNetCore.Mvc.ControllerBase",
+        "baseTypes": [
+          "Microsoft.AspNetCore.Mvc.ControllerBase"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Web.Controllers.OrdersController, Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Web, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "inherits",
+            "line": 7
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "System.Object",
+        "name": "Object",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.String",
+        "name": "String",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      }
+    ],
+    "members": [
+      {
+        "declaringType": "Shop.Web.Admin.ReportFormatter",
+        "name": "Format()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportFormatter.cs",
+        "line": 5,
+        "column": 31,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Web.Admin.ReportFormatter::Format()",
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Web.Admin.ReportFormatter",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportFormatter.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Web.Admin.ReportFormatter::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Web.Admin.ReportsController",
+        "name": "Get()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportsController.cs",
+        "line": 7,
+        "column": 28,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Web.Admin.ReportsController::Get()",
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Web.Admin.ReportsController",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportsController.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Web.Admin.ReportsController::.ctor()",
+        "dependencies": [
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Web.Controllers.Customers",
+        "name": "Get()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Web/Customers.cs",
+        "line": 7,
+        "column": 28,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Web.Controllers.Customers::Get()",
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Web.Controllers.Customers",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Web/Customers.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Web.Controllers.Customers::.ctor()",
+        "dependencies": [
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Web.Controllers.OrdersController",
+        "name": "Get()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Web/OrdersController.cs",
+        "line": 7,
+        "column": 28,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Web.Controllers.OrdersController::Get()",
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Web.Controllers.OrdersController",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Web/OrdersController.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Web.Controllers.OrdersController::.ctor()",
+        "dependencies": [
+          {
+            "target": "Microsoft.AspNetCore.Mvc.ControllerBase",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      }
+    ],
+    "attributes": [],
+    "calls": [
+      {
+        "from": "System.Void Shop.Web.Admin.ReportFormatter::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportFormatter.cs"
+      },
+      {
+        "from": "System.Void Shop.Web.Admin.ReportsController::.ctor()",
+        "to": "System.Void Microsoft.AspNetCore.Mvc.ControllerBase::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Web/ReportsController.cs"
+      },
+      {
+        "from": "System.Void Shop.Web.Controllers.Customers::.ctor()",
+        "to": "System.Void Microsoft.AspNetCore.Mvc.ControllerBase::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Web/Customers.cs"
+      },
+      {
+        "from": "System.Void Shop.Web.Controllers.OrdersController::.ctor()",
+        "to": "System.Void Microsoft.AspNetCore.Mvc.ControllerBase::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Web/OrdersController.cs"
+      }
+    ]
+  }
+}

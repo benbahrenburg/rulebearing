@@ -1,0 +1,88 @@
+{
+  "modules": [
+    {
+      "source": "src/app/orders/page.tsx",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": true,
+      "language": "typescript"
+    },
+    {
+      "source": "src/main.ts",
+      "dependencies": [
+        {
+          "module": "./orders/total",
+          "resolved": "src/orders/total.ts",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "src/orders/total.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "src/orders/old-total.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": true,
+      "language": "typescript"
+    },
+    {
+      "source": "vite.config.ts",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": true,
+      "language": "typescript"
+    }
+  ],
+  "summary": {
+    "violations": [
+      {
+        "from": "src/orders/old-total.ts",
+        "to": "src/orders/old-total.ts",
+        "type": "module",
+        "rule": {
+          "name": "no-orphans",
+          "severity": "warn"
+        },
+        "id": "RB-be2042be",
+        "fix": "Delete the module, import it from where it belongs, or add its path to this rule's from.pathNot if it is an entry point.",
+        "decision": "plan:0005-guard-catalogue"
+      }
+    ],
+    "error": 0,
+    "warn": 1,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 5,
+    "totalDependenciesCruised": 1,
+    "optionsUsed": {}
+  }
+}

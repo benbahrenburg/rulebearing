@@ -1,0 +1,22 @@
+{
+  "violations": [
+    {
+      "from": "src/orders/service.ts",
+      "to": "src/orders/__tests__/fixtures.ts",
+      "unresolvedTo": "./__tests__/fixtures",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "production-never-imports-tests",
+        "severity": "error"
+      },
+      "id": "RB-83053df1",
+      "fix": "Move the shared helper into src/ as ordinary code, or keep the import inside the test tree.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}
