@@ -15,7 +15,9 @@
 //! with their names. Element, slice and diagram rules read the code layer, whose type names are
 //! not prefixed and may repeat across repositories, and a ratchet's budget lives with a
 //! repository; all four belong in a repository's own configuration, and the manifest refuses
-//! them (exit 3).
+//! them (exit 3). So it does named layers that must not be empty or must be `complete`, which
+//! expand to element rules
+//! ([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -140,7 +142,8 @@ pub fn read_manifest(text: &str) -> Result<FleetManifest, ConfigError> {
 /// would be; an empty configuration when the manifest has none.
 ///
 /// # Errors
-/// What [`crate::load_text`] returns for the rules.
+/// What [`crate::load_text`] returns for the rules, and [`ConfigError::Invalid`] for named layers
+/// whose expansion holds an element rule.
 pub fn rules_config(manifest: &FleetManifest, dir: &Path) -> Result<Config, ConfigError> {
     let mut file = Map::new();
     file.insert(
@@ -153,7 +156,16 @@ pub fn rules_config(manifest: &FleetManifest, dir: &Path) -> Result<Config, Conf
     let text = Value::Object(file).to_string();
     // `{ "rules": ... }` is the native shape, so the file is read as native, as a
     // `rulebearing.yaml` beside the manifest would be.
-    crate::load_text(&text, Syntax::Json, dir, &LoadOptions::default())
+    let config = crate::load_text(&text, Syntax::Json, dir, &LoadOptions::default())?;
+    // An empty-layer or `complete` check of named layers is an element rule, which nothing here
+    // would evaluate.
+    if let Some(rule) = config.rules.elements.first() {
+        return Err(invalid(format!(
+            "rules.layers: `{}` is a rule about types, and a fleet evaluates module graphs; mark the layer `optional: true` and leave out `complete`, or keep the entry in a repository's own configuration",
+            rule.name
+        )));
+    }
+    Ok(config)
 }
 
 /// The manifest's JSON schema, published as `schema/fleet-v1.json`.
@@ -193,6 +205,27 @@ rules:
         from: { path: \"^web/\" }
         to:   { path: \"^pipeline/\" }
 ";
+
+    #[test]
+    fn named_layers_that_need_an_element_rule_are_refused() -> Result<(), ConfigError> {
+        let rules = |optional: &str| {
+            let text = format!(
+                "repos: [{{ name: web, path: ../web }}, {{ name: api, path: ../api }}]\nrules:\n  layers:\n    - name: tiers\n      layers:\n        - {{ name: web, path: \"^web/\", mayNotBeAccessedByAnyLayer: true{optional} }}\n        - {{ name: api, path: \"^api/\"{optional} }}\n"
+            );
+            read_manifest(&text).and_then(|m| rules_config(&m, Path::new(".")))
+        };
+        let config = rules(", optional: true")?;
+        assert_eq!(config.rules.dependencies.forbidden.len(), 1);
+        assert!(config.rules.elements.is_empty());
+        let spare = "repos: [{ name: web, path: w }]\nrules:\n  layers:\n    - name: tiers\n      layers:\n        - { name: web, path: \"^web/\" }\n        - { name: api, path: \"^api/\" }\n";
+        let refused = read_manifest(spare)
+            .and_then(|m| rules_config(&m, Path::new(".")))
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default();
+        assert!(refused.contains("is a rule about types"), "{refused}");
+        Ok(())
+    }
 
     #[test]
     fn reads_the_frozen_format() {

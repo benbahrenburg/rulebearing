@@ -498,6 +498,7 @@ fn assemble(
             dependencies: rules,
             ratchets,
             layers: expanded.layers,
+            onion: expanded.onion,
             independence: expanded.independence,
             elements,
             slices,

@@ -16,9 +16,15 @@
 //! The `fix` line appears only when a rule has a `fix`, so every dependency-cruiser fixture renders
 //! unchanged. It sits under the comment, indented as the comment is, prefixed `fix: `.
 //!
+//! The last violation printed is the first of the list, nearest the summary, as upstream prints
+//! them. Within a severity, a rule's `priority` moves its violations: `high` nearest the summary,
+//! `low` furthest from it.
+//!
 //! A violation on a declared edge ([ADR-0078](../../../docs/adr/0078-fleet-and-declared-edges.md))
 //! prints ` (declared: <kind>)` after its target, and a cycle or path step reached by one after
 //! the step (`crate::declared`); a result without declared edges prints as upstream's.
+
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 
@@ -255,15 +261,40 @@ fn environment_issues(summary: &Value, color: bool) -> String {
     )
 }
 
+/// Orders violations of one severity by their rule's `priority`, when any rule that fired has
+/// one that is not `medium`; without one the engine's order, which is upstream's, stands.
+fn by_priority(violations: &mut [&Value], rule_set: Option<&Value>) {
+    let name = |v: &Value| v.get("rule").map(|r| text(r, "name")).unwrap_or_default();
+    let rank: BTreeMap<String, u8> = violations
+        .iter()
+        .map(|v| name(v))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(|n| (n.clone(), crate::priority(rule_set, &n)))
+        .collect();
+    if rank.values().all(|r| *r == 1) {
+        return;
+    }
+    violations.sort_by_key(|v| {
+        let severity = match severity(v).as_str() {
+            "error" => 0,
+            "warn" => 1,
+            _ => 2,
+        };
+        (severity, rank.get(&name(v)).copied().unwrap_or(1))
+    });
+}
+
 /// Renders `err` or `err-long`.
 pub fn render(result: &Value, o: ErrOptions) -> Rendered {
     let summary = result.get("summary").cloned().unwrap_or(Value::Null);
     let rule_set = summary.get("ruleSetUsed");
-    let violations: Vec<&Value> = summary
+    let mut violations: Vec<&Value> = summary
         .get("violations")
         .and_then(Value::as_array)
         .map(|v| v.iter().filter(|x| severity(x) != "ignore").collect())
         .unwrap_or_default();
+    by_priority(&mut violations, rule_set);
     let modules = crate::js_number(summary.get("totalCruised"));
     let dependencies = crate::js_number(summary.get("totalDependenciesCruised"));
     let output = if violations.is_empty() {
@@ -336,6 +367,42 @@ pub fn render(result: &Value, o: ErrOptions) -> Rendered {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn a_priority_moves_a_rule_s_violations_within_their_severity() {
+        let violation = |name: &str, severity: &str| {
+            json!({ "type": "dependency", "from": name, "to": "t",
+                    "rule": { "name": name, "severity": severity } })
+        };
+        let order = |rules: &Value| {
+            let result = json!({ "modules": [], "summary": {
+                "violations": [violation("a", "error"), violation("b", "error"), violation("c", "error"),
+                               violation("d", "warn"), violation("e", "warn"), violation("f", "info")],
+                "error": 3, "warn": 2, "info": 1, "ruleSetUsed": { "elements": rules } } });
+            let options = ErrOptions {
+                long: true,
+                ..ErrOptions::default()
+            };
+            render(&result, options)
+                .output
+                .lines()
+                .filter_map(|l| {
+                    l.trim()
+                        .split_once(": ")?
+                        .0
+                        .split(' ')
+                        .nth(1)
+                        .map(str::to_owned)
+                })
+                .filter(|n| n.len() == 1)
+                .collect::<String>()
+        };
+        let plain = json!([{ "name": "a" }, { "name": "c", "priority": "medium" }]);
+        assert_eq!(order(&plain), "fedcba");
+        let ranked = json!([{ "name": "a", "priority": "low" }, { "name": "c", "priority": "high" },
+                            { "name": "e", "priority": "high" }, { "name": "f", "priority": "high" }]);
+        assert_eq!(order(&ranked), "fdeabc");
+    }
 
     fn result(violations: &Value, extra: &Value) -> Value {
         let mut summary = json!({ "violations": violations.clone(), "error": 1, "warn": 0, "info": 0, "totalCruised": 3, "totalDependenciesCruised": 4 });

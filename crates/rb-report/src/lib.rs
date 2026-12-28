@@ -437,6 +437,19 @@ pub(crate) fn find_rule<'a>(rule_set: Option<&'a Value>, name: &str) -> Option<&
         .find(|r| r.get("name").and_then(Value::as_str) == Some(name))
 }
 
+/// Where a rule's `priority` puts it: `high` 0, `medium` 1 (as without one), `low` 2
+/// ([plan 0006 § 1.4.4](../../../docs/plans/pending/0006-java-archunit.md#144-the-vocabulary-grows-for-everyone)).
+pub(crate) fn priority(rule_set: Option<&Value>, name: &str) -> u8 {
+    match find_rule(rule_set, name)
+        .and_then(|r| r.get("priority"))
+        .and_then(Value::as_str)
+    {
+        Some("high") => 0,
+        Some("low") => 2,
+        _ => 1,
+    }
+}
+
 /// The report's edges by their module, built once so a reporter that looks up an edge per
 /// violation does not scan every module each time: the first module with a source, and within it
 /// the first dependency on a target, as [`edge_position`] finds them.

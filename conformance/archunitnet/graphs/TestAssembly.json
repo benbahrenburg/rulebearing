@@ -9666,6 +9666,7 @@
         "arguments": [
           "1"
         ],
+        "meta": true,
         "language": "dotnet",
         "file": "TestAssembly/AssemblyTestAttribute.cs",
         "line": 10
@@ -10393,6 +10394,71 @@
         "file": "TestAssembly/PlantUml/Importer/ProductImport.cs",
         "line": 14,
         "column": 37
+      }
+    ],
+    "accesses": [
+      {
+        "from": "System.Void TestAssembly.AssemblyTestAttribute::.ctor(System.String)",
+        "to": "System.String TestAssembly.AssemblyTestAttribute::_testValue",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssembly/AssemblyTestAttribute.cs",
+        "line": 12,
+        "column": 13
+      },
+      {
+        "from": "System.Void TestAssembly.PlantUml.Catalog.ProductCatalog::.ctor()",
+        "to": "System.Collections.Generic.List`1<TestAssembly.PlantUml.Products.Product> TestAssembly.PlantUml.Catalog.ProductCatalog::_allProducts",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssembly/PlantUml/Catalog/ProductCatalog.cs",
+        "line": 9,
+        "column": 9
+      },
+      {
+        "from": "System.Void TestAssembly.PlantUml.Catalog.ProductCatalog::GonnaDoSomethingIllegalWithOrder()",
+        "to": "System.Collections.Generic.List`1<TestAssembly.PlantUml.Products.Product> TestAssembly.PlantUml.Catalog.ProductCatalog::_allProducts",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "TestAssembly/PlantUml/Catalog/ProductCatalog.cs",
+        "line": 14,
+        "column": 37
+      },
+      {
+        "from": "System.Void TestAssembly.PlantUml.Orders.Order::.ctor()",
+        "to": "System.Collections.Generic.List`1<TestAssembly.PlantUml.Products.Product> TestAssembly.PlantUml.Orders.Order::_products",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssembly/PlantUml/Orders/Order.cs",
+        "line": 11,
+        "column": 9
+      },
+      {
+        "from": "System.Void TestAssembly.PlantUml.Orders.Order::AddProducts(System.Collections.Generic.IList`1<TestAssembly.PlantUml.Products.Product>)",
+        "to": "System.Collections.Generic.List`1<TestAssembly.PlantUml.Products.Product> TestAssembly.PlantUml.Orders.Order::_products",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "TestAssembly/PlantUml/Orders/Order.cs",
+        "line": 15,
+        "column": 13
+      },
+      {
+        "from": "System.Void TestAssembly.PlantUml.Orders.Order::Report()",
+        "to": "System.Collections.Generic.List`1<TestAssembly.PlantUml.Products.Product> TestAssembly.PlantUml.Orders.Order::_products",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "TestAssembly/PlantUml/Orders/Order.cs",
+        "line": 21,
+        "column": 37
+      },
+      {
+        "from": "System.Void TestAssembly.PlantUml.Orders.Order::Report()",
+        "to": "TestAssembly.PlantUml.Customers.Customer TestAssembly.PlantUml.Orders.Order::_customer",
+        "mode": "get",
+        "language": "dotnet",
+        "file": "TestAssembly/PlantUml/Orders/Order.cs",
+        "line": 20,
+        "column": 13
       }
     ]
   }

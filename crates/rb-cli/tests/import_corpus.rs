@@ -240,7 +240,7 @@ fn same_slice(ported: &Value, body: &[(String, Node)]) -> Result<bool, Box<dyn E
     let mut theirs = ported.clone();
     theirs["name"] = json!("case");
     let theirs = rb_config::elements::parse_slices(&json!([theirs]))?;
-    Ok(mine[0].matching == theirs[0].matching && mine[0].should == theirs[0].should)
+    Ok(mine[0].by == theirs[0].by && mine[0].should == theirs[0].should)
 }
 
 /// What importing a corpus found.

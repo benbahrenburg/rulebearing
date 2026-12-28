@@ -27,14 +27,25 @@
 //! of a component its component points to. A type that needs its component but lies in two is
 //! `ComponentIntersectionException`, in none `InvalidOperationException`. Every failure surfaces
 //! as [`ElementError::Diagram`], exit 3, whose message starts with the upstream exception's name.
+//!
+//! `ArchUnit`'s `PlantUmlArchCondition` is the same check with two differences, which a Java type
+//! gets, and any type under a rule with `considering`: a type that needs its component but lies
+//! in two or in none is a violation, and `considering` says which dependencies need one. A Java
+//! stereotype is a package identifier, matched against the target's package
+//! ([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md),
+//! [plan 0006, Step 6](../../../docs/plans/pending/0006-java-archunit.md#step-6-layered-onion-modules-plantuml-considering-the-coding-rules-preset-6c)).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 use std::sync::LazyLock;
 
+use rb_config::capability::{NamespacePattern, SliceUnit, namespace_pattern, slice_unit};
+use rb_config::elements::{Adherence, DiagramScope};
+use rb_config::model::IgnoredEdges;
 use regex::Regex;
 
 use crate::elements::{Architecture, ElementError, Evaluator, Object};
+use crate::graph::types::excepts;
 
 /// The .NET exception `ArchUnitNET` raises, which names each way a diagram or a class fails.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -409,6 +420,45 @@ impl Association {
         Ok(Self { diagram })
     }
 
+    /// The same diagram with each stereotype, a package identifier, as the regular expression
+    /// of the packages it matches: how `ArchUnit` reads it.
+    ///
+    /// # Errors
+    /// `IllegalDiagramException` for a stereotype that is no package identifier, and a
+    /// diagram without components.
+    fn over_packages(mut self) -> Result<Self, DiagramError> {
+        if self.diagram.components.is_empty() {
+            return fail(
+                Exception::IllegalDiagram,
+                "No components defined in the diagram".to_owned(),
+            );
+        }
+        for component in &mut self.diagram.components {
+            for stereotype in &mut component.stereotypes {
+                *stereotype = rb_model::package_identifier::to_regex(stereotype).map_err(|e| {
+                    DiagramError {
+                        exception: Exception::IllegalDiagram,
+                        message: format!("Stereotype '{stereotype}': {e}"),
+                    }
+                })?;
+            }
+        }
+        Ok(self)
+    }
+
+    /// The stereotypes of the component a type in `namespace` is in and of that component's
+    /// targets; `None` when it is in none, or in more than one.
+    fn allowed(&self, class: &str, namespace: &str) -> Result<Option<Vec<String>>, DiagramError> {
+        if self.associated(namespace)?.len() != 1 {
+            return Ok(None);
+        }
+        let own = self.namespace_identifiers_of(class, namespace)?;
+        let targets = self.target_namespace_identifiers(class, namespace)?;
+        Ok(Some(
+            own.into_iter().chain(targets).map(str::to_owned).collect(),
+        ))
+    }
+
     /// The diagram.
     #[must_use]
     pub fn diagram(&self) -> &Diagram {
@@ -535,12 +585,17 @@ pub fn name_of(architecture: &Architecture<'_>, full_name: &str) -> String {
 }
 
 /// Reads, parses and associates the diagram at `path` (relative to the architecture's base),
-/// once per evaluator.
+/// its stereotypes read as `reading` says, once per evaluator.
 ///
 /// # Errors
 /// [`ElementError::Diagram`] naming the upstream exception.
-pub(crate) fn load(e: &Evaluator<'_, '_>, path: &str) -> Result<Rc<Association>, ElementError> {
-    if let Some(hit) = e.diagrams.borrow().get(path) {
+pub(crate) fn load(
+    e: &Evaluator<'_, '_>,
+    path: &str,
+    reading: NamespacePattern,
+) -> Result<Rc<Association>, ElementError> {
+    let key = (path.to_owned(), reading);
+    if let Some(hit) = e.diagrams.borrow().get(&key) {
         return Ok(Rc::clone(hit));
     }
     let error = |error: DiagramError| ElementError::Diagram {
@@ -554,25 +609,80 @@ pub(crate) fn load(e: &Evaluator<'_, '_>, path: &str) -> Result<Rc<Association>,
             message: format!("Could not parse diagram from {}: {err}", file.display()),
         })
     })?;
-    let association = Rc::new(parse(&text).and_then(Association::new).map_err(error)?);
-    e.diagrams
-        .borrow_mut()
-        .insert(path.to_owned(), Rc::clone(&association));
+    let association = parse(&text).and_then(Association::new);
+    let association = Rc::new(
+        match reading {
+            NamespacePattern::Rewritten => association,
+            NamespacePattern::PackageIdentifier => association.and_then(Association::over_packages),
+        }
+        .map_err(error)?,
+    );
+    e.diagrams.borrow_mut().insert(key, Rc::clone(&association));
     Ok(association)
+}
+
+/// How the stereotypes of a rule's diagram are read before any type is judged: as package
+/// identifiers when every type of the run is Java's.
+pub(crate) fn reading(architecture: &Architecture<'_>) -> NamespacePattern {
+    let mut read = architecture
+        .languages
+        .iter()
+        .filter(|l| slice_unit(**l) == SliceUnit::Types)
+        .map(|l| namespace_pattern(*l))
+        .peekable();
+    if read.peek().is_some() && read.all(|r| r == NamespacePattern::PackageIdentifier) {
+        NamespacePattern::PackageIdentifier
+    } else {
+        NamespacePattern::Rewritten
+    }
+}
+
+/// The entries of `ignored`, by index, that match no dependency of an analysed type.
+pub(crate) fn unmatched(architecture: &Architecture<'_>, ignored: &[IgnoredEdges]) -> Vec<usize> {
+    (0..ignored.len())
+        .filter(|at| {
+            !architecture
+                .types
+                .values()
+                .filter(|t| t.referenced != Some(true))
+                .any(|t| {
+                    t.dependencies
+                        .iter()
+                        .any(|d| excepts(&ignored[*at], &t.full_name, &d.target))
+                })
+        })
+        .collect()
+}
+
+/// Whether `diagram` judges a dependency on `target`, in `namespace`.
+fn is_judged(
+    association: &Association,
+    scope: &DiagramScope,
+    namespace: &str,
+) -> Result<bool, DiagramError> {
+    match scope {
+        DiagramScope::All => Ok(true),
+        DiagramScope::Diagram => association.contains(namespace),
+        DiagramScope::Packages(identifiers) => {
+            Ok(identifiers.as_slice().iter().any(|identifier| {
+                rb_model::package_identifier::to_regex(identifier)
+                    .is_ok_and(|regex| crate::patterns::test(&regex, namespace))
+            }))
+        }
+    }
 }
 
 /// `AdhereToPlantUmlDiagram(path)` for one object.
 ///
 /// # Errors
-/// [`ElementError::Diagram`] when the diagram cannot be read, or the object has a dependency
-/// into the diagram and lies in two components or in none; [`ElementError::Inapplicable`] for an
-/// object that is not a type.
+/// [`ElementError::Diagram`] when the diagram cannot be read, or, without `considering` outside
+/// Java, the object has a dependency into the diagram and lies in two components or in none;
+/// [`ElementError::Inapplicable`] for an object that is not a type.
 pub fn adheres(
     e: &Evaluator<'_, '_>,
     object: &Object<'_>,
-    path: &str,
+    diagram: &Adherence,
 ) -> Result<bool, ElementError> {
-    let association = load(e, path)?;
     // Validation refuses a diagram over any other kind first (the applicability table); an
     // object that is no type is refused here too rather than passed.
     let Object::Type(ty) = object else {
@@ -588,43 +698,62 @@ pub fn adheres(
             why: "a diagram's components hold types".to_owned(),
         });
     };
+    let reading = namespace_pattern(ty.location.language);
+    let association = load(e, &diagram.path, reading)?;
     let error = |error: DiagramError| ElementError::Diagram {
         rule: e.rule().to_owned(),
         message: error.to_string(),
     };
     let architecture = e.architecture();
-    let mut targets: Vec<(&str, bool)> = Vec::new();
-    for dependency in &ty.dependencies {
-        let target = dependency.target.as_str();
-        if targets.iter().all(|(t, _)| *t != target) {
-            let inside = association
-                .contains(&namespace_of(architecture, target))
-                .map_err(error)?;
-            targets.push((target, inside));
+    let scope = diagram
+        .considering
+        .as_ref()
+        .unwrap_or(&DiagramScope::Diagram);
+    let targets: BTreeSet<&str> = ty
+        .dependencies
+        .iter()
+        .map(|d| d.target.as_str())
+        .filter(|target| {
+            !diagram
+                .ignore
+                .iter()
+                .any(|entry| excepts(entry, &ty.full_name, target))
+        })
+        .collect();
+    let mut judged: Vec<(&str, String)> = Vec::new();
+    for target in targets {
+        let namespace = namespace_of(architecture, target);
+        if is_judged(&association, scope, &namespace).map_err(error)? {
+            judged.push((target, namespace));
         }
     }
-    if targets.iter().all(|(_, inside)| !inside) {
+    if judged.is_empty() {
         return Ok(true);
     }
     let namespace = ty.namespace.as_deref().unwrap_or_default();
-    let mut allowed = association
-        .namespace_identifiers_of(&ty.name, namespace)
-        .map_err(error)?;
-    allowed.extend(
-        association
-            .target_namespace_identifiers(&ty.name, namespace)
-            .map_err(error)?,
-    );
-    for (target, inside) in targets {
-        if !inside {
-            continue;
+    let allowed = match association.allowed(&ty.name, namespace).map_err(error)? {
+        Some(allowed) => allowed,
+        // `ArchUnit` reports the type, `ArchUnitNET` throws.
+        None if diagram.considering.is_some() || reading == NamespacePattern::PackageIdentifier => {
+            return Ok(false);
         }
+        None => {
+            return association
+                .component_of(&ty.name, namespace)
+                .map(|_| true)
+                .map_err(error);
+        }
+    };
+    for (target, namespace) in &judged {
+        // `ArchUnitNET` matches a stereotype against the target's full name, `ArchUnit` against
+        // its package.
+        let text = match reading {
+            NamespacePattern::Rewritten => target,
+            NamespacePattern::PackageIdentifier => namespace.as_str(),
+        };
         let mut permitted = false;
         for pattern in &allowed {
-            if matches(pattern, target).map_err(error)? {
-                permitted = true;
-                break;
-            }
+            permitted = permitted || matches(pattern, text).map_err(error)?;
         }
         if !permitted {
             return Ok(false);
@@ -918,9 +1047,13 @@ mod tests {
         let mut architecture = Architecture::new(&document);
         architecture.base.clone_from(&folder);
         let evaluator = Evaluator::new(&architecture, "d");
+        let diagram = Adherence {
+            path: "d.puml".into(),
+            ..Adherence::default()
+        };
         let kinds: Vec<Option<String>> = [Object::Member(&member), Object::Module(&module)]
             .iter()
-            .map(|object| match adheres(&evaluator, object, "d.puml") {
+            .map(|object| match adheres(&evaluator, object, &diagram) {
                 Err(ElementError::Inapplicable { kind, key, .. })
                     if key == "adhereToPlantUmlDiagram" =>
                 {

@@ -122,7 +122,7 @@ pub fn dependency_match(rule: &Rule, from: &Value, to: &Value, facts: &ModuleFac
         && matches_ancestor(rule, from, to)
         && matches_from_cross_language(rule, from, facts)
         && matches_to_cross_language(rule, to, facts)
-        && in_rule_graph(rule, from, dependency)
+        && in_rule_graph(rule, from, dependency, facts)
 }
 
 /// The dependency as the rule's graph sees it when `graph.redirect` leads it elsewhere: the same
@@ -142,10 +142,20 @@ fn redirected(rule: &Rule, to: &Value) -> Option<Value> {
 }
 
 /// Whether the rule's graph has the edge: always without `graph`.
-fn in_rule_graph(rule: &Rule, from: &Value, to: &Value) -> bool {
-    rule.graph
-        .as_ref()
-        .is_none_or(|g| !View::new(g).removes_dependency(&js::text(from, "source"), to))
+fn in_rule_graph(rule: &Rule, from: &Value, to: &Value, facts: &ModuleFacts) -> bool {
+    let Some(graph) = &rule.graph else {
+        return true;
+    };
+    let source = js::text(from, "source");
+    let resolved = js::text(to, "resolved");
+    !View::new(graph).removes_dependency(&source, to)
+        && graph.packages.as_ref().is_none_or(|packages| {
+            facts.is_in_packages(&source, packages) && facts.is_in_packages(&resolved, packages)
+        })
+        && (graph.ignore_types.is_empty()
+            || !facts
+                .type_edges()
+                .all_ignored(&source, &resolved, &graph.ignore_types))
 }
 
 /// `matchesOrphanRule`, then the cross-language keys of `from`.

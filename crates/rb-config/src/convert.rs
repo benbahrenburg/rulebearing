@@ -56,10 +56,11 @@ pub fn to_dependency_cruiser(
             reason: "substituted into the patterns; dependency-cruiser has no defines".into(),
         });
     }
-    if canonical.contains_key("layers") || canonical.contains_key("independence") {
+    let shorthand = |key: &str| canonical.contains_key(key);
+    if shorthand("layers") || shorthand("onion") || shorthand("independence") {
         shorthands::expand(&mut canonical)?;
         dropped.push(Dropped {
-            at: "rules.layers, rules.independence".into(),
+            at: "rules.layers, rules.onion, rules.independence".into(),
             reason: "expanded into forbidden rules".into(),
         });
     }
@@ -433,7 +434,7 @@ mod tests {
             "forbidden[a].expires",
             "forbidden[a].since",
             "forbidden[a].allowEmpty",
-            "rules.layers, rules.independence",
+            "rules.layers, rules.onion, rules.independence",
             "telemetry",
         ] {
             assert!(at.contains(&expected), "{expected} in {at:?}");

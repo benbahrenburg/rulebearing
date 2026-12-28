@@ -49,6 +49,10 @@ pub const NATIVE_PRESETS: &[(&str, &str)] = &[
         include_str!("../../../presets/rulebearing/quality.yaml"),
     ),
     (
+        "java-coding-rules",
+        include_str!("../../../presets/rulebearing/java-coding-rules.yaml"),
+    ),
+    (
         "nextjs",
         include_str!("../../../presets/frameworks/nextjs.yaml"),
     ),
@@ -249,7 +253,7 @@ fn list<'a>(config: &'a Map<String, Value>, key: &str) -> Result<Vec<&'a Value>,
 /// Where a canonical key is written in a native file, for messages.
 fn display_key(key: &str) -> String {
     match key {
-        "ratchets" | "layers" | "independence" | "elements" | "slices" | "diagrams" => {
+        "ratchets" | "layers" | "onion" | "independence" | "elements" | "slices" | "diagrams" => {
             format!("rules.{key}")
         }
         other => other.to_owned(),
@@ -372,6 +376,7 @@ pub fn merge(
     for key in [
         "ratchets",
         "layers",
+        "onion",
         "independence",
         "elements",
         "slices",
@@ -577,7 +582,7 @@ mod tests {
             .unwrap_or_default();
         assert!(
             listed.contains(
-                "rulebearing:python, rulebearing:java, rulebearing:quality, rulebearing:nextjs"
+                "rulebearing:python, rulebearing:java, rulebearing:quality, rulebearing:java-coding-rules, rulebearing:nextjs"
             ),
             "{listed}"
         );

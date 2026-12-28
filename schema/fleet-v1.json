@@ -1,5 +1,33 @@
 {
   "$defs": {
+    "Considering": {
+      "description": "Which dependencies a layering judges.",
+      "oneOf": [
+        {
+          "const": "all",
+          "description": "Every dependency, those from and to code in no layer and to libraries included.",
+          "type": "string"
+        },
+        {
+          "const": "layers",
+          "description": "Those between two of the layers.",
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Those whose two ends are in packages these package identifiers name.",
+          "properties": {
+            "packages": {
+              "$ref": "#/$defs/Patterns"
+            }
+          },
+          "required": [
+            "packages"
+          ],
+          "type": "object"
+        }
+      ]
+    },
     "DependencyKind": {
       "enum": [
         "import",
@@ -355,6 +383,13 @@
           },
           "type": "array"
         },
+        "ignoreTypes": {
+          "description": "Dependencies between types that do not count, each `{ from, to }`, patterns over full\nnames: an edge is removed when every type dependency behind it is one of them. An entry\nthat matches no dependency makes the rule vacuous, as an `ignore` entry does. On direct\nrules only.",
+          "items": {
+            "$ref": "#/$defs/IgnoredEdges"
+          },
+          "type": "array"
+        },
         "modulesNot": {
           "anyOf": [
             {
@@ -365,6 +400,17 @@
             }
           ],
           "description": "Modules whose path matches lose every edge from or to them."
+        },
+        "packages": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Package identifiers (`com.shop..`): only an edge whose two ends are in a package one of\nthem names remains. On direct rules only\n([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md))."
         },
         "redirect": {
           "description": "Imports led to another module, each `{ to, into }`: an edge whose resolved target matches\n`to` leads to the module `into` in the rule's graph, before the other keys apply, and an\nedge a redirect leads back to its importer is removed. grimp's attribution of an import of\na module it does not walk to the root package that holds it\n([ADR-0051](../../../docs/adr/0051-a-rule-redirects-the-imports-it-sees.md)).",
@@ -453,6 +499,17 @@
           "description": "A path pattern with exactly one capturing group naming the module, for example\n`^apps/web/src/features/([^/]+)/`.",
           "type": "string"
         },
+        "priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How soon its violations are read: `high`, `medium` (the default) or `low`. It orders\noutput and never changes the exit code."
+        },
         "replacedBy": {
           "description": "The rule, shorthand or ratchet that takes over; `config lint` checks it exists.",
           "type": [
@@ -495,9 +552,22 @@
       ],
       "type": "string"
     },
+    "LayerEntry": {
+      "anyOf": [
+        {
+          "description": "A path pattern, its place in the list being its rank.",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/NamedLayer",
+          "description": "A named layer."
+        }
+      ],
+      "description": "One entry of `layers`: a path pattern or a named layer. One list holds one form."
+    },
     "LayersShorthand": {
       "additionalProperties": false,
-      "description": "`rules.layers[]`: one `forbidden` rule per lower-to-higher pair\n([design § Shorthands](../../../docs/artifacts/design.md#shorthands)).",
+      "description": "`rules.layers[]`: one `forbidden` rule per lower-to-higher pair of a list of paths\n([design § Shorthands](../../../docs/artifacts/design.md#shorthands)), or per pair of named\nlayers that may not depend on each other\n([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)).",
       "properties": {
         "allowEmpty": {
           "description": "Opt out of liveness for every expanded rule.",
@@ -509,6 +579,32 @@
             "string",
             "null"
           ]
+        },
+        "complete": {
+          "description": "Named layers only: every type (every module, when the layers are given by `path`) must be\nin a layer.",
+          "type": "boolean"
+        },
+        "completeIgnoring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The packages, as package identifiers (`..config..`), or the paths that `complete` leaves\nout."
+        },
+        "considering": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Considering"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Named layers only: which dependencies count. Default `layers`."
         },
         "deprecated": {
           "description": "The release it was deprecated in; it is still evaluated\n([ADR-0007](../../../docs/adr/0007-vacuous-rules-fail-by-default.md)).",
@@ -535,16 +631,34 @@
           ],
           "description": "What each expanded rule takes out of its graph, copied to every one\n([ADR-0038](../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md))."
         },
-        "layers": {
-          "description": "Path patterns from the highest layer to the lowest; a lower layer may not depend on a\nhigher one.",
+        "ignoreDependency": {
+          "description": "Named layers only: dependencies left out, each `{ from, to }`, patterns over the full\nnames of types, or over paths when every layer is given by `path`.",
           "items": {
-            "type": "string"
+            "$ref": "#/$defs/IgnoredEdges"
+          },
+          "type": "array"
+        },
+        "layers": {
+          "description": "Either path patterns from the highest layer to the lowest, where a lower layer may not\ndepend on a higher one; or named layers, each with what may access it and what it may\naccess.",
+          "items": {
+            "$ref": "#/$defs/LayerEntry"
           },
           "type": "array"
         },
         "name": {
-          "description": "The rule name; each expanded rule is `<name>:<lower>-to-<higher>`.",
+          "description": "The rule name. A list of paths expands to `<name>:<lower>-to-<higher>`, named layers to\n`<name>:<layer>-accessed-by-<other>` and `<name>:<layer>-accesses-<other>`.",
           "type": "string"
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How soon its violations are read: `high`, `medium` (the default) or `low`. It orders\noutput and never changes the exit code."
         },
         "replacedBy": {
           "description": "The rule, shorthand or ratchet that takes over; `config lint` checks it exists.",
@@ -624,6 +738,85 @@
       },
       "type": "object"
     },
+    "NamedLayer": {
+      "additionalProperties": false,
+      "description": "A layer by name, as `ArchUnit`'s `layeredArchitecture()` defines one. It is given by exactly\none of `package`, `packages` and `path`.",
+      "properties": {
+        "mayNotAccessAnyLayer": {
+          "description": "It may depend on nothing but itself.",
+          "type": "boolean"
+        },
+        "mayNotBeAccessedByAnyLayer": {
+          "description": "Nothing but the layer itself may depend on it.",
+          "type": "boolean"
+        },
+        "mayOnlyAccessLayers": {
+          "description": "It may depend on these layers and itself only.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "mayOnlyBeAccessedByLayers": {
+          "description": "Only these layers, and the layer itself, may depend on it.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The name the other layers and the expanded rules use.",
+          "type": "string"
+        },
+        "optional": {
+          "description": "The layer may be empty; otherwise a layer that selects nothing makes the run fail.",
+          "type": "boolean"
+        },
+        "package": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Package identifiers: `com.shop.web..` is that package and every one below it."
+        },
+        "packages": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Regular expressions over the package or namespace."
+        },
+        "path": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Patterns"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Regular expressions over the module's path."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "type": "object"
+    },
     "OneOrMany_DependencyKind": {
       "anyOf": [
         {
@@ -667,6 +860,26 @@
         }
       ],
       "description": "One regular expression or several, dependency-cruiser's `REAsStringsType`."
+    },
+    "Priority": {
+      "description": "`ArchUnit`'s `Priority`: how soon a rule's violations are read. The `agent` reporter orders\nrules by it after their fix cost, `err` and `err-long` print the higher nearest the summary; it\nnever changes a severity or the exit code\n([ADR-0043](../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md)).",
+      "oneOf": [
+        {
+          "const": "high",
+          "description": "First.",
+          "type": "string"
+        },
+        {
+          "const": "medium",
+          "description": "What a rule without a priority has.",
+          "type": "string"
+        },
+        {
+          "const": "low",
+          "description": "Last.",
+          "type": "string"
+        }
+      ]
     },
     "RedirectedImports": {
       "additionalProperties": false,
@@ -773,6 +986,17 @@
             "string",
             "null"
           ]
+        },
+        "priority": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Priority"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How soon its violations are read: `high`, `medium` (the default) or `low`. It orders\noutput and never changes the exit code."
         },
         "replacedBy": {
           "description": "The rule that takes over from this one; `config lint` checks it exists.",

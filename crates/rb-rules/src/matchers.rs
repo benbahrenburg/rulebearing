@@ -341,6 +341,7 @@ pub struct Facts {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ModuleFacts {
     by_source: BTreeMap<String, Facts>,
+    type_edges: crate::graph::types::TypeEdges,
 }
 
 impl ModuleFacts {
@@ -371,7 +372,37 @@ impl ModuleFacts {
                 (m.source.clone(), facts)
             })
             .collect();
-        Self { by_source }
+        Self {
+            by_source,
+            type_edges: crate::graph::types::TypeEdges::default(),
+        }
+    }
+
+    /// Adds the dependencies between types behind each edge, which `graph.ignoreTypes` reads.
+    #[must_use]
+    pub fn with_type_edges(mut self, modules: &[Module], code: Option<&CodeLayer>) -> Self {
+        if let Some(code) = code {
+            self.type_edges = crate::graph::types::TypeEdges::new(modules, code);
+        }
+        self
+    }
+
+    /// The dependencies between types behind each edge; none unless they were asked for.
+    pub fn type_edges(&self) -> &crate::graph::types::TypeEdges {
+        &self.type_edges
+    }
+
+    /// Whether the module at `source` is in a package that a `graph.packages` identifier names.
+    /// One the loader could not read matches nothing.
+    pub fn is_in_packages(&self, source: &str, packages: &Patterns) -> bool {
+        let namespaces = self
+            .get(source)
+            .and_then(|f| f.namespaces.as_deref())
+            .unwrap_or_default();
+        packages.as_slice().iter().any(|identifier| {
+            rb_model::package_identifier::to_regex(identifier)
+                .is_ok_and(|regex| namespaces.iter().any(|n| patterns::test(&regex, n)))
+        })
     }
 
     /// Adds or replaces one module's facts.
@@ -496,7 +527,8 @@ pub fn refuse_unrecorded(
         for (index, rule) in rules.iter().enumerate() {
             let from_keys = rule.from.cross.written();
             let to_keys = rule.to.additions();
-            if from_keys.is_empty() && to_keys.is_empty() {
+            let by_packages = rule.graph.as_ref().is_some_and(|g| g.packages.is_some());
+            if from_keys.is_empty() && to_keys.is_empty() && !by_packages {
                 continue;
             }
             let name = if list == "allowed" {
@@ -505,6 +537,16 @@ pub fn refuse_unrecorded(
                 rule.name().to_owned()
             };
             let from = side_languages(&rule.from.cross, &present);
+            // `graph.packages` reads both ends of an edge, and drops every edge from a module
+            // that has no package.
+            if by_packages && let Some((_, language, why)) = unrecorded_key(&["namespace"], &from) {
+                return Err(crate::elements::ElementError::Unanswerable {
+                    rule: name,
+                    key: "graph.packages".to_owned(),
+                    language: language.as_str().to_owned(),
+                    why: why.to_owned(),
+                });
+            }
             let reached: BTreeSet<rb_model::Language> = modules
                 .iter()
                 .filter(|m| m.language.is_some_and(|l| from.contains(&l)))
@@ -1210,6 +1252,26 @@ mod tests {
         language: &str,
     ) -> (String, String, String, String) {
         (rule.into(), side.into(), key.into(), language.into())
+    }
+
+    #[test]
+    fn a_graph_by_packages_is_refused_over_a_language_without_namespaces() {
+        let modules = mixed();
+        let rule = |from: Value| {
+            json!({ "forbidden": [{ "name": "r", "from": from, "to": {},
+                "graph": { "packages": ["app.."] } }] })
+        };
+        let refused = refusal(rule(json!({})), &modules).map(|r| r.0);
+        assert!(
+            refused.as_deref().is_some_and(|m| m.contains("`r`")
+                && m.contains("graph.packages")
+                && m.contains("typescript")),
+            "{refused:?}"
+        );
+        assert_eq!(
+            refusal(rule(json!({ "language": ["dotnet", "python"] })), &modules),
+            None
+        );
     }
 
     #[test]

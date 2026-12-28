@@ -2169,6 +2169,17 @@
         "language": "dotnet",
         "file": "TestAssemblies/TypeDependencyAssembly/TypeDependency.cs"
       }
+    ],
+    "accesses": [
+      {
+        "from": "System.Void TypeDependencyNamespace.ClassWithReferencedTypeDependency::.ctor()",
+        "to": "System.Collections.Generic.List`1<System.String> TypeDependencyNamespace.ClassWithReferencedTypeDependency::_referencedTypeDependency",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssemblies/TypeDependencyAssembly/TypeDependency.cs",
+        "line": 49,
+        "column": 5
+      }
     ]
   }
 }

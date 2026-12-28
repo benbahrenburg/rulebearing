@@ -3155,6 +3155,26 @@
         "language": "dotnet",
         "file": "TestAssemblies/ClassAssembly/ClassAssemblyClasses.cs"
       }
+    ],
+    "accesses": [
+      {
+        "from": "System.Void ClassNamespace.ImmutableClass::.ctor()",
+        "to": "System.String ClassNamespace.ImmutableClass::Field",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssemblies/ClassAssembly/ClassAssemblyClasses.cs",
+        "line": 22,
+        "column": 5
+      },
+      {
+        "from": "System.Void ClassNamespace.OtherImmutableClass::.ctor()",
+        "to": "System.String ClassNamespace.OtherImmutableClass::OtherField",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssemblies/ClassAssembly/ClassAssemblyClasses.cs",
+        "line": 28,
+        "column": 5
+      }
     ]
   }
 }

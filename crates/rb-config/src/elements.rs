@@ -14,7 +14,9 @@
 //! An element rule selects objects (`select.kind`, filtered by `select.where`) and states what
 //! each must satisfy (`should`). Both sides are expressions over the same predicates, spelled as
 //! `ArchUnitNET` spells them on each side: `arePublic` in `where`, `bePublic` in `should`, and every
-//! negated twin (`areNotPublic`, `doNotHaveName`, `notBePublic`, `notHaveName`). Every key parses to
+//! negated twin (`areNotPublic`, `doNotHaveName`, `notBePublic`, `notHaveName`). The keys
+//! `ArchUnit` has and `ArchUnitNET` does not follow the same spelling
+//! ([ADR-0043](../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md)). Every key parses to
 //! one [`Concept`] and a negation, so the predicate and condition spellings of one test cannot
 //! disagree, which is what `ArchUnitNET`'s own suite checks pairwise.
 //!
@@ -36,7 +38,10 @@ use chrono::NaiveDate;
 use serde_json::{Map, Value};
 
 use crate::ConfigError;
+use crate::model::{IgnoredEdges, Priority};
+pub use crate::slices::{SliceCondition, SliceRule, parse_slices};
 use rb_model::Severity;
+use rb_model::options::Patterns;
 
 /// What `select.kind` selects: `ArchUnitNET`'s `Types()`, `Classes()`, `Interfaces()`,
 /// `Attributes()`, `Members()`, `FieldMembers()`, `MethodMembers()`, `PropertyMembers()`, plus the
@@ -49,9 +54,9 @@ pub enum Kind {
     Class,
     /// Interfaces.
     Interface,
-    /// Attribute types.
+    /// Attribute types, Java annotations among them.
     Attribute,
-    /// Every member.
+    /// Every member but the static initialisers.
     Member,
     /// Fields.
     Field,
@@ -63,6 +68,9 @@ pub enum Kind {
     Function,
     /// Modules of the module layer.
     Module,
+    /// Methods, constructors and static initialisers: `ArchUnit`'s `codeUnits()`
+    /// ([ADR-0043](../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md) item 9).
+    CodeUnit,
 }
 
 impl Kind {
@@ -79,11 +87,12 @@ impl Kind {
             Self::Property => "property",
             Self::Function => "function",
             Self::Module => "module",
+            Self::CodeUnit => "codeUnit",
         }
     }
 
     /// Every kind, in declaration order.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Type,
         Self::Class,
         Self::Interface,
@@ -94,6 +103,7 @@ impl Kind {
         Self::Property,
         Self::Function,
         Self::Module,
+        Self::CodeUnit,
     ];
 
     fn parse(text: &str) -> Result<Self, ConfigError> {
@@ -112,7 +122,7 @@ impl Kind {
     pub const fn is_member(self) -> bool {
         matches!(
             self,
-            Self::Member | Self::Field | Self::Method | Self::Property
+            Self::Member | Self::Field | Self::Method | Self::Property | Self::CodeUnit
         )
     }
 }
@@ -138,6 +148,16 @@ pub enum ValueKind {
     NamedArgumentValues,
     /// A `PlantUML` file path.
     Diagram,
+    /// An `ArchUnit` package identifier (`com.shop..service..`) or a list, any of which may match.
+    Packages,
+    /// A selector over a type's own members; `kind` may be left out and is then this one.
+    Contained(Kind),
+    /// A field and how it is used: `{ type, name, field, mode }`.
+    FieldAccess,
+    /// Type names, in order: the whole list must match. It may be empty.
+    TypeList,
+    /// How many objects: `{ min, max }`.
+    Count,
 }
 
 /// One predicate or condition, whatever its spelling.
@@ -223,6 +243,44 @@ pub enum Concept {
     HavePrivateSetter,
     HavePrivateProtectedSetter,
     AdhereToPlantUmlDiagram,
+    // From here on, each is the ArchUnit method it is named after.
+    PackagePrivate,
+    TopLevelClasses,
+    MemberClasses,
+    InnerClasses,
+    AnonymousClasses,
+    LocalClasses,
+    Interfaces,
+    Annotations,
+    CodeUnits,
+    ResideInPackage,
+    MetaAnnotatedWith,
+    AssignableFrom,
+    BelongToAnyOf,
+    HaveModifier,
+    HaveType,
+    HaveParameterTypes,
+    DeclareThrows,
+    HaveOnlyFinalFields,
+    HaveOnlyPrivateConstructors,
+    ContainAnyMembers,
+    ContainAnyFields,
+    ContainAnyMethods,
+    ContainAnyConstructors,
+    ContainAnyCodeUnits,
+    ContainAnyStaticInitializers,
+    ContainNumberOfElements,
+    AccessField,
+    AccessAny,
+    OnlyAccess,
+    OnlyCall,
+    CallOwnMethodsAnnotatedWith,
+    AccessedBy,
+    OnlyBeAccessedBy,
+    OnlyBeCalledBy,
+    OnlyHaveDependents,
+    TransitivelyDependOn,
+    DependOnUpperPackages,
 }
 
 /// Every concept: its canonical name (the key with `are` / `be` and the negation removed), its
@@ -560,6 +618,178 @@ pub const VOCABULARY: &[(&str, Concept, ValueKind, bool)] = &[
         ValueKind::Diagram,
         false,
     ),
+    (
+        "packagePrivate",
+        Concept::PackagePrivate,
+        ValueKind::Flag,
+        true,
+    ),
+    (
+        "topLevelClasses",
+        Concept::TopLevelClasses,
+        ValueKind::Flag,
+        true,
+    ),
+    (
+        "memberClasses",
+        Concept::MemberClasses,
+        ValueKind::Flag,
+        true,
+    ),
+    ("innerClasses", Concept::InnerClasses, ValueKind::Flag, true),
+    (
+        "anonymousClasses",
+        Concept::AnonymousClasses,
+        ValueKind::Flag,
+        true,
+    ),
+    ("localClasses", Concept::LocalClasses, ValueKind::Flag, true),
+    ("interfaces", Concept::Interfaces, ValueKind::Flag, true),
+    ("annotations", Concept::Annotations, ValueKind::Flag, true),
+    ("codeUnits", Concept::CodeUnits, ValueKind::Flag, true),
+    (
+        "resideInPackage",
+        Concept::ResideInPackage,
+        ValueKind::Packages,
+        true,
+    ),
+    (
+        "metaAnnotatedWith",
+        Concept::MetaAnnotatedWith,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "assignableFrom",
+        Concept::AssignableFrom,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "belongToAnyOf",
+        Concept::BelongToAnyOf,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "haveModifier",
+        Concept::HaveModifier,
+        ValueKind::Names,
+        true,
+    ),
+    ("haveType", Concept::HaveType, ValueKind::Objects, true),
+    (
+        "haveParameterTypes",
+        Concept::HaveParameterTypes,
+        ValueKind::TypeList,
+        true,
+    ),
+    (
+        "declareThrows",
+        Concept::DeclareThrows,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "haveOnlyFinalFields",
+        Concept::HaveOnlyFinalFields,
+        ValueKind::Flag,
+        true,
+    ),
+    (
+        "haveOnlyPrivateConstructors",
+        Concept::HaveOnlyPrivateConstructors,
+        ValueKind::Flag,
+        true,
+    ),
+    (
+        "containAnyMembers",
+        Concept::ContainAnyMembers,
+        ValueKind::Contained(Kind::Member),
+        true,
+    ),
+    (
+        "containAnyFields",
+        Concept::ContainAnyFields,
+        ValueKind::Contained(Kind::Field),
+        true,
+    ),
+    (
+        "containAnyMethods",
+        Concept::ContainAnyMethods,
+        ValueKind::Contained(Kind::Method),
+        true,
+    ),
+    (
+        "containAnyConstructors",
+        Concept::ContainAnyConstructors,
+        ValueKind::Contained(Kind::Method),
+        true,
+    ),
+    (
+        "containAnyCodeUnits",
+        Concept::ContainAnyCodeUnits,
+        ValueKind::Contained(Kind::CodeUnit),
+        true,
+    ),
+    (
+        "containAnyStaticInitializers",
+        Concept::ContainAnyStaticInitializers,
+        ValueKind::Contained(Kind::CodeUnit),
+        true,
+    ),
+    (
+        "containNumberOfElements",
+        Concept::ContainNumberOfElements,
+        ValueKind::Count,
+        false,
+    ),
+    (
+        "accessField",
+        Concept::AccessField,
+        ValueKind::FieldAccess,
+        true,
+    ),
+    ("accessAny", Concept::AccessAny, ValueKind::Objects, true),
+    ("onlyAccess", Concept::OnlyAccess, ValueKind::Objects, true),
+    ("onlyCall", Concept::OnlyCall, ValueKind::Objects, true),
+    (
+        "callOwnMethodsAnnotatedWith",
+        Concept::CallOwnMethodsAnnotatedWith,
+        ValueKind::Objects,
+        true,
+    ),
+    ("accessedBy", Concept::AccessedBy, ValueKind::Objects, true),
+    (
+        "onlyBeAccessedBy",
+        Concept::OnlyBeAccessedBy,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "onlyBeCalledBy",
+        Concept::OnlyBeCalledBy,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "onlyHaveDependents",
+        Concept::OnlyHaveDependents,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "transitivelyDependOn",
+        Concept::TransitivelyDependOn,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "dependOnUpperPackages",
+        Concept::DependOnUpperPackages,
+        ValueKind::Flag,
+        true,
+    ),
 ];
 
 impl Concept {
@@ -597,24 +827,29 @@ fn lower_first(text: &str) -> String {
 /// selector (`...That`): `areNotPublic` is `("public", true, false)`, `dependOnAnyTypesThat` is
 /// `("dependOnAny", false, true)`.
 pub fn split_key(key: &str, side: Side) -> (String, bool, bool) {
+    // `belongToAnyOf` does not start with the `be` of `bePublic`.
+    let after = |prefix: &str| {
+        key.strip_prefix(prefix)
+            .filter(|rest| !rest.starts_with(|c: char| c.is_ascii_lowercase()))
+    };
     let (mut rest, mut negated) = match side {
         Side::Where => {
-            if let Some(r) = key.strip_prefix("areNot") {
+            if let Some(r) = after("areNot") {
                 (lower_first(r), true)
-            } else if let Some(r) = key.strip_prefix("doNot") {
+            } else if let Some(r) = after("doNot") {
                 (lower_first(r), true)
-            } else if let Some(r) = key.strip_prefix("are") {
+            } else if let Some(r) = after("are") {
                 (lower_first(r), false)
             } else {
                 (key.to_owned(), false)
             }
         }
         Side::Should => {
-            if let Some(r) = key.strip_prefix("notBe") {
+            if let Some(r) = after("notBe") {
                 (lower_first(r), true)
-            } else if let Some(r) = key.strip_prefix("not") {
+            } else if let Some(r) = after("not") {
                 (lower_first(r), true)
-            } else if let Some(r) = key.strip_prefix("be") {
+            } else if let Some(r) = after("be") {
                 (lower_first(r), false)
             } else {
                 (key.to_owned(), false)
@@ -674,8 +909,63 @@ pub enum Operand {
         /// Named arguments, as literal text.
         named: Vec<(String, String)>,
     },
-    /// A diagram path.
-    Diagram(String),
+    /// A diagram, and which dependencies it judges.
+    Diagram(Box<Adherence>),
+    /// A field, by what is given of it, and how it is used.
+    Field {
+        /// The type the access names.
+        owner: Option<Objects>,
+        /// The field's simple name.
+        name: Option<String>,
+        /// The field itself.
+        field: Option<Objects>,
+        /// Reads, writes or both.
+        mode: AccessMode,
+    },
+    /// How many objects are selected, both ends included.
+    Count {
+        /// At least this many.
+        min: Option<u64>,
+        /// At most this many.
+        max: Option<u64>,
+    },
+}
+
+/// A diagram a rule adheres to.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Adherence {
+    /// The `.puml` file, relative to the configuration.
+    pub path: String,
+    /// Which dependencies are judged; without it, as `ArchUnitNET` does: those on types in the
+    /// diagram, and a type with one that is itself in no component, or in two, is an error.
+    pub considering: Option<DiagramScope>,
+    /// The dependencies, by type full name, that are not judged.
+    pub ignore: Vec<IgnoredEdges>,
+}
+
+/// Which dependencies a diagram judges, as `ArchUnit`'s `PlantUmlArchCondition.Configuration`
+/// says it. A type with a judged dependency that is in no component, or in two, is a violation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DiagramScope {
+    /// Every one: `consideringAllDependencies`.
+    All,
+    /// Those on types in the diagram: `consideringOnlyDependenciesInDiagram`.
+    Diagram,
+    /// Those on types in packages these package identifiers name:
+    /// `consideringOnlyDependenciesInAnyPackage`.
+    Packages(Patterns),
+}
+
+/// Which accesses of a field count.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum AccessMode {
+    /// Reads and writes.
+    #[default]
+    Any,
+    /// Reads.
+    Get,
+    /// Writes.
+    Set,
 }
 
 /// One predicate or condition applied.
@@ -744,6 +1034,8 @@ pub struct ElementRule {
     pub fix: Option<String>,
     /// The severity. Default `error`.
     pub severity: Severity,
+    /// How soon the rule's violations are read.
+    pub priority: Option<Priority>,
     /// `ArchUnitNET`'s `Because(...)`.
     pub because: Option<String>,
     /// Who answers for the rule.
@@ -760,52 +1052,6 @@ pub struct ElementRule {
     pub should: Expr,
 }
 
-/// What a slice rule requires of its slices.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum SliceCondition {
-    /// No slice depends on another.
-    NotDependOnEachOther,
-    /// The slice graph has no cycle.
-    BeFreeOfCycles,
-}
-
-/// One slice rule.
-#[derive(Debug, Clone, PartialEq)]
-pub struct SliceRule {
-    /// The name.
-    pub name: String,
-    /// The comment.
-    pub comment: Option<String>,
-    /// The fix text.
-    pub fix: Option<String>,
-    /// The severity.
-    pub severity: Severity,
-    /// Who answers for the rule.
-    pub owner: Option<String>,
-    /// The last day the rule applies; the run fails the day after, as a dependency rule's does.
-    pub expires: Option<NaiveDate>,
-    /// The lifecycle fields, as a dependency rule's.
-    pub lifecycle: Lifecycle,
-    /// `Matching("X.(*)")`, or `MatchingWithPackages` with `(**)`.
-    pub matching: String,
-    /// The conditions, every one of which must hold.
-    pub should: Vec<SliceCondition>,
-    /// Slice names left out.
-    pub ignore: Vec<String>,
-    /// A pattern a slice name must match to take part.
-    pub where_: Option<String>,
-    /// Keep only the first this many segments of a slice name, so a package and everything
-    /// below it form one slice: import-linter's `acyclic_siblings`, which `ArchUnitNET`'s
-    /// patterns cannot say (a Rulebearing addition).
-    pub segments: Option<usize>,
-    /// The module imports taken out before the slices are joined (a Rulebearing addition,
-    /// [ADR-0038](../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md)); never
-    /// `chainsThrough`, since a slice edge is one import.
-    pub graph: Option<crate::model::GraphFilter>,
-    /// An empty slicing is not vacuous.
-    pub allow_empty: bool,
-}
-
 /// One diagram rule.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DiagramRule {
@@ -817,6 +1063,8 @@ pub struct DiagramRule {
     pub fix: Option<String>,
     /// The severity.
     pub severity: Severity,
+    /// How soon the rule's violations are read.
+    pub priority: Option<Priority>,
     /// Who answers for the rule.
     pub owner: Option<String>,
     /// The last day the rule applies; the run fails the day after, as a dependency rule's does.
@@ -829,6 +1077,10 @@ pub struct DiagramRule {
     pub select: Selector,
     /// The `.puml` file, relative to the configuration.
     pub adhere_to: String,
+    /// Which dependencies are judged.
+    pub considering: Option<DiagramScope>,
+    /// The dependencies between types that are not judged.
+    pub ignore_dependencies: Vec<IgnoredEdges>,
 }
 
 impl DiagramRule {
@@ -840,6 +1092,7 @@ impl DiagramRule {
             comment: self.comment.clone(),
             fix: self.fix.clone(),
             severity: self.severity,
+            priority: self.priority,
             because: None,
             owner: self.owner.clone(),
             expires: self.expires,
@@ -850,13 +1103,17 @@ impl DiagramRule {
                 key: "adhereToPlantUmlDiagram".into(),
                 concept: Concept::AdhereToPlantUmlDiagram,
                 negated: false,
-                operand: Operand::Diagram(self.adhere_to.clone()),
+                operand: Operand::Diagram(Box::new(Adherence {
+                    path: self.adhere_to.clone(),
+                    considering: self.considering.clone(),
+                    ignore: self.ignore_dependencies.clone(),
+                })),
             }),
         }
     }
 }
 
-fn invalid(context: &str, message: impl std::fmt::Display) -> ConfigError {
+pub(crate) fn invalid(context: &str, message: impl std::fmt::Display) -> ConfigError {
     ConfigError::Invalid(format!("{context}: {message}"))
 }
 
@@ -882,10 +1139,16 @@ fn distance(a: &str, b: &str) -> usize {
 /// reference read it.
 pub fn spellings(side: Side) -> Vec<String> {
     let mut out = Vec::new();
-    for (name, _, _, in_where) in VOCABULARY {
+    for (name, _, value, in_where) in VOCABULARY {
         if side == Side::Where && !in_where {
             continue;
         }
+        let selected = format!("{name}That");
+        let name = if matches!(value, ValueKind::Contained(_)) {
+            selected.as_str()
+        } else {
+            name
+        };
         let capital = {
             let mut c = name.chars();
             c.next().map_or_else(String::new, |f| {
@@ -903,6 +1166,13 @@ pub fn spellings(side: Side) -> Vec<String> {
             "implement",
             "exist",
             "adhere",
+            "accessAny",
+            "accessField",
+            "transitively",
+            "contain",
+            "belong",
+            "declareThrows",
+            "callOwn",
         ]
         .iter()
         .any(|verb| name.starts_with(verb));
@@ -912,7 +1182,7 @@ pub fn spellings(side: Side) -> Vec<String> {
                 out.push(format!("areNot{capital}"));
             }
             (Side::Where, false) => {
-                out.push((*name).to_owned());
+                out.push(name.to_owned());
                 out.push(format!("doNot{capital}"));
             }
             (Side::Should, true) => {
@@ -920,7 +1190,7 @@ pub fn spellings(side: Side) -> Vec<String> {
                 out.push(format!("notBe{capital}"));
             }
             (Side::Should, false) => {
-                out.push((*name).to_owned());
+                out.push(name.to_owned());
                 out.push(format!("not{capital}"));
             }
         }
@@ -962,7 +1232,7 @@ fn suggestion(key: &str, side: Side) -> String {
         .unwrap_or_default()
 }
 
-fn text_list(value: &Value, context: &str) -> Result<Vec<String>, ConfigError> {
+pub(crate) fn text_list(value: &Value, context: &str) -> Result<Vec<String>, ConfigError> {
     match value {
         Value::String(s) => Ok(vec![s.clone()]),
         Value::Array(items) => items
@@ -996,16 +1266,36 @@ fn objects(value: &Value, context: &str) -> Result<Objects, ConfigError> {
 fn operand(kind: ValueKind, value: &Value, context: &str) -> Result<Operand, ConfigError> {
     Ok(match kind {
         ValueKind::Flag => Operand::Flag,
-        ValueKind::Names => Operand::Names(text_list(value, context)?),
+        ValueKind::Names | ValueKind::TypeList => Operand::Names(text_list(value, context)?),
         ValueKind::Pattern => match value {
             Value::String(s) => Operand::Pattern(s.clone()),
             _ => return Err(invalid(context, "must be a regular expression string")),
         },
         ValueKind::Objects => Operand::Objects(objects(value, context)?),
         ValueKind::Diagram => match value {
-            Value::String(s) => Operand::Diagram(s.clone()),
+            Value::String(s) => Operand::Diagram(Box::new(Adherence {
+                path: s.clone(),
+                ..Adherence::default()
+            })),
             _ => return Err(invalid(context, "must be the path of a .puml file")),
         },
+        ValueKind::Packages => {
+            let written = text_list(value, context)?;
+            let parts = written
+                .iter()
+                .map(|identifier| rb_model::package_identifier::to_regex(identifier))
+                .collect::<Result<Vec<_>, _>>()
+                .map_err(|e| invalid(context, e))?;
+            if parts.is_empty() {
+                return Err(invalid(context, "names no package"));
+            }
+            Operand::Pattern(parts.join("|"))
+        }
+        ValueKind::Contained(kind) => Operand::Objects(Objects::Selector(Box::new(
+            parse_selector_of(value, context, Some(kind))?,
+        ))),
+        ValueKind::FieldAccess => field_access(value, context)?,
+        ValueKind::Count => count(value, context)?,
         ValueKind::ArgumentValues => Operand::Attribute {
             attribute: None,
             positional: match value {
@@ -1055,6 +1345,62 @@ fn operand(kind: ValueKind, value: &Value, context: &str) -> Result<Operand, Con
             }
         }
     })
+}
+
+/// `accessField: { type, name, field, mode }`.
+fn field_access(value: &Value, context: &str) -> Result<Operand, ConfigError> {
+    let Value::Object(map) = value else {
+        return Err(invalid(context, "must be { type, name, field, mode }"));
+    };
+    check_keys(map, &["type", "name", "field", "mode"], context)?;
+    let given = |key: &str| {
+        map.get(key)
+            .map(|v| objects(v, &format!("{context}.{key}")))
+            .transpose()
+    };
+    let (owner, field) = (given("type")?, given("field")?);
+    let name = opt_text(map, "name", context)?;
+    if owner.is_none() && field.is_none() && name.is_none() {
+        return Err(invalid(
+            context,
+            "name the field by `type`, `name` or `field`",
+        ));
+    }
+    let mode = match map.get("mode").map(Value::as_str) {
+        None | Some(Some("any")) => AccessMode::Any,
+        Some(Some("get")) => AccessMode::Get,
+        Some(Some("set")) => AccessMode::Set,
+        Some(_) => return Err(invalid(context, "`mode` must be any, get or set")),
+    };
+    Ok(Operand::Field {
+        owner,
+        name,
+        field,
+        mode,
+    })
+}
+
+/// `containNumberOfElements: { min, max }`.
+fn count(value: &Value, context: &str) -> Result<Operand, ConfigError> {
+    let Value::Object(map) = value else {
+        return Err(invalid(context, "must be { min, max }"));
+    };
+    check_keys(map, &["min", "max"], context)?;
+    let end = |key: &str| match map.get(key) {
+        None => Ok(None),
+        Some(v) => v
+            .as_u64()
+            .map(Some)
+            .ok_or_else(|| invalid(context, format!("`{key}` must be a whole number"))),
+    };
+    let (min, max) = (end("min")?, end("max")?);
+    if min.is_none() && max.is_none() {
+        return Err(invalid(context, "give `min`, `max` or both"));
+    }
+    if matches!((min, max), (Some(a), Some(b)) if a > b) {
+        return Err(invalid(context, "`min` is above `max`"));
+    }
+    Ok(Operand::Count { min, max })
 }
 
 fn named_arguments(value: &Value, context: &str) -> Result<Vec<(String, String)>, ConfigError> {
@@ -1167,7 +1513,10 @@ fn parse_entry(key: &str, value: &Value, side: Side, context: &str) -> Result<Ex
             format!("`{key}` is a condition; it belongs in `should`, not `select.where`"),
         ));
     }
-    if selector && !matches!(value, Value::Object(m) if m.contains_key("kind")) {
+    if selector
+        && !matches!(kind, ValueKind::Contained(_))
+        && !matches!(value, Value::Object(m) if m.contains_key("kind"))
+    {
         return Err(invalid(&here, "must be a selector `{ kind, where }`"));
     }
     if *kind == ValueKind::Flag {
@@ -1228,6 +1577,16 @@ const fn side_word(side: Side) -> &'static str {
 /// # Errors
 /// [`ConfigError::Invalid`] when `kind` is missing or unknown or `where` is malformed.
 pub fn parse_selector(value: &Value, context: &str) -> Result<Selector, ConfigError> {
+    parse_selector_of(value, context, None)
+}
+
+/// [`parse_selector`], where `kind` may be left out when there is a `default`; one that is given
+/// must then select members.
+fn parse_selector_of(
+    value: &Value,
+    context: &str,
+    default: Option<Kind>,
+) -> Result<Selector, ConfigError> {
     let Value::Object(map) = value else {
         return Err(invalid(context, "`select` must be { kind, where }"));
     };
@@ -1246,8 +1605,15 @@ pub fn parse_selector(value: &Value, context: &str) -> Result<Selector, ConfigEr
     }
     let kind = match map.get("kind") {
         Some(Value::String(k)) => Kind::parse(k)?,
+        None if default.is_some() => default.unwrap_or(Kind::Member),
         _ => return Err(invalid(context, "`select.kind` is required")),
     };
+    if default.is_some() && !kind.is_member() {
+        return Err(invalid(
+            context,
+            format!("a type contains members, not `kind: {}`", kind.as_str()),
+        ));
+    }
     // An empty `where` filters nothing out: every object of the kind is selected.
     let where_ = match map.get("where") {
         None => None,
@@ -1303,8 +1669,18 @@ fn severity(map: &Map<String, Value>, context: &str) -> Result<Severity, ConfigE
     })
 }
 
+/// `priority`, as a dependency rule's.
+fn priority(map: &Map<String, Value>, context: &str) -> Result<Option<Priority>, ConfigError> {
+    map.get("priority")
+        .map(|v| {
+            serde_json::from_value(v.clone())
+                .map_err(|_| invalid(context, "`priority` must be high, medium or low"))
+        })
+        .transpose()
+}
+
 /// An optional string key: absent is `None`, present but not a string is an error naming it.
-fn opt_text(
+pub(crate) fn opt_text(
     map: &Map<String, Value>,
     key: &str,
     context: &str,
@@ -1317,7 +1693,11 @@ fn opt_text(
 }
 
 /// An optional boolean key: absent is `false`, present but not a boolean is an error naming it.
-fn opt_bool(map: &Map<String, Value>, key: &str, context: &str) -> Result<bool, ConfigError> {
+pub(crate) fn opt_bool(
+    map: &Map<String, Value>,
+    key: &str,
+    context: &str,
+) -> Result<bool, ConfigError> {
     match map.get(key) {
         None => Ok(false),
         Some(Value::Bool(b)) => Ok(*b),
@@ -1327,18 +1707,19 @@ fn opt_bool(map: &Map<String, Value>, key: &str, context: &str) -> Result<bool, 
 
 /// The metadata every element, slice and diagram rule carries beside its name, parsed and
 /// checked as a dependency rule's is ([design § Rule metadata](../../../docs/artifacts/design.md#rule-metadata-that-says-what-to-do)).
-struct Meta {
-    comment: Option<String>,
-    fix: Option<String>,
-    severity: Severity,
-    owner: Option<String>,
-    expires: Option<NaiveDate>,
-    lifecycle: Lifecycle,
-    allow_empty: bool,
+pub(crate) struct Meta {
+    pub(crate) comment: Option<String>,
+    pub(crate) fix: Option<String>,
+    pub(crate) severity: Severity,
+    pub(crate) priority: Option<Priority>,
+    pub(crate) owner: Option<String>,
+    pub(crate) expires: Option<NaiveDate>,
+    pub(crate) lifecycle: Lifecycle,
+    pub(crate) allow_empty: bool,
 }
 
 impl Meta {
-    fn parse(map: &Map<String, Value>, context: &str) -> Result<Self, ConfigError> {
+    pub(crate) fn parse(map: &Map<String, Value>, context: &str) -> Result<Self, ConfigError> {
         let expires = match map.get("expires") {
             None => None,
             Some(Value::String(s)) => {
@@ -1357,6 +1738,7 @@ impl Meta {
             comment: opt_text(map, "comment", context)?,
             fix: opt_text(map, "fix", context)?,
             severity: severity(map, context)?,
+            priority: priority(map, context)?,
             owner: opt_text(map, "owner", context)?,
             expires,
             lifecycle: Lifecycle {
@@ -1369,7 +1751,7 @@ impl Meta {
     }
 }
 
-fn rule_map<'a>(
+pub(crate) fn rule_map<'a>(
     value: &'a Value,
     family: &str,
     index: usize,
@@ -1388,7 +1770,7 @@ fn rule_map<'a>(
     Ok((map, name.clone(), context))
 }
 
-fn check_keys(
+pub(crate) fn check_keys(
     map: &Map<String, Value>,
     allowed: &[&str],
     context: &str,
@@ -1405,11 +1787,12 @@ fn check_keys(
 }
 
 /// The keys every family shares.
-const META_KEYS: [&str; 10] = [
+const META_KEYS: [&str; 11] = [
     "name",
     "comment",
     "fix",
     "severity",
+    "priority",
     "expires",
     "owner",
     "since",
@@ -1423,8 +1806,8 @@ const META_KEYS: [&str; 10] = [
 pub(crate) fn family_keys(family: &str) -> Vec<&'static str> {
     let extra: &[&'static str] = match family {
         "elements" => &["because", "select", "should"],
-        "slices" => &["matching", "should", "ignore", "where", "segments", "graph"],
-        "diagrams" => &["select", "adhereTo"],
+        "slices" => crate::slices::KEYS,
+        "diagrams" => &["select", "adhereTo", "considering", "ignoreDependencies"],
         _ => &[],
     };
     META_KEYS.iter().chain(extra).copied().collect()
@@ -1469,6 +1852,7 @@ pub fn parse_elements(value: &Value) -> Result<Vec<ElementRule>, ConfigError> {
             comment: meta.comment,
             fix: meta.fix,
             severity: meta.severity,
+            priority: meta.priority,
             owner: meta.owner,
             expires: meta.expires,
             lifecycle: meta.lifecycle,
@@ -1481,116 +1865,33 @@ pub fn parse_elements(value: &Value) -> Result<Vec<ElementRule>, ConfigError> {
     Ok(rules)
 }
 
-/// A slice rule's `graph`, checked as a dependency rule's is, without `chainsThrough`.
-fn slice_graph(
-    value: &Value,
-    name: &str,
-    context: &str,
-) -> Result<crate::model::GraphFilter, ConfigError> {
-    crate::normalize::check_graph(value, &format!("{context}.graph"))?;
-    let mut graph: crate::model::GraphFilter = serde_json::from_value(value.clone())
-        .map_err(|e| invalid(context, format!("`graph`: {e}")))?;
-    if graph.chains_through.is_some() {
-        return Err(invalid(
-            context,
-            "`graph.chainsThrough` restricts the chains of a reachability rule; a slice edge is one import, so there is no chain to restrict",
-        ));
-    }
-    crate::normalize::normalise_graph(&mut graph);
-    for (at, text) in crate::normalize::graph_patterns(&graph) {
-        crate::pattern::matcher(text).map_err(|source| ConfigError::Pattern {
-            rule: name.to_owned(),
-            at: at.to_owned(),
-            source,
-        })?;
-    }
-    Ok(graph)
-}
-
-/// Parses `rules.slices`.
-///
-/// # Errors
-/// [`ConfigError::Invalid`] naming the rule and the key.
-pub fn parse_slices(value: &Value) -> Result<Vec<SliceRule>, ConfigError> {
-    let Value::Array(items) = value else {
-        return Err(ConfigError::Invalid("rules.slices must be a list".into()));
-    };
-    let mut rules = Vec::with_capacity(items.len());
-    for (index, item) in items.iter().enumerate() {
-        let (map, name, context) = rule_map(item, "slices", index)?;
-        check_keys(map, &family_keys("slices"), &context)?;
-        let meta = Meta::parse(map, &context)?;
-        let graph = map
-            .get("graph")
-            .map(|value| slice_graph(value, &name, &context))
-            .transpose()?;
-        let segments = match map.get("segments") {
-            None => None,
-            Some(value) => Some(
-                value
-                    .as_u64()
-                    .filter(|n| *n > 0)
-                    .and_then(|n| usize::try_from(n).ok())
-                    .ok_or_else(|| invalid(&context, "`segments` must be a whole number from 1"))?,
-            ),
-        };
-        let Some(matching) = opt_text(map, "matching", &context)? else {
-            return Err(invalid(
-                &context,
-                "`matching` is required, for example \"MyApp.(*)\"",
-            ));
-        };
-        let conditions = text_list(
-            map.get("should").unwrap_or(&Value::Null),
-            &format!("{context}.should"),
-        )
-        .map_err(|_| {
-            invalid(
-                &context,
-                "`should` must be notDependOnEachOther, beFreeOfCycles or a list of them",
-            )
-        })?;
-        if conditions.is_empty() {
-            return Err(invalid(
-                &context,
-                "`should` lists no condition; use notDependOnEachOther, beFreeOfCycles or both",
-            ));
-        }
-        let should = conditions
-            .iter()
-            .map(|c| match c.as_str() {
-                "notDependOnEachOther" => Ok(SliceCondition::NotDependOnEachOther),
-                "beFreeOfCycles" => Ok(SliceCondition::BeFreeOfCycles),
-                other => Err(invalid(&context, format!("`{other}` is not a slice condition; use notDependOnEachOther or beFreeOfCycles"))),
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        let ignore = map
-            .get("ignore")
-            .map(|v| text_list(v, &format!("{context}.ignore")))
-            .transpose()?
-            .unwrap_or_default();
-        rules.push(SliceRule {
-            comment: meta.comment,
-            fix: meta.fix,
-            severity: meta.severity,
-            owner: meta.owner,
-            expires: meta.expires,
-            lifecycle: meta.lifecycle,
-            allow_empty: meta.allow_empty,
-            where_: opt_text(map, "where", &context)?,
-            name,
-            matching,
-            should,
-            ignore,
-            segments,
-            graph,
-        });
-    }
-    Ok(rules)
-}
-
 /// Parses `rules.diagrams`.
 ///
+/// A diagram rule's `considering`.
+fn diagram_scope(
+    map: &Map<String, Value>,
+    context: &str,
+) -> Result<Option<DiagramScope>, ConfigError> {
+    Ok(match map.get("considering") {
+        None => None,
+        Some(Value::String(s)) if s == "all" => Some(DiagramScope::All),
+        Some(Value::String(s)) if s == "diagram" => Some(DiagramScope::Diagram),
+        Some(Value::Object(m)) if m.len() == 1 && m.contains_key("packages") => {
+            let at = format!("{context}.considering.packages");
+            Some(DiagramScope::Packages(crate::slices::package_identifiers(
+                &m["packages"],
+                &at,
+            )?))
+        }
+        Some(_) => {
+            return Err(invalid(
+                context,
+                "`considering` must be `all`, `diagram` or `{ packages: [<package identifier>] }`",
+            ));
+        }
+    })
+}
+
 /// # Errors
 /// [`ConfigError::Invalid`] naming the rule and the key.
 pub fn parse_diagrams(value: &Value) -> Result<Vec<DiagramRule>, ConfigError> {
@@ -1614,6 +1915,7 @@ pub fn parse_diagrams(value: &Value) -> Result<Vec<DiagramRule>, ConfigError> {
             comment: meta.comment,
             fix: meta.fix,
             severity: meta.severity,
+            priority: meta.priority,
             owner: meta.owner,
             expires: meta.expires,
             lifecycle: meta.lifecycle,
@@ -1621,6 +1923,12 @@ pub fn parse_diagrams(value: &Value) -> Result<Vec<DiagramRule>, ConfigError> {
             name,
             select,
             adhere_to,
+            considering: diagram_scope(map, &context)?,
+            ignore_dependencies: crate::slices::ignored_dependencies(
+                map,
+                "ignoreDependencies",
+                &context,
+            )?,
         });
     }
     Ok(rules)
@@ -1636,6 +1944,185 @@ mod tests {
             Expr::Test(t) => Some(t),
             _ => None,
         }
+    }
+
+    #[test]
+    fn archunits_keys_split_like_the_others() {
+        for (key, side, base, negated, selector) in [
+            ("belongToAnyOf", Side::Should, "belongToAnyOf", false, false),
+            (
+                "notBelongToAnyOf",
+                Side::Should,
+                "belongToAnyOf",
+                true,
+                false,
+            ),
+            (
+                "doNotBelongToAnyOf",
+                Side::Where,
+                "belongToAnyOf",
+                true,
+                false,
+            ),
+            ("notBeAccessedBy", Side::Should, "accessedBy", true, false),
+            (
+                "onlyBeAccessedBy",
+                Side::Should,
+                "onlyBeAccessedBy",
+                false,
+                false,
+            ),
+            (
+                "areTopLevelClasses",
+                Side::Where,
+                "topLevelClasses",
+                false,
+                false,
+            ),
+            ("notAccessAnyThat", Side::Should, "accessAny", true, true),
+            (
+                "containAnyFieldsThat",
+                Side::Should,
+                "containAnyFields",
+                false,
+                true,
+            ),
+        ] {
+            assert_eq!(
+                split_key(key, side),
+                (base.to_owned(), negated, selector),
+                "{key}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_spelling_the_schema_lists_parses_to_a_concept() {
+        for side in [Side::Where, Side::Should] {
+            for spelling in spellings(side) {
+                let (base, _, _) = split_key(&spelling, side);
+                assert!(
+                    VOCABULARY.iter().any(|(name, ..)| *name == base),
+                    "{spelling} is {base}"
+                );
+            }
+        }
+        let should = spellings(Side::Should);
+        for key in [
+            "bePackagePrivate",
+            "notBeInterfaces",
+            "accessField",
+            "notAccessField",
+            "containAnyMembersThat",
+            "containNumberOfElements",
+            "transitivelyDependOn",
+            "belongToAnyOf",
+            "declareThrows",
+            "callOwnMethodsAnnotatedWith",
+            "notBeAccessedBy",
+        ] {
+            assert!(should.iter().any(|s| s == key), "{key}");
+        }
+        assert!(
+            !spellings(Side::Where)
+                .iter()
+                .any(|s| s.contains("NumberOf"))
+        );
+    }
+
+    #[test]
+    fn archunits_operands_take_their_shapes() -> Result<(), ConfigError> {
+        let parse = |value: Value| parse_expr(&value, Side::Should, "r.should");
+        let operand = |value: Value| -> Result<Option<Operand>, ConfigError> {
+            Ok(test(&parse(value)?).map(|t| t.operand.clone()))
+        };
+        assert_eq!(
+            operand(json!({ "resideInPackage": ["com.shop..", "java.util"] }))?,
+            Some(Operand::Pattern(
+                ["com.shop..", "java.util"]
+                    .map(|p| rb_model::package_identifier::to_regex(p).unwrap_or_default())
+                    .join("|")
+            ))
+        );
+        assert_eq!(
+            operand(json!({ "haveParameterTypes": [] }))?,
+            Some(Operand::Names(Vec::new()))
+        );
+        assert_eq!(
+            operand(json!({ "accessField": { "type": "a.B", "name": "c", "mode": "set" } }))?,
+            Some(Operand::Field {
+                owner: Some(Objects::Names(vec!["a.B".into()])),
+                name: Some("c".into()),
+                field: None,
+                mode: AccessMode::Set,
+            })
+        );
+        assert_eq!(
+            operand(json!({ "accessField": { "name": "c", "mode": "get" } }))?,
+            Some(Operand::Field {
+                owner: None,
+                name: Some("c".into()),
+                field: None,
+                mode: AccessMode::Get,
+            })
+        );
+        assert_eq!(
+            operand(json!({ "containNumberOfElements": { "min": 2, "max": 2 } }))?,
+            Some(Operand::Count {
+                min: Some(2),
+                max: Some(2)
+            })
+        );
+        for (key, kind) in [
+            ("containAnyMembersThat", Kind::Member),
+            ("containAnyFieldsThat", Kind::Field),
+            ("containAnyConstructorsThat", Kind::Method),
+            ("containAnyStaticInitializersThat", Kind::CodeUnit),
+        ] {
+            let mut map = Map::new();
+            map.insert(key.into(), json!({ "where": { "areStatic": true } }));
+            let Some(Operand::Objects(Objects::Selector(selector))) = operand(Value::Object(map))?
+            else {
+                return Err(ConfigError::Invalid(key.into()));
+            };
+            assert_eq!(selector.kind, kind, "{key}");
+        }
+        for (wrong, says) in [
+            (json!({ "resideInPackage": "a...b" }), "more than two"),
+            (json!({ "resideInPackage": [] }), "names no package"),
+            (
+                json!({ "accessField": { "mode": "set" } }),
+                "`type`, `name` or `field`",
+            ),
+            (
+                json!({ "accessField": { "name": "a", "mode": "both" } }),
+                "any, get or set",
+            ),
+            (json!({ "accessField": "a" }), "{ type, name, field, mode }"),
+            (
+                json!({ "containNumberOfElements": {} }),
+                "`min`, `max` or both",
+            ),
+            (
+                json!({ "containNumberOfElements": { "min": -1 } }),
+                "whole number",
+            ),
+            (
+                json!({ "containNumberOfElements": { "min": 3, "max": 2 } }),
+                "above",
+            ),
+            (
+                json!({ "containAnyFieldsThat": { "kind": "class" } }),
+                "contains members",
+            ),
+        ] {
+            let error = parse(wrong.clone()).err().map(|e| e.to_string());
+            assert!(
+                error.as_deref().is_some_and(|e| e.contains(says)),
+                "{wrong}: {error:?}"
+            );
+        }
+        Ok(())
     }
 
     #[test]
@@ -1823,7 +2310,10 @@ mod tests {
         )?;
         assert_eq!(
             test(&diagram).map(|t| t.operand.clone()),
-            Some(Operand::Diagram("d.puml".into()))
+            Some(Operand::Diagram(Box::new(Adherence {
+                path: "d.puml".into(),
+                ..Adherence::default()
+            })))
         );
         Ok(())
     }
@@ -2362,7 +2852,7 @@ mod tests {
             assert!(result.is_err(), "{family}: {bad}");
         }
         assert!(Kind::Method.is_member() && !Kind::Class.is_member());
-        assert_eq!(Kind::ALL.len(), 10);
+        assert_eq!(Kind::ALL.len(), 11);
         Ok(())
     }
 }

@@ -15,7 +15,10 @@
 //! falls. Everything is in configuration order inside a group, and groups are sorted, so the
 //! output is the same on every run.
 
-use rb_config::elements::{ElementRule, Expr, Objects, Operand, Selector, Side, SliceCondition};
+use rb_config::elements::{
+    AccessMode, ElementRule, Expr, Objects, Operand, Selector, Side, SliceCondition,
+};
+use rb_config::slices::{AllowedSlices, ExposedTypes, SliceBy};
 use rb_config::{Config, Family, Rule};
 use rb_model::Severity;
 use rb_model::options::Patterns;
@@ -218,7 +221,33 @@ pub fn expression(expr: &Expr, side: Side) -> String {
                     let name = attribute.as_ref().map(objects).unwrap_or_default();
                     format!("{key} {name}({})", arguments.join(", "))
                 }
-                Operand::Diagram(path) => format!("{key} {path}"),
+                Operand::Diagram(diagram) => format!("{key} {}", diagram.path),
+                Operand::Field {
+                    owner,
+                    name,
+                    field,
+                    mode,
+                } => {
+                    let named = [
+                        field.as_ref().map(objects),
+                        name.as_ref().map(|n| format!("\"{n}\"")),
+                        owner.as_ref().map(|o| format!("of {}", objects(o))),
+                        match mode {
+                            AccessMode::Any => None,
+                            AccessMode::Get => Some("(get)".to_owned()),
+                            AccessMode::Set => Some("(set)".to_owned()),
+                        },
+                    ];
+                    let words: Vec<String> = named.into_iter().flatten().collect();
+                    format!("{key} {}", words.join(" "))
+                }
+                Operand::Count { min, max } => match (min, max) {
+                    (Some(min), Some(max)) if min == max => format!("{key} {min}"),
+                    (Some(min), Some(max)) => format!("{key} {min} to {max}"),
+                    (Some(min), None) => format!("{key} at least {min}"),
+                    (None, Some(max)) => format!("{key} at most {max}"),
+                    (None, None) => key.clone(),
+                },
             }
         }
     }
@@ -238,6 +267,53 @@ fn wrap_selection(selector: &Selector) -> String {
     match words.split_once(" where ") {
         Some((kind, filter)) => format!("`{kind}` where `{filter}`"),
         None => format!("`{words}`"),
+    }
+}
+
+/// How a slice rule makes its slices.
+fn slices_of(by: &SliceBy) -> String {
+    match by {
+        SliceBy::Matching(pattern) => format!("of `{pattern}`"),
+        SliceBy::Annotation { annotation, .. } => {
+            format!("rooted at each type annotated with `{annotation}`")
+        }
+        SliceBy::RootClasses(selector) => format!("rooted at each {}", wrap_selection(selector)),
+    }
+}
+
+/// One condition of a slice rule, after `must`.
+fn slice_condition(condition: &SliceCondition) -> String {
+    let packages = |p: &Patterns| quoted(p.as_slice());
+    match condition {
+        SliceCondition::NotDependOnEachOther => "not depend on each other".to_owned(),
+        SliceCondition::BeFreeOfCycles => "be free of cycles".to_owned(),
+        SliceCondition::RespectAllowedDependencies(AllowedSlices::Listed(allowed)) => {
+            let each: Vec<String> = allowed
+                .iter()
+                .map(|(slice, to)| match to.as_slice() {
+                    [] => format!("`{slice}` on none"),
+                    to => format!("`{slice}` only on {}", quoted(to)),
+                })
+                .collect();
+            if each.is_empty() {
+                "not depend on each other".to_owned()
+            } else {
+                format!("depend on each other as listed ({})", each.join("; "))
+            }
+        }
+        SliceCondition::RespectAllowedDependencies(AllowedSlices::FromAnnotation(element)) => {
+            format!("depend only on the slices their annotation lists in `{element}`")
+        }
+        SliceCondition::OnlyDependThrough(exposed) => {
+            let through = match exposed {
+                ExposedTypes::Types(types) => objects(types),
+                ExposedTypes::Packages(p) => format!("types in {}", packages(p)),
+                ExposedTypes::FromAnnotation(element) => {
+                    format!("the packages the target's annotation lists in `{element}`")
+                }
+            };
+            format!("depend on each other only through {through}")
+        }
     }
 }
 
@@ -285,21 +361,14 @@ pub fn entries(config: &Config) -> Vec<Entry> {
         });
     }
     for rule in &config.rules.slices {
-        let conditions: Vec<&str> = rule
-            .should
-            .iter()
-            .map(|c| match c {
-                SliceCondition::NotDependOnEachOther => "not depend on each other",
-                SliceCondition::BeFreeOfCycles => "be free of cycles",
-            })
-            .collect();
+        let conditions: Vec<String> = rule.should.iter().map(slice_condition).collect();
         out.push(Entry {
             name: rule.name.clone(),
             family: "slices",
             severity: Some(rule.severity),
             sentence: format!(
-                "The slices of `{}` must {}.",
-                rule.matching,
+                "The slices {} must {}.",
+                slices_of(&rule.by),
                 conditions.join(" and ")
             ),
             fix: rule.fix.clone(),
@@ -358,6 +427,96 @@ mod tests {
         );
         assert!(tokens("xadr:0010 adr: plan:").is_empty());
         assert_eq!(tokens("adr:7"), ["adr:7"]);
+    }
+
+    /// The sentence of the one rule of `family`.
+    fn sentence(family: &str, rule: &serde_json::Value) -> String {
+        let all = entries(&config(&json!({ "rules": { family: [rule] } })));
+        assert_eq!(all.len(), 1);
+        all[0].sentence.clone()
+    }
+
+    #[test]
+    fn field_accesses_and_counts_are_said() {
+        for (should, said) in [
+            (
+                json!({ "notAccessField": { "type": ["java.lang.System"], "name": "out" } }),
+                "notAccessField \"out\" of \"java.lang.System\"",
+            ),
+            (
+                json!({ "accessField": { "field": ["A.b"], "mode": "get" } }),
+                "accessField \"A.b\" (get)",
+            ),
+            (
+                json!({ "accessField": { "name": "b", "mode": "set" } }),
+                "accessField \"b\" (set)",
+            ),
+            (
+                json!({ "containNumberOfElements": { "min": 1, "max": 1 } }),
+                "containNumberOfElements 1`",
+            ),
+            (
+                json!({ "containNumberOfElements": { "min": 1, "max": 3 } }),
+                "containNumberOfElements 1 to 3",
+            ),
+            (
+                json!({ "containNumberOfElements": { "min": 2 } }),
+                "containNumberOfElements at least 2",
+            ),
+            (
+                json!({ "containNumberOfElements": { "max": 2 } }),
+                "containNumberOfElements at most 2",
+            ),
+        ] {
+            let sentence = sentence(
+                "elements",
+                &json!({ "name": "e", "select": { "kind": "type" }, "should": should }),
+            );
+            assert!(sentence.contains(said), "{sentence}");
+        }
+    }
+
+    #[test]
+    fn slices_say_how_they_are_made_and_what_they_may_use() {
+        let annotated = json!({ "annotation": "com.shop.Module", "name": "name" });
+        for (defined, should, said) in [
+            (
+                annotated.clone(),
+                json!({ "respectAllowedDependencies": { "a": ["b"], "b": [] } }),
+                "The slices rooted at each type annotated with `com.shop.Module` must depend on each other as listed (`a` only on \"b\"; `b` on none).",
+            ),
+            (
+                annotated.clone(),
+                json!({ "respectAllowedDependencies": {} }),
+                "must not depend on each other.",
+            ),
+            (
+                annotated.clone(),
+                json!({ "respectAllowedDependencies": { "fromAnnotation": "allowed" } }),
+                "must depend only on the slices their annotation lists in `allowed`.",
+            ),
+            (
+                annotated.clone(),
+                json!({ "onlyDependThrough": { "annotation": "com.shop.Module", "packages": "exposed" } }),
+                "only through the packages the target's annotation lists in `exposed`.",
+            ),
+            (
+                annotated,
+                json!({ "onlyDependThrough": { "packages": ["..api.."] } }),
+                "only through types in \"..api..\".",
+            ),
+            (
+                json!({ "rootClasses": { "kind": "type", "where": { "haveNameEndingWith": "Root" } } }),
+                json!({ "onlyDependThrough": { "kind": "type", "where": { "arePublic": true } } }),
+                "The slices rooted at each `type` where `haveNameEndingWith",
+            ),
+        ] {
+            let sentence = sentence(
+                "slices",
+                &json!({ "name": "s", "definedBy": defined, "should": should }),
+            );
+            assert!(sentence.contains(said), "{sentence}");
+        }
     }
 
     #[test]

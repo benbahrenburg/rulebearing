@@ -1775,6 +1775,14 @@ impl Program {
                     .collect::<Result<Vec<_>, _>>()?,
             ),
             ValueKind::NamedArgumentValues => named(&flatten(&args)?)?,
+            // Keys of ArchUnit's that ArchUnitNET has no method for.
+            ValueKind::Packages
+            | ValueKind::Contained(_)
+            | ValueKind::FieldAccess
+            | ValueKind::TypeList
+            | ValueKind::Count => {
+                return Err(format!("`{method}` is not a method of ArchUnitNET"));
+            }
         };
         Ok((Node::Map(vec![(key, value)]), None))
     }

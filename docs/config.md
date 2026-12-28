@@ -42,6 +42,7 @@ The rule library itself is `rulebearing-rules` on npm and PyPI and `Rulebearing.
 | `rulebearing:java` | The Java exclusions and nothing else: generated sources, `.gradle/` and `.mvn/` left out; `module-info.java` and `package-info.java` not orphans ([presets/rulebearing/java.yaml](../presets/rulebearing/java.yaml)) |
 | `rulebearing:recommended` | Composes the four (`extends: [rulebearing:typescript, rulebearing:dotnet, rulebearing:python, rulebearing:java]`) and adds `no-circular` and `not-to-unresolvable`; every rule has a `fix` ([presets/rulebearing/recommended.yaml](../presets/rulebearing/recommended.yaml)) |
 | `rulebearing:quality` | Off unless named, after the language presets: `no-folder-cycles` and `no-hub-modules` (more than 40 dependents) at `warn`, `no-copyleft-dependencies` at `error`; none needs a path of yours, and packages under `node_modules/` are never the finding ([presets/rulebearing/quality.yaml](../presets/rulebearing/quality.yaml), [ADR-0086](adr/0086-rulebearing-quality-is-an-opt-in-preset.md)) |
+| `rulebearing:java-coding-rules` | ArchUnit's general coding rules for Java, off by default: `no-standard-streams`, `no-generic-exceptions`, `no-java-util-logging`, `no-jodatime`, `no-field-injection`, `no-deprecated-api`, `old-date-and-time-classes-should-not-be-used`, `assertions-should-have-detail-message`, `no-classes-should-depend-upper-packages` and `no-direct-calls-to-own-transactional-methods`. `no-deprecated-api` judges what your own build marks `@Deprecated`: the annotations on a library's or the JDK's classes are not read ([presets/rulebearing/java-coding-rules.yaml](../presets/rulebearing/java-coding-rules.yaml)) |
 | `rulebearing:nextjs` | An opinion, off unless named: route entries and API handlers are not imported, `components/`, `hooks/` and `lib/` outside the route folders never import a route; type-only imports are never findings ([presets/frameworks/nextjs.yaml](../presets/frameworks/nextjs.yaml)) |
 | `rulebearing:clean-architecture` | An opinion, off unless named: Domain <- Application <- Infrastructure and Presentation, read from path segments (a module's layer is the last one in its path), for a .NET solution or a TypeScript or Python tree ([presets/frameworks/clean-architecture.yaml](../presets/frameworks/clean-architecture.yaml)) |
 | `rulebearing:django` | An opinion, off unless named: models are innermost, views are reached through URL configurations, migrations are not imported ([presets/frameworks/django.yaml](../presets/frameworks/django.yaml)) |
@@ -110,7 +111,8 @@ The top level holds `$schema`, `extends`, `defines`, `languages`, `options`, `ru
 | `languages.dotnet` | The .NET extractor's options: `solution`, `configuration`, `targetFramework`, `excludeProjects`, the loader keys (`assemblies`, `includeDependencies`, `directories`, `namespaces`), and `mode`: `compiled` (the default) or `source`, which reads the `.cs` files without a build ([source-mode.md](source-mode.md)) |
 | `languages.java` | The Java extractor's options ([below](#java)) |
 | `rules.dependencies` | dependency-cruiser's rule set: `forbidden`, `allowed`, `allowedSeverity`, `required` ([rules.md](rules.md)) |
-| `rules.layers` | Paths from the highest layer to the lowest; each lower layer gets one `forbidden` rule per higher layer, named `<name>:<lower>-to-<higher>` |
+| `rules.layers` | Paths from the highest layer to the lowest; each lower layer gets one `forbidden` rule per higher layer, named `<name>:<lower>-to-<higher>`. Or named layers with constraints between them ([rules.md](rules.md#layers-by-name-and-onions)) |
+| `rules.onion` | An onion architecture as ArchUnit defines one: domain models, domain services, application services and adapters ([rules.md](rules.md#layers-by-name-and-onions)) |
 | `rules.independence` | A pattern with one capturing group; a module in one group may not import a module in another |
 | `rules.ratchets` | A count of direct edges that may only fall, against a budget file `{ "ceiling": n }` ([ADR-0029](adr/0029-ratchets-enforced-by-cruise-and-reported-in-the-summary.md)) |
 | `defines.<name>` | A value read from a JSON file (`fromJson`), selected with dot-separated keys, `[*]` and `[n]` (`select`), escaped, and joined with `joinWith` (default `\|`); `${name}` in any pattern is replaced by it |
@@ -230,6 +232,7 @@ Every rule, in either format, may carry these fields dependency-cruiser does not
 | `examples` | `forbidden` and `allowed` edges, `from -> to`, that `rulebearing test` checks against the rule |
 | `owner` | Who answers for the rule |
 | `expires` | A date after which the rule fails the run: for a temporary exception |
+| `priority` | `high`, `medium` (the default) or `low`: how soon the rule's violations are read. It orders the output of `agent`, `err` and `err-long` ([reporters.md](reporters.md#priority)) and never changes the exit code |
 | `since` | The release the rule arrived in |
 | `deprecated` | The release the rule was deprecated in; `changelog` lists it as retired |
 | `replacedBy` | The rule that takes over from this one |

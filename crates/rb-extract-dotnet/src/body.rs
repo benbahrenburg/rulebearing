@@ -15,6 +15,8 @@
 //! | `box`, `newarr`, `initobj`, `unbox`, `unbox.any`, `ldelem`, `ldobj`, `stelem`, `ldelema`, `stobj` | body type |
 //! | a field operand | the field's declaring type (`body`, `member` = the field) |
 //! | a method operand (`call`, `callvirt`, `newobj`, `ldftn`, ...) | the method's declaring type (`body`, and a `calls[]` entry); a compiler-generated method (a lambda) is followed into instead |
+//! | `ldfld`, `ldsfld`, `ldflda`, `ldsflda` | an `accesses[]` entry, `get`: an address may be read or written through, and the body does not say which |
+//! | `stfld`, `stsfld` | an `accesses[]` entry, `set` |
 //!
 //! An `async` or iterator method is read through its state machine's `MoveNext`, with the state
 //! machine's fields as body types, exactly as `ArchUnitNET` does; a method calling itself is not
@@ -25,7 +27,7 @@ use std::collections::BTreeSet;
 
 use rb_model::DependencyKind;
 
-use crate::codelayer::{Builder, Found, Ref, Target};
+use crate::codelayer::{BACKING_FIELD, Builder, Found, Ref, Target};
 use crate::il::Use;
 use crate::loader::{MemberRefKind, Method, MethodTarget, Parent, Type};
 use crate::metadata::tables::id;
@@ -37,6 +39,28 @@ const BODY_TYPE_OPCODES: &[u16] = &[0x8C, 0x8D, 0xFE15, 0x79, 0xA5, 0xA3, 0x71, 
 const CASTCLASS: u16 = 0x74;
 const ISINST: u16 = 0x75;
 const LDTOKEN: u16 = 0xD0;
+const STFLD: u16 = 0x7D;
+const STSFLD: u16 = 0x80;
+
+/// What a body names.
+#[derive(Debug, Default)]
+pub(crate) struct Scanned {
+    /// The dependencies, the calls among them.
+    pub(crate) found: Vec<Found>,
+    /// The reads and writes of fields.
+    pub(crate) accesses: Vec<FieldUse>,
+}
+
+/// One read or write of a field.
+#[derive(Debug)]
+pub(crate) struct FieldUse {
+    /// The field's full name.
+    pub(crate) to: String,
+    /// `get` or `set`.
+    pub(crate) mode: &'static str,
+    /// Where it is, and the type that declares the field.
+    pub(crate) at: Found,
+}
 
 /// A method one instruction names.
 struct Callee {
@@ -54,6 +78,11 @@ struct Callee {
     local: Option<u32>,
 }
 
+/// Whether the compiler made a field: the store behind an auto-property, a cached delegate.
+pub(crate) fn is_generated_field(name: &str) -> bool {
+    name.contains(BACKING_FIELD) || is_compiler_generated_name(name)
+}
+
 /// A found dependency with its body form set.
 fn with_form(mut found: Found, form: &'static str) -> Found {
     found.form = Some(form);
@@ -61,21 +90,22 @@ fn with_form(mut found: Found, form: &'static str) -> Found {
 }
 
 impl Builder<'_> {
-    /// The body dependencies of `method` of type `owner` in assembly `asm`, and its calls.
-    pub(crate) fn body(&self, asm: usize, owner: &Type, method: &Method) -> Vec<Found> {
-        let mut found = Vec::new();
+    /// The body dependencies of `method` of type `owner` in assembly `asm`, its calls and its
+    /// accesses of fields.
+    pub(crate) fn body(&self, asm: usize, owner: &Type, method: &Method) -> Scanned {
+        let mut out = Scanned::default();
         let mut visited: BTreeSet<u32> =
             BTreeSet::from([(u32::from(id::METHOD_DEF) << 24) | method.row]);
         let (scanned, extra) = self.state_machine(asm, method, &mut visited);
         let scanned = scanned.unwrap_or((owner, method));
         for field_ref in extra {
-            found.push(with_form(
+            out.found.push(with_form(
                 self.found(asm, scanned.1, field_ref, DependencyKind::Body, None, None),
                 "body-type",
             ));
         }
-        self.scan(asm, scanned.0, scanned.1, &mut visited, &mut found, 0);
-        found
+        self.scan(asm, scanned.0, scanned.1, &mut visited, &mut out, 0);
+        out
     }
 
     /// For an `async` or iterator method, the state machine's `MoveNext` and its field types.
@@ -149,7 +179,7 @@ impl Builder<'_> {
         (None, Vec::new())
     }
 
-    /// Scans one body into `found`, following compiler-generated callees.
+    /// Scans one body into `out`, following compiler-generated callees.
     #[expect(
         clippy::too_many_lines,
         reason = "one pass over the instructions in ArchUnitNET's ScanMethodBody order, then the callees"
@@ -160,7 +190,7 @@ impl Builder<'_> {
         owner: &Type,
         method: &Method,
         visited: &mut BTreeSet<u32>,
-        found: &mut Vec<Found>,
+        out: &mut Scanned,
         depth: u32,
     ) {
         let Some(body) = &method.body else {
@@ -169,13 +199,14 @@ impl Builder<'_> {
         let generics = Self::generics_of(owner, Some(method));
         for local in &method.locals {
             if let Some(r) = self.sig_ref(asm, local, generics) {
-                found.push(with_form(
+                out.found.push(with_form(
                     self.found(asm, method, r, DependencyKind::Body, None, None),
                     "body-type",
                 ));
             }
         }
         let mut fields_seen = BTreeSet::new();
+        let mut accesses_seen = BTreeSet::new();
         let mut callees = Vec::new();
         let mut callee_tokens = BTreeSet::new();
         let mut last_string: Option<&str> = None;
@@ -215,20 +246,45 @@ impl Builder<'_> {
                     if let Some(r) = token_ref() {
                         let mut f = self.found(asm, method, r, kind, None, offset);
                         f.form = form;
-                        found.push(f);
+                        out.found.push(f);
                     }
                 }
                 (Use::Field | Use::Token, _)
                     if matches!(table, id::FIELD | id::MEMBER_REF)
                         && self.is_field(asm, instruction.token) =>
                 {
-                    if !fields_seen.insert(instruction.token) {
+                    let mode = match instruction.opcode {
+                        LDTOKEN => None,
+                        STFLD | STSFLD => Some("set"),
+                        _ => Some("get"),
+                    };
+                    let accessed = mode.filter(|m| accesses_seen.insert((instruction.token, *m)));
+                    let is_new = fields_seen.insert(instruction.token);
+                    if accessed.is_none() && !is_new {
                         continue;
                     }
-                    if let Some((owner_ref, name)) =
+                    let Some((owner_ref, name)) =
                         self.field_owner(asm, instruction.token, generics)
+                    else {
+                        continue;
+                    };
+                    if let Some(mode) = accessed
+                        && !is_generated_field(&name)
+                        && let Some(to) =
+                            self.field_name(asm, instruction.token, &owner_ref, &name, generics)
                     {
-                        found.push(self.found(
+                        let at = self.found(
+                            asm,
+                            method,
+                            owner_ref.clone(),
+                            DependencyKind::Body,
+                            None,
+                            offset,
+                        );
+                        out.accesses.push(FieldUse { to, mode, at });
+                    }
+                    if is_new {
+                        out.found.push(self.found(
                             asm,
                             method,
                             owner_ref,
@@ -255,7 +311,7 @@ impl Builder<'_> {
                 continue;
             };
             for arg in &callee.args {
-                found.push(self.found(
+                out.found.push(self.found(
                     asm,
                     method,
                     arg.clone(),
@@ -278,12 +334,12 @@ impl Builder<'_> {
                     let (machine, extra) = self.state_machine(asm, inner, visited);
                     let (o, m) = machine.unwrap_or((inner_owner, inner));
                     for r in extra {
-                        found.push(with_form(
+                        out.found.push(with_form(
                             self.found(asm, m, r, DependencyKind::Body, None, None),
                             "body-type",
                         ));
                     }
-                    self.scan(asm, o, m, visited, found, depth + 1);
+                    self.scan(asm, o, m, visited, out, depth + 1);
                 }
                 continue;
             }
@@ -291,7 +347,7 @@ impl Builder<'_> {
                 let mut f = self.found(asm, method, dynamic, DependencyKind::Body, None, offset);
                 f.dynamic = true;
                 f.form = Some("call");
-                found.push(f);
+                out.found.push(f);
             }
             if let Some(owner_ref) = callee.owner.clone() {
                 let mut f = self.found(
@@ -303,7 +359,7 @@ impl Builder<'_> {
                     offset,
                 );
                 f.call = Some(callee.full_name.clone());
-                found.push(f);
+                out.found.push(f);
             }
         }
     }
@@ -368,6 +424,38 @@ impl Builder<'_> {
             }
             _ => None,
         }
+    }
+
+    /// The full name of the field a token names, as its member row spells it: its definition's
+    /// when the owner is one of the loaded types, so an access through ``Box`1<A>`` and the row
+    /// of ``Box`1`` meet.
+    fn field_name(
+        &self,
+        asm: usize,
+        token: u32,
+        owner: &Ref,
+        name: &str,
+        generics: Generics<'_>,
+    ) -> Option<String> {
+        if let Some(Resolved::Def { assembly, row }) = owner.resolved() {
+            let ty = self.universe.assemblies.get(*assembly)?.type_at(*row)?;
+            if Self::is_generated(self.universe.assemblies.get(*assembly)?, ty) {
+                // A variable a lambda captures, or the state of an iterator: no field is written.
+                return None;
+            }
+            let field = ty.fields.iter().find(|f| f.name == name)?;
+            return Some(self.field_full_name(*assembly, ty, &field.ty, name));
+        }
+        let row = (token & 0x00FF_FFFF) as usize;
+        let member = self.universe.assemblies[asm]
+            .member_refs
+            .get(row.checked_sub(1)?)?;
+        let MemberRefKind::Field(ty) = &member.kind else {
+            return None;
+        };
+        let type_name = self.universe.sig_name(asm, ty, generics, true);
+        let owner = self.target_name(&owner.target).replace('+', "/");
+        Some(format!("{type_name} {owner}::{name}"))
     }
 
     /// The method a call token names.

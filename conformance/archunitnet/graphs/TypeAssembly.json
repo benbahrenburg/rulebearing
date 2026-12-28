@@ -4842,6 +4842,17 @@
         "line": 192,
         "column": 9
       }
+    ],
+    "accesses": [
+      {
+        "from": "System.Void TypeNamespace.ClassWithReadOnlyField::.ctor()",
+        "to": "System.String TypeNamespace.ClassWithReadOnlyField::ReadOnlyField",
+        "mode": "set",
+        "language": "dotnet",
+        "file": "TestAssemblies/TypeAssembly/Type.cs",
+        "line": 118,
+        "column": 5
+      }
     ]
   }
 }

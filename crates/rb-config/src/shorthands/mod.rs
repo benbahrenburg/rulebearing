@@ -1,26 +1,37 @@
-//! The `layers` and `independence` shorthands, expanded into `forbidden` rules.
+//! The `layers`, `onion` and `independence` shorthands, expanded into the rules they stand for.
 //!
-//! - Source: [design § Shorthands](../../../docs/artifacts/design.md#shorthands)
-//! - Plan: [Wave 1, Step 4](../../../docs/plans/implemented/0001-wave-1-typescript-parity.md#step-4-config-convert-config-expand-config-lint-shorthands-1a)
-//! - Requirement: [FR-RULE-07](../../../docs/prd.md#fr-rule-07)
+//! - Source: [design § Shorthands](../../../../docs/artifacts/design.md#shorthands)
+//! - Plan: [Wave 1, Step 4](../../../../docs/plans/implemented/0001-wave-1-typescript-parity.md#step-4-config-convert-config-expand-config-lint-shorthands-1a)
+//! - Requirement: [FR-RULE-07](../../../../docs/prd.md#fr-rule-07)
 //!
 //! `layers` lists path patterns from the highest layer to the lowest, as import-linter's layers
 //! contract does. Each lower layer gets one rule forbidding it to depend on each higher layer,
-//! named `<name>:<lower>-to-<higher>` with 1-based layer numbers. `independence` takes a pattern
+//! named `<name>:<lower>-to-<higher>` with 1-based layer numbers. Named layers and `onion` are
+//! `ArchUnit`'s, and [`layers`] and [`onion`] say what they become. `independence` takes a pattern
 //! with exactly one capturing group and becomes one `$1` fence: a module in one group may not
 //! depend on a module in another. `rulebearing config expand` prints the result.
 //!
-//! An entry's lifecycle fields, `since`, `deprecated` and `replacedBy`
-//! ([Wave 3, Step 12](../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#23-steps-for-sub-wave-3c-presets-lifecycle-fields-snapshot-and-changelog)),
+//! An entry's `priority` and lifecycle fields, `since`, `deprecated` and `replacedBy`
+//! ([Wave 3, Step 12](../../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#23-steps-for-sub-wave-3c-presets-lifecycle-fields-snapshot-and-changelog)),
 //! are copied onto every rule it expands to, as `comment` and `fix` are.
 
 use serde_json::{Map, Value, json};
 
 use crate::ConfigError;
-use crate::model::{IndependenceShorthand, LayersShorthand};
+use crate::model::{IndependenceShorthand, LayersShorthand, OnionShorthand, Priority};
 
-/// Copies the lifecycle fields that are set onto an expanded rule.
-fn lifecycle(rule: &mut Map<String, Value>, fields: [&Option<String>; 3]) {
+pub mod layers;
+pub mod onion;
+
+/// Copies the priority and the lifecycle fields that are set onto an expanded rule.
+fn lifecycle(
+    rule: &mut Map<String, Value>,
+    priority: Option<Priority>,
+    fields: [&Option<String>; 3],
+) {
+    if let Some(priority) = priority {
+        rule.insert("priority".into(), json!(priority));
+    }
     for (key, value) in ["since", "deprecated", "replacedBy"]
         .into_iter()
         .zip(fields)
@@ -31,48 +42,20 @@ fn lifecycle(rule: &mut Map<String, Value>, fields: [&Option<String>; 3]) {
     }
 }
 
-/// The names of the rules one `layers` entry expands to.
-pub fn layer_rule_names(layers: &LayersShorthand) -> Vec<String> {
-    expand_layers(layers)
+/// The names of the rules one `layers` entry expands to; none when it cannot be expanded.
+pub fn layer_rule_names(entry: &LayersShorthand) -> Vec<String> {
+    let rules = layers::expand(entry).unwrap_or_default();
+    rules
+        .forbidden
         .iter()
+        .chain(&rules.elements)
         .filter_map(|r| r.get("name").and_then(Value::as_str).map(str::to_owned))
         .collect()
 }
 
-/// Expands one `layers` entry.
-pub fn expand_layers(layers: &LayersShorthand) -> Vec<Value> {
-    let severity = layers.severity.map_or("error", |s| s.as_str());
-    let mut rules = Vec::new();
-    for (lower, lower_path) in layers.layers.iter().enumerate().skip(1) {
-        for (higher, higher_path) in layers.layers.iter().enumerate().take(lower) {
-            let mut rule = Map::new();
-            rule.insert(
-                "name".into(),
-                json!(format!("{}:{}-to-{}", layers.name, lower + 1, higher + 1)),
-            );
-            if let Some(comment) = &layers.comment {
-                rule.insert("comment".into(), json!(comment));
-            }
-            if let Some(fix) = &layers.fix {
-                rule.insert("fix".into(), json!(fix));
-            }
-            rule.insert("severity".into(), json!(severity));
-            rule.insert("from".into(), json!({ "path": lower_path }));
-            rule.insert("to".into(), json!({ "path": higher_path }));
-            lifecycle(
-                &mut rule,
-                [&layers.since, &layers.deprecated, &layers.replaced_by],
-            );
-            if layers.allow_empty {
-                rule.insert("allowEmpty".into(), json!(true));
-            }
-            if let Some(graph) = &layers.graph {
-                rule.insert("graph".into(), json!(graph));
-            }
-            rules.push(Value::Object(rule));
-        }
-    }
-    rules
+/// The names of the rules one `onion` entry expands to; none when it cannot be expanded.
+pub fn onion_rule_names(entry: &OnionShorthand) -> Vec<String> {
+    onion::layers(entry).map_or_else(|_| Vec::new(), |l| layer_rule_names(&l))
 }
 
 /// The span of the first capturing group of a JavaScript pattern, and how many there are.
@@ -144,6 +127,7 @@ pub fn expand_independence(entry: &IndependenceShorthand) -> Result<Value, Confi
     );
     lifecycle(
         &mut rule,
+        entry.priority,
         [&entry.since, &entry.deprecated, &entry.replaced_by],
     );
     if entry.allow_empty {
@@ -160,51 +144,76 @@ pub fn expand_independence(entry: &IndependenceShorthand) -> Result<Value, Confi
 pub struct Expanded {
     /// The `layers` entries.
     pub layers: Vec<LayersShorthand>,
+    /// The `onion` entries.
+    pub onion: Vec<OnionShorthand>,
     /// The `independence` entries.
     pub independence: Vec<IndependenceShorthand>,
 }
 
-/// Removes `layers` and `independence` from a canonical configuration and appends their
-/// expansion to `forbidden`.
+/// Takes the shorthand `key` out of a canonical configuration.
+fn take<T: serde::de::DeserializeOwned>(
+    canonical: &mut Map<String, Value>,
+    key: &str,
+) -> Result<Vec<T>, ConfigError> {
+    canonical
+        .remove(key)
+        .map(serde_json::from_value)
+        .transpose()
+        .map_err(|e| ConfigError::Invalid(format!("`rules.{key}`: {e}")))
+        .map(Option::unwrap_or_default)
+}
+
+/// Appends rules to the list `key` of a canonical configuration.
+fn append(canonical: &mut Map<String, Value>, key: &str, rules: Vec<Value>) {
+    if rules.is_empty() {
+        return;
+    }
+    match canonical.get_mut(key) {
+        Some(Value::Array(list)) => list.extend(rules),
+        _ => {
+            canonical.insert(key.into(), Value::Array(rules));
+        }
+    }
+}
+
+/// Removes `layers`, `onion` and `independence` from a canonical configuration and appends
+/// their expansion to `forbidden` and `elements`.
 ///
 /// # Errors
 /// [`ConfigError::Invalid`] for a malformed entry.
 pub fn expand(canonical: &mut Map<String, Value>) -> Result<Expanded, ConfigError> {
-    let invalid =
-        |what: &str, e: serde_json::Error| ConfigError::Invalid(format!("`rules.{what}`: {e}"));
-    let layers: Vec<LayersShorthand> = canonical
-        .remove("layers")
-        .map(serde_json::from_value)
-        .transpose()
-        .map_err(|e| invalid("layers", e))?
-        .unwrap_or_default();
-    let independence: Vec<IndependenceShorthand> = canonical
-        .remove("independence")
-        .map(serde_json::from_value)
-        .transpose()
-        .map_err(|e| invalid("independence", e))?
-        .unwrap_or_default();
-    let mut added: Vec<Value> = layers.iter().flat_map(expand_layers).collect();
-    for entry in &independence {
-        added.push(expand_independence(entry)?);
+    let found = Expanded {
+        layers: take(canonical, "layers")?,
+        onion: take(canonical, "onion")?,
+        independence: take(canonical, "independence")?,
+    };
+    let mut added = layers::Rules::default();
+    let from_onions = found
+        .onion
+        .iter()
+        .map(onion::layers)
+        .collect::<Result<Vec<_>, _>>()?;
+    for entry in found.layers.iter().chain(&from_onions) {
+        let rules = layers::expand(entry)?;
+        added.forbidden.extend(rules.forbidden);
+        added.elements.extend(rules.elements);
     }
-    if !added.is_empty() {
-        match canonical.get_mut("forbidden") {
-            Some(Value::Array(forbidden)) => forbidden.extend(added),
-            _ => {
-                canonical.insert("forbidden".into(), Value::Array(added));
-            }
-        }
+    for entry in &found.independence {
+        added.forbidden.push(expand_independence(entry)?);
     }
-    Ok(Expanded {
-        layers,
-        independence,
-    })
+    append(canonical, "forbidden", added.forbidden);
+    append(canonical, "elements", added.elements);
+    Ok(found)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::model::LayerEntry;
+
+    fn expand_layers(entry: &LayersShorthand) -> Vec<Value> {
+        layers::expand(entry).unwrap_or_default().forbidden
+    }
 
     fn layers(names: &[&str]) -> LayersShorthand {
         LayersShorthand {
@@ -212,7 +221,10 @@ mod tests {
             comment: Some("adr:0001".into()),
             fix: Some("invert it".into()),
             severity: None,
-            layers: names.iter().map(|s| (*s).to_owned()).collect(),
+            layers: names
+                .iter()
+                .map(|s| LayerEntry::Path((*s).to_owned()))
+                .collect(),
             allow_empty: true,
             graph: None,
             ..LayersShorthand::default()

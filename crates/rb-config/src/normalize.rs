@@ -56,6 +56,7 @@ const RULE_KEYS: &[&str] = &[
 ];
 /// The native metadata keys.
 pub const NATIVE_RULE_KEYS: &[&str] = &[
+    "priority",
     "fix",
     "examples",
     "owner",
@@ -75,6 +76,8 @@ const GRAPH_KEYS: &[&str] = &[
     "modulesNot",
     "chainsThrough",
     "redirect",
+    "packages",
+    "ignoreTypes",
 ];
 /// The keys of one `graph.ignore` entry.
 const IGNORE_KEYS: &[&str] = &["from", "to"];
@@ -138,6 +141,7 @@ const CANONICAL_KEYS: &[&str] = &[
     "languages",
     "ratchets",
     "layers",
+    "onion",
     "independence",
     "elements",
     "slices",
@@ -152,6 +156,7 @@ const NATIVE_TOP_KEYS: &[&str] = &[
     "languages",
     "ratchets",
     "layers",
+    "onion",
     "independence",
     "elements",
     "slices",
@@ -322,28 +327,63 @@ pub fn check_graph(graph: &Value, at: &str) -> Result<(), ConfigError> {
     check_object(graph, at, GRAPH_KEYS)?;
     if graph.as_object().is_none_or(Map::is_empty) {
         return Err(ConfigError::Invalid(format!(
-            "`{at}` removes nothing; write `ignore`, `dependencyTypesNot`, `modulesNot`, `chainsThrough` or `redirect`, or remove it"
+            "`{at}` removes nothing; write `ignore`, `dependencyTypesNot`, `modulesNot`, `chainsThrough`, `redirect`, `packages` or `ignoreTypes`, or remove it"
         )));
     }
     check_redirect(graph.get("redirect"), at)?;
-    match graph.get("ignore") {
-        None => Ok(()),
-        Some(Value::Array(entries)) => {
-            for (index, entry) in entries.iter().enumerate() {
-                let here = format!("{at}.ignore[{index}]");
-                check_object(entry, &here, IGNORE_KEYS)?;
-                if entry.as_object().is_none_or(Map::is_empty) {
-                    return Err(ConfigError::Invalid(format!(
-                        "`{here}` has neither `from` nor `to`, so it would remove every edge; name the importer, the imported module or both"
-                    )));
-                }
-            }
-            Ok(())
-        }
-        Some(_) => Err(ConfigError::Invalid(format!(
-            "`{at}.ignore` must be a list of `{{ from, to }}` entries"
-        ))),
+    for identifier in patterns_of(graph.get("packages")) {
+        rb_model::package_identifier::to_regex(identifier)
+            .map_err(|e| ConfigError::Invalid(format!("`{at}.packages`: {e}")))?;
     }
+    check_ignored(
+        graph,
+        "ignore",
+        at,
+        "the importer, the imported module or both",
+    )?;
+    check_ignored(
+        graph,
+        "ignoreTypes",
+        at,
+        "the type, the type it uses or both",
+    )
+}
+
+/// The strings of a pattern or a list of them.
+fn patterns_of(value: Option<&Value>) -> Vec<&str> {
+    match value {
+        Some(Value::String(one)) => vec![one],
+        Some(Value::Array(many)) => many.iter().filter_map(Value::as_str).collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// Checks a list of `{ from, to }` entries, each naming at least one side.
+pub(crate) fn check_ignored(
+    graph: &Value,
+    key: &str,
+    at: &str,
+    sides: &str,
+) -> Result<(), ConfigError> {
+    let entries = match graph.get(key) {
+        None => return Ok(()),
+        Some(Value::Array(entries)) => entries,
+        Some(_) => {
+            return Err(ConfigError::Invalid(format!(
+                "`{at}.{key}` must be a list of `{{ from, to }}` entries"
+            )));
+        }
+    };
+    for (index, entry) in entries.iter().enumerate() {
+        let here = format!("{at}.{key}[{index}]");
+        check_object(entry, &here, IGNORE_KEYS)?;
+        if entry.as_object().is_none_or(Map::is_empty) {
+            return Err(ConfigError::Invalid(format!(
+                "`{here}` has neither `from` nor `to`, so it would remove every edge; name {sides}"
+            )));
+        }
+    }
+    Ok(())
 }
 
 /// Checks `graph.redirect`: a list of `{ to, into }` entries, `into` a module path.
@@ -467,6 +507,10 @@ fn check_graph_placement(rule: &Rule, family: &str) -> Result<(), ConfigError> {
         Some(
             "`chainsThrough` restricts the chains of a reachability rule, and this rule follows none; add `to.reachable` or remove it",
         )
+    } else if graph.reads_types() && rule.to.reachable.is_some() {
+        Some(
+            "`packages` and `ignoreTypes` judge one dependency by the types behind it, and this rule follows chains; use `modulesNot` or `ignore`",
+        )
     } else {
         None
     };
@@ -481,7 +525,7 @@ fn check_graph_placement(rule: &Rule, family: &str) -> Result<(), ConfigError> {
 
 /// Joins the pattern lists of a `graph`, as `path` lists are joined.
 pub fn normalise_graph(graph: &mut GraphFilter) {
-    for entry in &mut graph.ignore {
+    for entry in graph.ignore.iter_mut().chain(&mut graph.ignore_types) {
         joined(&mut entry.from);
         joined(&mut entry.to);
     }
@@ -848,6 +892,10 @@ pub fn graph_patterns(graph: &GraphFilter) -> Vec<(&'static str, &str)> {
     );
     for entry in &graph.redirect {
         add(&mut out, "graph.redirect.to", Some(&entry.to));
+    }
+    for entry in &graph.ignore_types {
+        add(&mut out, "graph.ignoreTypes.from", entry.from.as_ref());
+        add(&mut out, "graph.ignoreTypes.to", entry.to.as_ref());
     }
     out
 }
@@ -1398,7 +1446,7 @@ mod tests {
         .unwrap_or_default();
         assert!(
             unknown.ends_with(
-                "module, fix, examples, owner, expires, since, deprecated, replacedBy, allowEmpty, graph"
+                "module, priority, fix, examples, owner, expires, since, deprecated, replacedBy, allowEmpty, graph"
             ),
             "{unknown}"
         );

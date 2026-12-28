@@ -157,6 +157,7 @@ pub fn preset_rule_names(preset: &Value) -> BTreeSet<String> {
             [
                 "ratchets",
                 "layers",
+                "onion",
                 "independence",
                 "elements",
                 "slices",

@@ -1,0 +1,333 @@
+rules:
+  elements:
+  - name: closed:web-is-not-empty
+    comment: Named layers by package identifier. adr:0087
+    fix: Call the service layer instead.
+    severity: error
+    select:
+      kind: type
+      where:
+        resideInNamespaceMatching: ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+    should:
+      resideInNamespaceMatching: ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+  - name: every-type:service-is-not-empty
+    comment: Judged against everything, and complete. adr:0087
+    severity: error
+    select:
+      kind: type
+      where:
+        resideInNamespaceMatching: ^com\.shop\.service(\.|$)
+    should:
+      resideInNamespaceMatching: ^com\.shop\.service(\.|$)
+  - name: every-type:every-type-is-in-a-layer
+    comment: Judged against everything, and complete. adr:0087
+    severity: error
+    select:
+      kind: type
+      where:
+        not:
+          resideInNamespaceMatching: ^com\.shop\.boot(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+    should:
+      resideInNamespaceMatching: ^com\.shop\.web(\.|$)|^com\.shop\.service(\.|$)
+  - name: some-packages:service-is-not-empty
+    comment: Judged against two package trees. adr:0087
+    severity: error
+    select:
+      kind: type
+      where:
+        resideInNamespaceMatching: ^com\.shop\.service(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+    should:
+      resideInNamespaceMatching: ^com\.shop\.service(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+  - name: folders:ui-is-not-empty
+    comment: Named layers by path. adr:0087
+    severity: error
+    select:
+      kind: module
+      where:
+        haveFullNameMatching: ^src/ui/
+    should:
+      haveFullNameMatching: ^src/ui/
+  dependencies:
+    forbidden:
+    - name: by-path:2-to-1
+      comment: The list form. adr:0005
+      severity: error
+      from:
+        path: ^src/domain/
+      to:
+        path: ^src/web/
+      priority: high
+    - name: closed:web-accessed-by-service
+      comment: Named layers by package identifier. adr:0087
+      fix: Call the service layer instead.
+      severity: error
+      from:
+        namespace:
+        - ^com\.shop\.service(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.api(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      graph:
+        ignoreTypes:
+        - from: ^com\.shop\.store\.Legacy$
+          to: ^com\.shop\.web\.
+    - name: closed:web-accessed-by-store
+      comment: Named layers by package identifier. adr:0087
+      fix: Call the service layer instead.
+      severity: error
+      from:
+        namespace: ^com\.shop\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      allowEmpty: true
+      graph:
+        ignoreTypes:
+        - from: ^com\.shop\.store\.Legacy$
+          to: ^com\.shop\.web\.
+    - name: closed:service-accessed-by-store
+      comment: Named layers by package identifier. adr:0087
+      fix: Call the service layer instead.
+      severity: error
+      from:
+        namespace: ^com\.shop\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace:
+        - ^com\.shop\.service(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.api(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      allowEmpty: true
+      graph:
+        ignoreTypes:
+        - from: ^com\.shop\.store\.Legacy$
+          to: ^com\.shop\.web\.
+    - name: closed:service-accesses-web
+      comment: Named layers by package identifier. adr:0087
+      fix: Call the service layer instead.
+      severity: error
+      from:
+        namespace:
+        - ^com\.shop\.service(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.api(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      graph:
+        ignoreTypes:
+        - from: ^com\.shop\.store\.Legacy$
+          to: ^com\.shop\.web\.
+    - name: closed:store-accesses-web
+      comment: Named layers by package identifier. adr:0087
+      fix: Call the service layer instead.
+      severity: error
+      from:
+        namespace: ^com\.shop\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      allowEmpty: true
+      graph:
+        ignoreTypes:
+        - from: ^com\.shop\.store\.Legacy$
+          to: ^com\.shop\.web\.
+    - name: closed:store-accesses-service
+      comment: Named layers by package identifier. adr:0087
+      fix: Call the service layer instead.
+      severity: error
+      from:
+        namespace: ^com\.shop\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace:
+        - ^com\.shop\.service(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.api(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      allowEmpty: true
+      graph:
+        ignoreTypes:
+        - from: ^com\.shop\.store\.Legacy$
+          to: ^com\.shop\.web\.
+    - name: every-type:web-accesses-others
+      comment: Judged against everything, and complete. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.web(\.|$)
+      to:
+        namespaceNot:
+        - ^com\.shop\.web(\.|$)
+        - ^com\.shop\.service(\.|$)
+    - name: some-packages:web-accesses-others
+      comment: Judged against two package trees. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespaceNot:
+        - ^com\.shop\.web(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.service(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      graph:
+        packages:
+        - com.shop..
+        - com.vendor..
+    - name: folders:ui-accessed-by-core
+      comment: Named layers by path. adr:0087
+      severity: error
+      from:
+        path: ^src/core/
+      to:
+        path: ^src/ui/
+      graph:
+        ignore:
+        - from: ^src/core/boot\.ts$
+    - name: onion:domainModels-accessed-by-others
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespaceNot:
+        - ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.domain\.service(\.|$)
+        - ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+      allowEmpty: true
+    - name: onion:domainServices-accessed-by-domainModels
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.domain\.service(\.|$)
+      priority: low
+    - name: onion:domainServices-accessed-by-others
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespaceNot:
+        - ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.domain\.service(\.|$)
+        - ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.domain\.service(\.|$)
+      priority: low
+      allowEmpty: true
+    - name: onion:applicationServices-accessed-by-domainModels
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:applicationServices-accessed-by-domainServices
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.domain\.service(\.|$)
+      to:
+        namespace: ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:applicationServices-accessed-by-others
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespaceNot:
+        - ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.domain\.service(\.|$)
+        - ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+      allowEmpty: true
+    - name: onion:adapter-rest-accessed-by-domainModels
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-rest-accessed-by-domainServices
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.domain\.service(\.|$)
+      to:
+        namespace: ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-rest-accessed-by-applicationServices
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-rest-accessed-by-adapter-store
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-rest-accessed-by-others
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespaceNot:
+        - ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.domain\.service(\.|$)
+        - ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+      allowEmpty: true
+    - name: onion:adapter-store-accessed-by-domainModels
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-store-accessed-by-domainServices
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.domain\.service(\.|$)
+      to:
+        namespace: ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-store-accessed-by-applicationServices
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-store-accessed-by-adapter-rest
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespace: ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+    - name: onion:adapter-store-accessed-by-others
+      comment: Domain innermost, adapters apart. adr:0087
+      severity: error
+      from:
+        namespaceNot:
+        - ^com\.shop\.domain\.model(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.domain\.service(\.|$)
+        - ^com\.shop\.application(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.rest(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+        - ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      to:
+        namespace: ^com\.shop\.adapter\.store(?:(?:^[A-Za-z0-9_]*)?\.(?:[A-Za-z0-9_]+\.)*(?:[A-Za-z0-9_]*$)?)?$
+      priority: low
+      allowEmpty: true
