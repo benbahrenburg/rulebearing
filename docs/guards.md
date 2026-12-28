@@ -270,7 +270,6 @@ rules:
         comment: "A module with more than 40 dependents is a hidden global. plan:0005-guard-catalogue"
         fix: "Split the module by the concerns its importers use, so each importer depends on one of them."
         severity: warn
-        from: {}
         module: { path: "^src/", pathNot: "(^|/)index\\.ts$", numberOfDependentsMoreThan: 40 }
         examples:
           allowed: ["src/features/feature-01.ts -> src/lib/util.ts"]
@@ -284,7 +283,6 @@ rules:
         comment: "Code under shared/ with one importer belongs beside that importer. plan:0005-guard-catalogue"
         fix: "Move the module into the folder of its only importer, or delete it."
         severity: warn
-        from: {}
         module: { path: "^src/shared/", numberOfDependentsLessThan: 2 }
         examples:
           forbidden: ["src/shared/format-money.ts -> src/money/currency.ts"]
