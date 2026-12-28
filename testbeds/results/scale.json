@@ -1,18 +1,20 @@
 {
-  "run": "51406978276",
+  "run": "52286955634",
   "rows": [
     {
       "repo": "n8n-io/n8n",
       "mode": "",
       "sha": "f89687fd8751970cdf8b9cb76761a1258728ca62",
       "detail": "modules: javascript 1500, python 168, typescript 21244, unknown 4102",
-      "seconds": 10.29,
-      "peakMb": 2035,
-      "run": "51406978276",
+      "seconds": 12.17,
+      "fastestSeconds": 12.17,
+      "peakMb": 2012,
+      "run": "52286955634",
       "baseline": {
-        "sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1",
-        "seconds": 10.45,
-        "peakMb": 2052
+        "sha": "751ba69b939d9cbcaffcfcc503a420481aba4832",
+        "seconds": 13.29,
+        "fastestSeconds": 13.17,
+        "peakMb": 2044
       }
     },
     {
@@ -20,12 +22,14 @@
       "mode": "",
       "sha": "423f85091b0a63a21fb571122a933133da1652cd",
       "detail": "modules: javascript 52, typescript 2077, unknown 351",
-      "seconds": 0.65,
+      "seconds": 0.79,
+      "fastestSeconds": 0.76,
       "peakMb": 179,
-      "run": "51406978276",
+      "run": "52286955634",
       "baseline": {
-        "sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1",
-        "seconds": 0.6,
+        "sha": "751ba69b939d9cbcaffcfcc503a420481aba4832",
+        "seconds": 0.82,
+        "fastestSeconds": 0.72,
         "peakMb": 178
       }
     },
@@ -34,12 +38,14 @@
       "mode": "",
       "sha": "b502e688526bca862855361abf0081d84e65c547",
       "detail": "modules: javascript 271, typescript 6825, unknown 390",
-      "seconds": 10.04,
-      "peakMb": 612,
-      "run": "51406978276",
+      "seconds": 10.68,
+      "fastestSeconds": 10.67,
+      "peakMb": 611,
+      "run": "52286955634",
       "baseline": {
-        "sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1",
-        "seconds": 9.9,
+        "sha": "751ba69b939d9cbcaffcfcc503a420481aba4832",
+        "seconds": 10.5,
+        "fastestSeconds": 10.19,
         "peakMb": 612
       }
     },
@@ -48,13 +54,15 @@
       "mode": "compiled",
       "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
       "detail": "modules: dotnet 10141, javascript 264, typescript 207, unknown 69",
-      "seconds": 33.77,
-      "peakMb": 5608,
-      "run": "51406978276",
+      "seconds": 31.78,
+      "fastestSeconds": 31.02,
+      "peakMb": 5607,
+      "run": "52286955634",
       "baseline": {
-        "sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1",
-        "seconds": 31.04,
-        "peakMb": 5614
+        "sha": "751ba69b939d9cbcaffcfcc503a420481aba4832",
+        "seconds": 31.97,
+        "fastestSeconds": 31.02,
+        "peakMb": 5606
       }
     },
     {
@@ -62,12 +70,14 @@
       "mode": "source",
       "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
       "detail": "modules: dotnet 10141, javascript 264, typescript 207, unknown 69",
-      "seconds": 7.22,
-      "peakMb": 556,
-      "run": "51406978276",
+      "seconds": 9.7,
+      "fastestSeconds": 9.42,
+      "peakMb": 560,
+      "run": "52286955634",
       "baseline": {
-        "sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1",
-        "seconds": 8.68,
+        "sha": "751ba69b939d9cbcaffcfcc503a420481aba4832",
+        "seconds": 9.52,
+        "fastestSeconds": 9.52,
         "peakMb": 544
       }
     },
@@ -76,13 +86,15 @@
       "mode": "compiled",
       "sha": "fd75964da853765d63101b4889f23a4161e2758b",
       "detail": "modules: dotnet 2317",
-      "seconds": 3.99,
+      "seconds": 6.68,
+      "fastestSeconds": 6.52,
       "peakMb": 971,
-      "run": "51406978276",
+      "run": "52286955634",
       "baseline": {
-        "sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1",
-        "seconds": 3.92,
-        "peakMb": 973
+        "sha": "751ba69b939d9cbcaffcfcc503a420481aba4832",
+        "seconds": 6.58,
+        "fastestSeconds": 5.82,
+        "peakMb": 971
       }
     },
     {
@@ -90,22 +102,24 @@
       "mode": "",
       "sha": "f50d777440e878554ef6872062341d24c6da0289",
       "detail": "modules: javascript 3, python 22920, typescript 2, unknown 1",
-      "seconds": 7.87,
+      "seconds": 11.15,
+      "fastestSeconds": 11.0,
       "peakMb": 2229,
-      "run": "51406978276",
+      "run": "52286955634",
       "baseline": {
-        "sha": "4c627222f9c42e38d9c0f56da980f06ce692ece1",
-        "seconds": 7.77,
-        "peakMb": 2223
+        "sha": "751ba69b939d9cbcaffcfcc503a420481aba4832",
+        "seconds": 11.04,
+        "fastestSeconds": 9.97,
+        "peakMb": 2222
       }
     }
   ],
   "stopHook": {
     "repo": "dotnet/aspnetcore",
     "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
-    "p95": 1.723,
+    "p95": 1.949,
     "edits": 200,
     "cpus": 4,
-    "run": "51406978276"
+    "run": "52286955634"
   }
 }
