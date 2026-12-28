@@ -679,7 +679,7 @@ Acceptance:
 - `mvn rulebearing:check` runs from the packed jars alone on Linux, macOS and Windows.
 - The adapter's failure message equals the `junit` reporter's message.
 
-Source: [ArchUnit coverage § Test support](artifacts/archunit-1.5.1-coverage.md#test-support-junit-4-5-and-6) | Plan: 0006 | ADRs: [0020](adr/0020-single-name-across-registries.md), [0041](adr/0041-java-is-the-fourth-language.md)
+Source: [ArchUnit coverage § Test support](artifacts/archunit-1.5.1-coverage.md#test-support-junit-4-5-and-6) | Plan: 0006 | ADRs: [0020](adr/0020-single-name-across-registries.md), [0041](adr/0041-java-is-the-fourth-language.md), [0044](adr/0044-maven-central-coordinates.md)
 
 ### Reach
 

@@ -63,7 +63,12 @@ jobs:
           dotnet-version: 10.0.x
       - run: npm ci --no-audit --no-fund --ignore-scripts
       - run: python -m pip install --quiet ruff mypy pytest hatchling packaging
-      # One entry point: doc links, rustfmt, clippy, eslint, prettier, ruff, mypy, dotnet format.
+      # The runner image's own JDK; its variable ends in the architecture.
+      - name: JDK 21
+        shell: bash
+        run: echo "JAVA_HOME=$(printenv | sed -n 's/^JAVA_HOME_21_[A-Za-z0-9]*=//p' | head -n 1)" >> "$GITHUB_ENV"
+      # One entry point: doc links, rustfmt, clippy, eslint, prettier, ruff, mypy, dotnet format,
+      # google-java-format and Error Prone.
       - run: cargo xtask lint --strict
 
   supply-chain:
@@ -360,6 +365,32 @@ jobs:
       - run: frontends/Rulebearing.Analyzer/parity/run.sh
         env:
           RULEBEARING_BIN: ${{ github.workspace }}/target/release/rulebearing
+
+  # The Java packages (plan 0006, Step 10, 6F): the launcher, the Maven plugin and the JUnit adapter,
+  # each at its own 70% line floor (docs/adr/0018), the adapter against the built binary; then the
+  # packed files alone in a small project, and publish.sh against a stand-in for Maven Central.
+  java-packages:
+    name: java-packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RULEBEARING_BINARY: ${{ github.workspace }}/target/release/rulebearing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # The runner image's own JDK; its variable ends in the architecture.
+      - name: JDK 21
+        shell: bash
+        run: echo "JAVA_HOME=$(printenv | sed -n 's/^JAVA_HOME_21_[A-Za-z0-9]*=//p' | head -n 1)" >> "$GITHUB_ENV"
+      - run: cargo build --release --locked -p rb-cli
+      - run: wrappers/maven/mvnw -B -ntp -f wrappers/maven/pom.xml verify
+      - run: wrappers/maven/smoke.sh
+      - run: python -m pip install --quiet pytest
+      - run: python -m pytest wrappers/maven -p no:cacheprovider
 
   # Mutation testing runs in sixteen shards so the rule engine's mutants fit the time limit: the
   # whole scope on main is about 2,300 mutants, and at eight shards the slowest ones ran past the

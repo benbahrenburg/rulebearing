@@ -170,6 +170,7 @@ fn lint(root: &Path, fix: bool, strict: bool) -> ExitCode {
     steps.extend(typescript_steps(root, fix, strict));
     steps.extend(python_steps(root, fix, strict));
     steps.extend(csharp_steps(root, fix, strict));
+    steps.extend(java_steps(root, fix, strict));
     verdict(report(&steps))
 }
 
@@ -369,6 +370,71 @@ fn csharp_steps(root: &Path, fix: bool, strict: bool) -> Vec<Step> {
     )]
 }
 
+/// Java: the Maven wrapper and plugin and the `JUnit` adapter, which are one Maven build.
+fn java_steps(root: &Path, fix: bool, strict: bool) -> Vec<Step> {
+    const DIRS: &[&str] = &["wrappers", "adapters"];
+    const FORMAT: &str = "google-java-format";
+    const COMPILE: &str = "javac, Error Prone";
+    const WHY: &str = "no Java files yet";
+
+    if !any_file(root, DIRS, &["java"]).unwrap_or(false) {
+        return vec![
+            not_applicable("java", FORMAT, WHY),
+            not_applicable("java", COMPILE, WHY),
+        ];
+    }
+    let home = std::env::var_os("JAVA_HOME").filter(|home| !home.is_empty());
+    if home.is_none() && !runs(root, "javac", &["-version"]) {
+        let outcome = missing("a JDK", strict);
+        return [FORMAT, COMPILE]
+            .into_iter()
+            .map(|name| Step {
+                language: "java",
+                name,
+                outcome: outcome.clone(),
+            })
+            .collect();
+    }
+    let build = root.join("wrappers").join("maven");
+    let mvnw = build.join(if cfg!(windows) { "mvnw.cmd" } else { "mvnw" });
+    let mvnw = mvnw.to_string_lossy();
+    let format = if fix {
+        "spotless:apply"
+    } else {
+        "spotless:check"
+    };
+    vec![
+        cmd_step(&build, "java", FORMAT, &mvnw, &["-B", "-q", format], strict),
+        cmd_step(
+            &build,
+            "java",
+            COMPILE,
+            &mvnw,
+            &["-B", "-q", "clean", "test-compile"],
+            strict,
+        ),
+    ]
+}
+
+/// Whether a program is installed and answers. macOS has a `javac` that only says to install one.
+fn runs(root: &Path, program: &str, args: &[&str]) -> bool {
+    Command::new(program)
+        .args(args)
+        .current_dir(root)
+        .output()
+        .is_ok_and(|output| output.status.success())
+}
+
+/// What a step reports when its tool is not installed.
+fn missing(tool: &str, strict: bool) -> Outcome {
+    let message = format!("{tool} is not installed");
+    if strict {
+        Outcome::Failed(message)
+    } else {
+        Outcome::Skipped(message)
+    }
+}
+
 fn not_applicable(language: &'static str, name: &'static str, why: &'static str) -> Step {
     Step {
         language,
@@ -391,12 +457,7 @@ fn cmd_step(
         Ok(status) if status.success() => Outcome::Passed,
         Ok(status) => Outcome::Failed(format!("`{program}` exited with {status}")),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            let message = format!("`{program}` is not installed");
-            if strict {
-                Outcome::Failed(message)
-            } else {
-                Outcome::Skipped(message)
-            }
+            missing(&format!("`{program}`"), strict)
         }
         Err(error) => Outcome::Failed(format!("`{program}` could not start: {error}")),
     };
@@ -516,6 +577,41 @@ mod tests {
             step(Outcome::Failed("broke".into()))
         ]));
         assert!(report(&[]));
+    }
+
+    #[test]
+    fn a_java_file_brings_its_linters_with_it() {
+        let root = empty_root("java");
+        let outcomes = |root: &Path| -> Vec<Outcome> {
+            java_steps(root, false, false)
+                .into_iter()
+                .map(|step| step.outcome)
+                .collect()
+        };
+        assert_eq!(
+            outcomes(&root),
+            [
+                Outcome::NotApplicable("no Java files yet"),
+                Outcome::NotApplicable("no Java files yet")
+            ]
+        );
+        let sources = root.join("wrappers").join("maven");
+        fs::create_dir_all(&sources).ok();
+        fs::write(sources.join("A.java"), "class A {}").ok();
+        // This tree has no `mvnw`, so the linters cannot run, whether or not there is a JDK.
+        assert!(
+            outcomes(&root)
+                .iter()
+                .all(|o| matches!(o, Outcome::Skipped(_)))
+        );
+    }
+
+    #[test]
+    fn a_program_runs_only_when_it_answers() {
+        let root = empty_root("runs");
+        assert!(runs(&root, "cargo", &["--version"]));
+        assert!(!runs(&root, "cargo", &["no-such-command"]));
+        assert!(!runs(&root, "rb-no-such-program", &[]));
     }
 
     #[test]
