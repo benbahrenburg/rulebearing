@@ -20,7 +20,7 @@
 //! | [`descriptor`], [`signature`] | the descriptor and generic signature grammars |
 //! | [`jar`] | classes in a jar, with size limits |
 //! | [`jdk`] | the packages and public types of the JDK |
-//! | [`discover`] | Maven, Gradle, the layout scan and the loader options |
+//! | [`mod@discover`] | Maven, Gradle, the layout scan and the loader options |
 //! | [`attribute`] | one class to one file: `sourcefile`, `inferred`, `none` |
 //! | [`world`] | what a class name means where it is used |
 //! | [`references`] | what a class depends on, as `ArchUnit` counts it |

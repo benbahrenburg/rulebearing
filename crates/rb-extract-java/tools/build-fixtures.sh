@@ -21,7 +21,7 @@ for pair in "$@"; do
   out="$fixtures/forms/$version"
   mkdir -p "$out"
   "$java/bin/javac" -g:source,lines -d "$out" "$fixtures/Forms.java"
-  "$java/bin/javap" -c -p -s -cp "$out" Forms 'Forms$Reader' > "$out/Forms.javap"
+  "$java/bin/javap" -c -p -s -cp "$out" Forms "Forms\$Reader" > "$out/Forms.javap"
 done
 [[ -n "$home" ]] || { echo "usage: $0 21=<JAVA_HOME> [<version>=<JAVA_HOME>...]" >&2; exit 2; }
 
