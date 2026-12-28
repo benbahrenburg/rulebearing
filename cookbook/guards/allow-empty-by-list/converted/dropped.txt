@@ -1,3 +1,4 @@
-dropped 2 item(s) dependency-cruiser cannot hold:
+dropped 3 item(s) dependency-cruiser cannot hold:
+  allowEmpty: dependency-cruiser has no liveness check, so a rule that matches nothing passes there
   forbidden[plugins-stay-apart].fix: a Rulebearing rule field
   forbidden[plugins-stay-apart].examples: a Rulebearing rule field
