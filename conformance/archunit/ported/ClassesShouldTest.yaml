@@ -1,0 +1,2262 @@
+{
+ "cases": [
+  {
+   "id": "notHaveSimpleName_0",
+   "archunit": "classes should not have simple name 'WrongNamedClass'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveName": "WrongNamedClass"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "callCodeUnitWhere_1",
+   "archunit": "classes should call code unit where target is ClassWithFieldMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "callAny": {
+        "kind": "codeUnit",
+        "where": {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+          }
+         }
+        }
+       }
+      },
+      {
+       "onlyCall": {
+        "kind": "method",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameStartingWith_2",
+   "archunit": "classes should have simple name starting with 'SomeClas'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveNameStartingWith": "SomeClas"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "beMemberClasses_3",
+   "archunit": "classes should be member classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beMemberClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1"
+    ]
+   }
+  },
+  {
+   "id": "assignableTo_4",
+   "archunit": "classes should be assignable to java.util.Collection",
+   "architecture": [
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beAssignableTo": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "java.util.Collection"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.util.List"
+    ],
+    "fail": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "notAssignableFrom_5",
+   "archunit": "classes should not be assignable from java.util.List",
+   "architecture": [
+    "java.lang.String",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeAssignableFrom": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "java.util.List"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleName_6",
+   "archunit": "classes should have simple name 'SomeClass'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveName": "SomeClass"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "onlyAccessMembersThat_7",
+   "archunit": "classes should only access members that are declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "onlyAccess": {
+      "kind": "member",
+      "where": {
+       "areDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+    ]
+   }
+  },
+  {
+   "id": "modifiers_8",
+   "archunit": "classes should have modifier PUBLIC",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveModifier": [
+      "public"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "modifiers_9",
+   "archunit": "classes should not have modifier PUBLIC",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveModifier": [
+      "public"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+    ]
+   }
+  },
+  {
+   "id": "assignableFrom_10",
+   "archunit": "classes should be assignable from java.util.List",
+   "architecture": [
+    "java.lang.String",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beAssignableFrom": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "java.util.List"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.util.Collection"
+    ],
+    "fail": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "accessFieldWhere_11",
+   "archunit": "classes should get field where target is ClassWithField",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessField": {
+        "type": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+         }
+        },
+        "mode": "get"
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "field",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField"
+    ]
+   }
+  },
+  {
+   "id": "accessFieldWhere_12",
+   "archunit": "classes should set field where target is ClassWithField",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessField": {
+        "type": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+         }
+        },
+        "mode": "set"
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "field",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField"
+    ]
+   }
+  },
+  {
+   "id": "accessFieldWhere_13",
+   "archunit": "classes should access field where target is ClassWithField",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessField": {
+        "type": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+         }
+        }
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "field",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField"
+    ]
+   }
+  },
+  {
+   "id": "metaAnnotatedWith_14",
+   "archunit": "classes should be meta-annotated with @SomeMetaAnnotation",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass",
+    "java.lang.String"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beMetaAnnotatedWith": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeMetaAnnotation"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass"
+    ],
+    "fail": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "notBeClass_15",
+   "archunit": "classes should not be java.util.Collection",
+   "architecture": [
+    "java.lang.String",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBe": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "java.util.Collection"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "notBeEnums_16",
+   "archunit": "classes should not be enums",
+   "architecture": [
+    "java.lang.String",
+    "java.nio.file.StandardCopyOption"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeEnums": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "java.nio.file.StandardCopyOption"
+    ]
+   }
+  },
+  {
+   "id": "implement_not_satisfied_17",
+   "archunit": "classes should implement java.util.Collection",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.Collection",
+    "java.util.List",
+    "java.util.SequencedCollection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "all": [
+      {
+       "implementInterface": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "java.util.Collection"
+        }
+       }
+      },
+      {
+       "notBeInterfaces": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "java.lang.Iterable",
+     "java.util.Collection",
+     "java.util.List",
+     "java.util.SequencedCollection"
+    ]
+   }
+  },
+  {
+   "id": "implement_not_satisfied_18",
+   "archunit": "classes should implement java.util.Set",
+   "architecture": [
+    "java.io.Serializable",
+    "java.lang.Cloneable",
+    "java.lang.Iterable",
+    "java.lang.Object",
+    "java.util.AbstractCollection",
+    "java.util.AbstractList",
+    "java.util.ArrayList",
+    "java.util.Collection",
+    "java.util.List",
+    "java.util.RandomAccess",
+    "java.util.SequencedCollection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "all": [
+      {
+       "implementInterface": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "java.util.Set"
+        }
+       }
+      },
+      {
+       "notBeInterfaces": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "java.io.Serializable",
+     "java.lang.Cloneable",
+     "java.lang.Iterable",
+     "java.lang.Object",
+     "java.util.AbstractCollection",
+     "java.util.AbstractList",
+     "java.util.ArrayList",
+     "java.util.Collection",
+     "java.util.List",
+     "java.util.RandomAccess",
+     "java.util.SequencedCollection"
+    ]
+   }
+  },
+  {
+   "id": "notHaveFullyQualifiedName_19",
+   "archunit": "classes should not have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveFullName": "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "accessField_20",
+   "archunit": "classes should get field ClassWithField.field",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessField": {
+        "type": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+         }
+        },
+        "name": "field",
+        "mode": "get"
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "field",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField"
+    ]
+   }
+  },
+  {
+   "id": "accessField_21",
+   "archunit": "classes should set field ClassWithField.field",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessField": {
+        "type": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+         }
+        },
+        "name": "field",
+        "mode": "set"
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "field",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField"
+    ]
+   }
+  },
+  {
+   "id": "accessField_22",
+   "archunit": "classes should access field ClassWithField.field",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessField": {
+        "type": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+         }
+        },
+        "name": "field"
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "field",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField"
+    ]
+   }
+  },
+  {
+   "id": "beInterfaces_23",
+   "archunit": "classes should be interfaces",
+   "architecture": [
+    "java.lang.String",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beInterfaces": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.util.Collection"
+    ],
+    "fail": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "annotatedWith_24",
+   "archunit": "classes should be annotated with @RuntimeRetentionAnnotation",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass",
+    "java.lang.String"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveAnyAttributes": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.core.domain.properties.CanBeAnnotatedTest$RuntimeRetentionAnnotation"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass"
+    ],
+    "fail": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "notBeAnonymousClasses_25",
+   "archunit": "classes should not be anonymous classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeAnonymousClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1"
+    ]
+   }
+  },
+  {
+   "id": "haveFullyQualifiedName_26",
+   "archunit": "classes should have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveFullName": "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "notBeTopLevelClasses_27",
+   "archunit": "classes should not be top level classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeTopLevelClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ],
+    "fail": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "notBeNestedClasses_28",
+   "archunit": "classes should not be nested classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeNested": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.util.List"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ]
+   }
+  },
+  {
+   "id": "resideInAPackage_29",
+   "archunit": "classes should reside in a package 'com.tngtech.archunit.lang'",
+   "architecture": [
+    "com.tngtech.archunit.ArchConfiguration",
+    "com.tngtech.archunit.lang.ArchCondition",
+    "com.tngtech.archunit.lang.ArchRule",
+    "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "resideInPackage": [
+      "com.tngtech.archunit.lang"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.ArchCondition",
+     "com.tngtech.archunit.lang.ArchRule"
+    ],
+    "fail": [
+     "com.tngtech.archunit.ArchConfiguration",
+     "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+    ]
+   }
+  },
+  {
+   "id": "beClass_30",
+   "archunit": "classes should be java.lang.String",
+   "architecture": [
+    "java.lang.String",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "be": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "java.lang.String"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "beEnums_31",
+   "archunit": "classes should be enums",
+   "architecture": [
+    "java.lang.String",
+    "java.nio.file.StandardCopyOption"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beEnums": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.nio.file.StandardCopyOption"
+    ],
+    "fail": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "notImplement_32",
+   "archunit": "classes should not implement java.util.Collection",
+   "architecture": [
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "notImplementInterface": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "java.util.Collection"
+        }
+       }
+      },
+      {
+       "beInterfaces": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.util.List"
+    ],
+    "fail": [
+     "java.util.ArrayList"
+    ]
+   }
+  },
+  {
+   "id": "notBeMemberClasses_33",
+   "archunit": "classes should not be member classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeMemberClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameNotContaining_34",
+   "archunit": "classes should have simple name not containing 'rongNamedClas'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveNameContaining": "rongNamedClas"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "notBeInnerClasses_35",
+   "archunit": "classes should not be inner classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeInnerClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$InnerMemberClass"
+    ]
+   }
+  },
+  {
+   "id": "beInnerClasses_36",
+   "archunit": "classes should be inner classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beInnerClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$InnerMemberClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ]
+   }
+  },
+  {
+   "id": "resideOutsideOfPackages_37",
+   "archunit": "classes should reside outside of packages ['com.tngtech.archunit.lang', 'com.tngtech.archunit']",
+   "architecture": [
+    "com.tngtech.archunit.ArchConfiguration",
+    "com.tngtech.archunit.lang.ArchCondition",
+    "com.tngtech.archunit.lang.ArchRule",
+    "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notResideInPackage": [
+      "com.tngtech.archunit.lang",
+      "com.tngtech.archunit"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+    ],
+    "fail": [
+     "com.tngtech.archunit.ArchConfiguration",
+     "com.tngtech.archunit.lang.ArchCondition",
+     "com.tngtech.archunit.lang.ArchRule"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameNotEndingWith_38",
+   "archunit": "classes should have simple name not ending with 'rongNamedClass'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveNameEndingWith": "rongNamedClass"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "resideInAnyPackage_39",
+   "archunit": "classes should reside in any package ['com.tngtech.archunit.lang', 'com.tngtech.archunit']",
+   "architecture": [
+    "com.tngtech.archunit.ArchConfiguration",
+    "com.tngtech.archunit.lang.ArchRule",
+    "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "resideInPackage": [
+      "com.tngtech.archunit.lang",
+      "com.tngtech.archunit"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.ArchConfiguration",
+     "com.tngtech.archunit.lang.ArchRule"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+    ]
+   }
+  },
+  {
+   "id": "resideOutsideOfPackage_40",
+   "archunit": "classes should reside outside of package 'com.tngtech.archunit.lang'",
+   "architecture": [
+    "com.tngtech.archunit.ArchConfiguration",
+    "com.tngtech.archunit.lang.ArchCondition",
+    "com.tngtech.archunit.lang.ArchRule",
+    "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notResideInPackage": [
+      "com.tngtech.archunit.lang"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.ArchConfiguration",
+     "com.tngtech.archunit.lang.syntax.elements.GivenObjects"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.ArchCondition",
+     "com.tngtech.archunit.lang.ArchRule"
+    ]
+   }
+  },
+  {
+   "id": "onlyCallCodeUnitsThat_41",
+   "archunit": "classes should only call code units that are declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "onlyCall": {
+      "kind": "codeUnit",
+      "where": {
+       "areDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+    ]
+   }
+  },
+  {
+   "id": "onlyCallConstructorsThat_42",
+   "archunit": "classes should only call constructors that are declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "onlyCall": {
+      "kind": "method",
+      "where": {
+       "any": [
+        {
+         "areNoConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+    ]
+   }
+  },
+  {
+   "id": "accessTargetWhere_43",
+   "archunit": "classes should access target where target is ClassWithFieldMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "accessAny": {
+        "kind": "member",
+        "where": {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+          }
+         }
+        }
+       }
+      },
+      {
+       "onlyAccess": {
+        "kind": "member",
+        "where": {
+         "haveNameMatching": "^$"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingFieldMethodAndConstructor"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongFieldMethodAndConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithFieldMethodAndConstructor"
+    ]
+   }
+  },
+  {
+   "id": "beTopLevelClasses_44",
+   "archunit": "classes should be top level classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beTopLevelClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.util.List"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ]
+   }
+  },
+  {
+   "id": "notAssignableTo_45",
+   "archunit": "classes should not be assignable to java.util.Collection",
+   "architecture": [
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeAssignableTo": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "java.util.Collection"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "notVisibility_46",
+   "archunit": "classes should not be public",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBePublic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+    ]
+   }
+  },
+  {
+   "id": "notVisibility_47",
+   "archunit": "classes should not be protected",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeProtected": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ProtectedClass"
+    ]
+   }
+  },
+  {
+   "id": "notVisibility_48",
+   "archunit": "classes should not be private",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBePrivate": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "notAnnotatedWith_49",
+   "archunit": "classes should not be annotated with @RuntimeRetentionAnnotation",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass",
+    "java.lang.String"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveAnyAttributes": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.core.domain.properties.CanBeAnnotatedTest$RuntimeRetentionAnnotation"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass"
+    ]
+   }
+  },
+  {
+   "id": "callConstructorWhere_50",
+   "archunit": "classes should call constructor where target is ClassWithConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "callAny": {
+        "kind": "method",
+        "where": {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+          }
+         },
+         "areConstructors": true
+        }
+       }
+      },
+      {
+       "onlyCall": {
+        "kind": "method",
+        "where": {
+         "areNoConstructors": true
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingConstructor"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+    ]
+   }
+  },
+  {
+   "id": "callConstructor_51",
+   "archunit": "classes should call constructor ClassWithConstructor.<init>(String)",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "callAny": {
+        "kind": "method",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor.<init>(java.lang.String)"
+        }
+       }
+      },
+      {
+       "onlyCall": {
+        "kind": "method",
+        "where": {
+         "areNoConstructors": true
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingConstructor"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongConstructor",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithConstructor"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameContaining_52",
+   "archunit": "classes should have simple name containing 'omeClas'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveNameContaining": "omeClas"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "haveNameMatching_53",
+   "archunit": "classes should have name matching '.*omeClas.*'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveFullNameMatching": "^(?:.*omeClas.*)$"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "onlyAccessFieldsThat_54",
+   "archunit": "classes should only access fields that are declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "onlyAccess": {
+      "kind": "field",
+      "where": {
+       "areDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithField"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingField",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassAccessingWrongField"
+    ]
+   }
+  },
+  {
+   "id": "notMetaAnnotatedWith_55",
+   "archunit": "classes should not be meta-annotated with @SomeMetaAnnotation",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass",
+    "java.lang.String"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeMetaAnnotatedWith": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeMetaAnnotation"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$SomeAnnotatedClass"
+    ]
+   }
+  },
+  {
+   "id": "implement_satisfied_56",
+   "archunit": "classes should implement java.util.Collection",
+   "architecture": [
+    "java.io.Serializable",
+    "java.lang.Cloneable",
+    "java.lang.Iterable",
+    "java.lang.Object",
+    "java.util.AbstractCollection",
+    "java.util.AbstractList",
+    "java.util.ArrayList",
+    "java.util.Collection",
+    "java.util.List",
+    "java.util.RandomAccess",
+    "java.util.SequencedCollection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "all": [
+      {
+       "implementInterface": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "java.util.Collection"
+        }
+       }
+      },
+      {
+       "notBeInterfaces": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.util.AbstractCollection",
+     "java.util.AbstractList",
+     "java.util.ArrayList"
+    ],
+    "fail": [
+     "java.io.Serializable",
+     "java.lang.Cloneable",
+     "java.lang.Iterable",
+     "java.lang.Object",
+     "java.util.Collection",
+     "java.util.List",
+     "java.util.RandomAccess",
+     "java.util.SequencedCollection"
+    ]
+   }
+  },
+  {
+   "id": "haveNameNotMatching_57",
+   "archunit": "classes should have name not matching '.*rongNamedClas.*'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveFullNameMatching": "^(?:.*rongNamedClas.*)$"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "non_package_private_visibility_58",
+   "archunit": "classes should not be package private",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBePackagePrivate": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PackagePrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameEndingWith_59",
+   "archunit": "classes should have simple name ending with 'omeClass'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "haveNameEndingWith": "omeClass"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  },
+  {
+   "id": "callMethod_60",
+   "archunit": "classes should call method ClassWithMethod.method(String)",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingMethod",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongMethod",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "callAny": {
+        "kind": "method",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod.method(java.lang.String)"
+        }
+       }
+      },
+      {
+       "onlyCall": {
+        "kind": "method",
+        "where": {
+         "areConstructors": true
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingMethod",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongMethod"
+    ]
+   }
+  },
+  {
+   "id": "beAnonymousClasses_61",
+   "archunit": "classes should be anonymous classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beAnonymousClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ]
+   }
+  },
+  {
+   "id": "package_private_visibility_62",
+   "archunit": "classes should be package private",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "bePackagePrivate": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PackagePrivateClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "callMethodWhere_63",
+   "archunit": "classes should call method where target is ClassWithMethod",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingMethod",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingSelf",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongMethod",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "callAny": {
+        "kind": "method",
+        "where": {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+          }
+         },
+         "areNoConstructors": true
+        }
+       }
+      },
+      {
+       "onlyCall": {
+        "kind": "method",
+        "where": {
+         "areConstructors": true
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingMethod",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingSelf",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongMethod"
+    ]
+   }
+  },
+  {
+   "id": "notBeLocalClasses_64",
+   "archunit": "classes should not be local classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeLocalClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1LocalClass"
+    ]
+   }
+  },
+  {
+   "id": "onlyCallMethodsThat_65",
+   "archunit": "classes should only call methods that are declared in com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingMethod",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongMethod",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "onlyCall": {
+      "kind": "method",
+      "where": {
+       "any": [
+        {
+         "areConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingMethod",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassWithMethod"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ClassCallingWrongMethod"
+    ]
+   }
+  },
+  {
+   "id": "notBeInterfaces_66",
+   "archunit": "classes should not be interfaces",
+   "architecture": [
+    "java.lang.String",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notBeInterfaces": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.String"
+    ],
+    "fail": [
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "visibility_67",
+   "archunit": "classes should be public",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "bePublic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "visibility_68",
+   "archunit": "classes should be protected",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beProtected": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$ProtectedClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "visibility_69",
+   "archunit": "classes should be private",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "bePrivate": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PrivateClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$PublicClass"
+    ]
+   }
+  },
+  {
+   "id": "beNestedClasses_70",
+   "archunit": "classes should be nested classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beNested": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ],
+    "fail": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "beLocalClasses_71",
+   "archunit": "classes should be local classes",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "beLocalClasses": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$1LocalClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldTest$NestedClassWithSomeMoreClasses$StaticNestedClass"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameNotStartingWith_72",
+   "archunit": "classes should have simple name not starting with 'WrongNamedClas'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass",
+    "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "notHaveNameStartingWith": "WrongNamedClas"
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.SomeClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.testclasses.WrongNamedClass"
+    ]
+   }
+  }
+ ]
+}

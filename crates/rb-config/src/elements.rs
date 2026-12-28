@@ -275,6 +275,7 @@ pub enum Concept {
     OnlyAccess,
     OnlyCall,
     CallOwnMethodsAnnotatedWith,
+    CallOwnMethods,
     AccessedBy,
     OnlyBeAccessedBy,
     OnlyBeCalledBy,
@@ -756,6 +757,12 @@ pub const VOCABULARY: &[(&str, Concept, ValueKind, bool)] = &[
     (
         "callOwnMethodsAnnotatedWith",
         Concept::CallOwnMethodsAnnotatedWith,
+        ValueKind::Objects,
+        true,
+    ),
+    (
+        "callOwnMethods",
+        Concept::CallOwnMethods,
         ValueKind::Objects,
         true,
     ),
@@ -2019,6 +2026,7 @@ mod tests {
             "belongToAnyOf",
             "declareThrows",
             "callOwnMethodsAnnotatedWith",
+            "callOwnMethods",
             "notBeAccessedBy",
         ] {
             assert!(should.iter().any(|s| s == key), "{key}");

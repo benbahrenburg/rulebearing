@@ -140,9 +140,14 @@ impl Diagram {
 
 /// `PlantUmlPatterns.PlantUmlComponentPattern`
 /// (`^\s*\[(?<componentName>[^\[\]]+)]\s*(?:<<[^<>]+>>\s*)*\s*(?:as "?(?<alias>[^"]+)"?)?\s*$`):
-/// the name and the alias of a component line.
+/// the name and the alias of a component line. `ArchUnit` 1.5.1's pattern also takes the keyword
+/// `component` before the name and a colour (`#white/PowderBlue`) at the end; both are read.
 fn component_line(line: &str) -> Option<(&str, Option<&str>)> {
-    let rest = line.trim_start().strip_prefix('[')?;
+    let rest = line.trim_start();
+    let rest = rest
+        .strip_prefix("component")
+        .map_or(rest, str::trim_start)
+        .strip_prefix('[')?;
     let end = rest.find(['[', ']'])?;
     if end == 0 || !rest[end..].starts_with(']') {
         return None;
@@ -156,10 +161,13 @@ fn component_line(line: &str) -> Option<(&str, Option<&str>)> {
         }
         rest = after[end + 2..].trim_start();
     }
-    if rest.is_empty() {
+    if without_colour(rest).is_empty() {
         return Some((name, None));
     }
     let after = rest.strip_prefix("as ")?;
+    let after = Some(without_colour(after))
+        .filter(|a| !a.is_empty())
+        .unwrap_or(after);
     let after = after.strip_prefix('"').unwrap_or(after);
     // `[^"]+` is greedy, so an unquoted alias keeps its trailing blanks, as upstream's does.
     let end = after.find('"').unwrap_or(after.len());
@@ -171,6 +179,23 @@ fn component_line(line: &str) -> Option<(&str, Option<&str>)> {
     tail.trim()
         .is_empty()
         .then_some((name, Some(&after[..end])))
+}
+
+/// `text` without the colour at its end: `#` and what `PlantUML` writes one with, a name, a
+/// number or a gradient of two (`#red`, `#aabbcc`, `#white/PowderBlue`, `#white|blue`).
+fn without_colour(text: &str) -> &str {
+    let trimmed = text.trim_end();
+    match trimmed.rsplit_once('#') {
+        Some((before, colour))
+            if !colour.is_empty()
+                && colour
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "_|/\\-".contains(c)) =>
+        {
+            before.trim_end()
+        }
+        _ => text,
+    }
 }
 
 static STEREOTYPE: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new("<<([^<>]+)>>").ok());
@@ -810,8 +835,21 @@ mod tests {
             component_line("[A] as bad[]alias"),
             Some(("A", Some("bad[]alias")))
         );
+        for (line, alias) in [
+            ("[A] <<X>> #white/PowderBlue", None),
+            ("component [A] <<X>>", None),
+            ("  component[A] <<X>> as a #PowderBlue ", Some("a")),
+            ("[A] <<X>> as \"a b\" #a0b1c2-white", Some("a b")),
+            ("[A] <<X>> as a#", Some("a#")),
+            ("[A] <<X>> as #red", Some("#red")),
+            ("[A] <<X>> as a #no colour", Some("a #no colour")),
+        ] {
+            assert_eq!(component_line(line), Some(("A", alias)), "{line:?}");
+        }
         for line in [
             "[A] <<X>> junk",
+            "[A] <<X>> junk #red",
+            "components [A] <<X>>",
             "no brackets",
             "[] <<X>>",
             "[A[B] <<X>>",

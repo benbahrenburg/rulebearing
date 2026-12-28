@@ -18,7 +18,7 @@
 
 mod gate2_common;
 
-use rb_rules::elements::Architecture;
+use rb_rules::elements::{Architecture, evaluate};
 use serde_json::{Value, json};
 
 /// One case's verdict against its expectation: `None` when they agree.
@@ -29,14 +29,16 @@ fn check(architecture: &Architecture<'_>, id: &str, case: &Value) -> Option<Stri
     }
     let expect = case.get("expect").cloned().unwrap_or(Value::Null);
     match rb_config::elements::parse_elements(&json!([rule])) {
-        Ok(rules) => gate2_common::check_element(architecture, id, &rules[0], &expect),
+        Ok(rules) => gate2_common::check_element(id, evaluate(architecture, &rules[0]), &expect),
         Err(e) => Some(format!("{id}: the rule does not parse: {e}")),
     }
 }
 
 #[test]
 fn every_ported_netarchtest_case_reproduces_upstream() -> Result<(), Box<dyn std::error::Error>> {
-    let run = gate2_common::run_suite(&gate2_common::suite_root("netarchtest"), check)?;
+    let root = gate2_common::suite_root("netarchtest");
+    let load = |assemblies: &[String]| gate2_common::architecture_document(&root, assemblies);
+    let run = gate2_common::run_suite(&root, load, check)?;
     gate2_common::report(
         "gate2 netarchtest",
         "gate2-netarchtest",

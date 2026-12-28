@@ -1,0 +1,67 @@
+{
+ "cases": [
+  {
+   "id": "respectTheirAllowedDependenciesDeclaredIn_takes_allowed_dependencies_from_annotation_property_0",
+   "archunit": "modules defined by annotation @TestModule should respect their allowed dependencies declared in 'allowedDependencies' considering only dependencies between modules",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module1.ClassInModule1",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module1.package-info",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module2.InternalClassInModule2",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module2.api.ApiClassInModule2",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module2.package-info",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module3.ClassInModule3",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module3.package-info"
+   ],
+   "family": "slices",
+   "rule": {
+    "definedBy": {
+     "annotation": "com.tngtech.archunit.library.modules.testexamples.default_annotation.TestModule"
+    },
+    "should": {
+     "respectAllowedDependencies": {
+      "fromAnnotation": "allowedDependencies"
+     }
+    }
+   },
+   "expect": {
+    "pairs": [
+     [
+      "Module 1",
+      "Module 3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "onlyDependOnEachOtherThroughPackagesDeclaredIn_takes_allowed_dependencies_from_annotation_property_1",
+   "archunit": "modules defined by annotation @TestModule should only depend on each other through packages declared in 'exposedPackages'",
+   "architecture": [
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module1.ClassInModule1",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module1.package-info",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module2.InternalClassInModule2",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module2.api.ApiClassInModule2",
+    "com.tngtech.archunit.library.modules.testexamples.default_annotation.module2.package-info"
+   ],
+   "family": "slices",
+   "rule": {
+    "definedBy": {
+     "annotation": "com.tngtech.archunit.library.modules.testexamples.default_annotation.TestModule"
+    },
+    "should": {
+     "onlyDependThrough": {
+      "annotation": "com.tngtech.archunit.library.modules.testexamples.default_annotation.TestModule",
+      "packages": "exposedPackages"
+     }
+    }
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.modules.testexamples.default_annotation.module1.ClassInModule1",
+      "com.tngtech.archunit.library.modules.testexamples.default_annotation.module2.InternalClassInModule2"
+     ]
+    ]
+   }
+  }
+ ]
+}

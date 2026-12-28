@@ -1,0 +1,4 @@
+@startuml
+[A] <<..independent>>
+[B] <<..somepackage>>
+@enduml

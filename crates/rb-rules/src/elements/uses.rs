@@ -101,6 +101,21 @@ pub fn generic_definition(name: &str) -> &str {
     name.split('<').next().unwrap_or(name)
 }
 
+/// The type a rule judges when `name` is what a member is called on: the generic definition, and
+/// for an array in the class file's spelling (`[Lcom.x.Foo;`) the type it holds, whose package
+/// `ArchUnit` gives the array. An array of primitives is judged by `java.lang.Object`, which has
+/// the methods it can be called on and the package `ArchUnit` gives it.
+fn judged_type(name: &str) -> &str {
+    let element = name.trim_start_matches('[');
+    if element.len() == name.len() {
+        return generic_definition(name);
+    }
+    element
+        .strip_prefix('L')
+        .and_then(|e| e.strip_suffix(';'))
+        .unwrap_or("java.lang.Object")
+}
+
 /// The accesses of a code layer and the dependents of its types and modules.
 #[derive(Debug, Default)]
 pub struct Uses<'a> {
@@ -134,7 +149,7 @@ impl<'a> Uses<'a> {
                 if functions.contains(member) {
                     member
                 } else {
-                    generic_definition(parts(member).0)
+                    judged_type(parts(member).0)
                 }
             })
         };
@@ -258,5 +273,14 @@ mod tests {
         }
         assert_eq!(generic_definition("Ns.Box`1<Ns.A>"), "Ns.Box`1");
         assert_eq!(generic_definition("Ns.A"), "Ns.A");
+        for (name, want) in [
+            ("Ns.Box`1<Ns.A>", "Ns.Box`1"),
+            ("com.x.Foo", "com.x.Foo"),
+            ("[Lcom.x.Foo;", "com.x.Foo"),
+            ("[[Lcom.x.Foo$Bar;", "com.x.Foo$Bar"),
+            ("[I", "java.lang.Object"),
+        ] {
+            assert_eq!(judged_type(name), want, "{name}");
+        }
     }
 }

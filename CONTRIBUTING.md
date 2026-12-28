@@ -48,6 +48,10 @@ Gate 2's cases are the upstream tests, ported as data ([ADR-0009](docs/adr/0009-
 
 NetArchTest cases are written by `conformance/netarchtest/tools/Port`, which runs NetArchTest itself over the committed fixtures ([conformance/netarchtest/README.md](conformance/netarchtest/README.md)).
 
+## Changing gate 3
+
+Gate 3's cases are written by a tool from what ArchUnit's own tests evaluate, never by hand. After a change to `conformance/archunit/tools/`, run `conformance/archunit/scripts/port.sh` ([conformance/archunit/README.md](conformance/archunit/README.md)), then `scripts/gate3-check.sh`, `scripts/conformance-ratchet.sh 3` and `cargo test -p rb-rules --test gate3`. As in gate 2, a case that fails is a bug in the engine or the extractor.
+
 ## A second maintainer
 
 The project has one maintainer, and a second is the goal by the end of wave 2 ([design § Open questions](docs/artifacts/design.md#open-questions)). The criterion is fixed in advance ([plan 0002 § 1.7](docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#17-decisions-this-wave-must-make), "Second maintainer"):

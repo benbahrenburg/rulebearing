@@ -19,6 +19,11 @@ testbeds/checkouts/
 schema/*.json
 conformance/archunitnet/attribution/
 conformance/archunit/attribution/
+# Written by conformance/archunit/scripts/port.sh; the example projects are ArchUnit's, verbatim
+# (plan 0006, Step 7).
+conformance/archunit/ported/
+conformance/archunit/examples/*/
+conformance/archunit/examples/expected.json
 Cargo.lock
 # The err-html template, verbatim from dependency-cruiser 18.2.0 so the page is upstream's byte for byte
 # (plan 0002, 2E).

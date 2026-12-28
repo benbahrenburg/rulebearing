@@ -29,7 +29,9 @@ use rb_model::DependencyKind;
 
 use crate::classfile::code::{Located, Reference};
 use crate::classfile::pool::MemberRef;
-use crate::classfile::{Annotation, ClassFile, Field, Method, is_access_method, is_lambda_method};
+use crate::classfile::{
+    Annotation, ClassFile, Field, Method, flags, is_access_method, is_lambda_method,
+};
 use crate::descriptor::{self, JavaType};
 use crate::signature;
 
@@ -98,17 +100,23 @@ pub struct References {
     pub members: Vec<MemberUse>,
 }
 
-/// The bodies of the methods the compiler made to reach private members, by class, name and
-/// descriptor.
+/// The bodies of the methods and constructors the compiler made to reach private ones, by class,
+/// name and descriptor.
 pub type AccessMethods<'a> = HashMap<(&'a str, &'a str, &'a str), &'a Method>;
 
 /// The access methods of every class.
 pub fn access_methods<'a>(classes: impl Iterator<Item = &'a ClassFile>) -> AccessMethods<'a> {
     classes
         .flat_map(|c| c.methods.iter().map(move |m| (c, m)))
-        .filter(|(_, m)| is_access_method(&m.name))
+        .filter(|(_, m)| is_access_method(&m.name) || is_access_constructor(m))
         .map(|(c, m)| ((c.name.as_str(), m.name.as_str(), m.descriptor.as_str()), m))
         .collect()
+}
+
+/// Whether a constructor was made so a nested class can reach a private one: until Java 11,
+/// `Foo(Foo$1)` for `private Foo()`.
+fn is_access_constructor(method: &Method) -> bool {
+    method.name == "<init>" && method.access & flags::SYNTHETIC != 0
 }
 
 /// A field's name as `ArchUnit` writes it.
@@ -285,14 +293,20 @@ impl<'a> Collector<'a> {
                         .iter()
                         .find(|m| m.name == member.name && m.descriptor == member.descriptor)
                         .map(|m| (m, None)),
-                    Reference::Call(member) if is_access_method(&member.name) => {
+                    Reference::Call(member)
+                        if is_access_method(&member.name) || member.name == "<init>" =>
+                    {
                         let owner = descriptor::dotted(&member.owner);
                         let key = (
                             owner.as_str(),
                             member.name.as_str(),
                             member.descriptor.as_str(),
                         );
-                        self.access.get(&key).map(|m| (*m, line))
+                        let made = self.access.get(&key).map(|m| (*m, line));
+                        if made.is_none() && member.name == "<init>" {
+                            self.reference(index, reference, line);
+                        }
+                        made
                     }
                     _ => {
                         self.reference(index, reference, line);

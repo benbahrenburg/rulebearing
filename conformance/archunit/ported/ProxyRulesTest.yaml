@@ -1,0 +1,126 @@
+{
+ "cases": [
+  {
+   "id": "detects_direct_self_call_to_method_annotated_with_specific_annotation_0",
+   "archunit": "no classes should directly call other methods declared in the same class that are annotated with @ProxyAnnotation",
+   "architecture": [
+    "com.tngtech.archunit.library.ProxyRulesTest$1OtherClass",
+    "com.tngtech.archunit.library.ProxyRulesTest$1SomeClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "callOwnMethodsAnnotatedWith": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.library.ProxyRulesTest$ProxyAnnotation"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.ProxyRulesTest$1OtherClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.ProxyRulesTest$1SomeClass"
+    ]
+   }
+  },
+  {
+   "id": "detects_direct_self_call_to_method_annotated_with_specific_annotation_1",
+   "archunit": "no classes should directly call other methods declared in the same class that have name 'selfProxied'",
+   "architecture": [
+    "com.tngtech.archunit.library.ProxyRulesTest$1OtherClass",
+    "com.tngtech.archunit.library.ProxyRulesTest$1SomeClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "callOwnMethods": {
+       "kind": "method",
+       "where": {
+        "haveName": "selfProxied"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.ProxyRulesTest$1OtherClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.ProxyRulesTest$1SomeClass"
+    ]
+   }
+  },
+  {
+   "id": "ignores_synthetic_bridge_method_calling_other_method_declared_in_the_same_class_2",
+   "archunit": "no classes should directly call other methods declared in the same class that are annotated with @ProxyAnnotation",
+   "architecture": [
+    "com.tngtech.archunit.library.ProxyRulesTest$1GenericBaseClass",
+    "com.tngtech.archunit.library.ProxyRulesTest$1SpecificChild"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "callOwnMethodsAnnotatedWith": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.library.ProxyRulesTest$ProxyAnnotation"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.ProxyRulesTest$1GenericBaseClass",
+     "com.tngtech.archunit.library.ProxyRulesTest$1SpecificChild"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "ignores_synthetic_bridge_method_calling_other_method_declared_in_the_same_class_3",
+   "archunit": "no classes should directly call other methods declared in the same class that have name 'selfProxied'",
+   "architecture": [
+    "com.tngtech.archunit.library.ProxyRulesTest$1GenericBaseClass",
+    "com.tngtech.archunit.library.ProxyRulesTest$1SpecificChild"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "callOwnMethods": {
+       "kind": "method",
+       "where": {
+        "haveName": "selfProxied"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.ProxyRulesTest$1GenericBaseClass",
+     "com.tngtech.archunit.library.ProxyRulesTest$1SpecificChild"
+    ],
+    "fail": []
+   }
+  }
+ ]
+}

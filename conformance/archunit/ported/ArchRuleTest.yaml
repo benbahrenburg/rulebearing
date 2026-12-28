@@ -1,0 +1,32 @@
+{
+ "cases": [
+  {
+   "id": "reports_number_of_violations_separately_for_only_cases_0",
+   "archunit": "no classes should access classes that have simple name 'String'",
+   "architecture": [
+    "com.tngtech.archunit.lang.ArchRuleTest$ClassAccessingStringTwoTimes"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "accessAny": {
+       "kind": "type",
+       "where": {
+        "haveName": "String"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.ArchRuleTest$ClassAccessingStringTwoTimes"
+    ]
+   }
+  }
+ ]
+}

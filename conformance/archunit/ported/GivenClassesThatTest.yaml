@@ -1,0 +1,2463 @@
+{
+ "cases": [
+  {
+   "id": "haveSimpleNameStartingWith_0",
+   "archunit": "classes that have simple name starting with 'String' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.lang.StringBuilder",
+    "java.text.AttributedString"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveNameStartingWith": "String"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String",
+     "java.lang.StringBuilder"
+    ]
+   }
+  },
+  {
+   "id": "areTopLevelClasses_predicate_1",
+   "archunit": "classes that are top level classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areTopLevelClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.List",
+     "java.util.Map"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleName_2",
+   "archunit": "classes that have simple name 'List' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveName": "List"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "containAnyStaticInitializersThat_3",
+   "archunit": "classes that contain any static initializers that have full name matching '\\Qcom.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching\\E.*' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$NonMatching"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "containAnyStaticInitializersThat": {
+       "kind": "codeUnit",
+       "where": {
+        "haveFullNameMatching": "^(?:com\\.tngtech\\.archunit\\.lang\\.syntax\\.elements\\.GivenClassesThatTest\\$Data_of_containAnyMembersThat\\$Matching.*)$"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching"
+    ]
+   }
+  },
+  {
+   "id": "areAnnotatedWith_type_4",
+   "archunit": "classes that are annotated with @SomeAnnotation should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveAnyAttributes": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass"
+    ]
+   }
+  },
+  {
+   "id": "areNotAnnotatedWith_type_5",
+   "archunit": "classes that are not annotated with @SomeAnnotation should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveAnyAttributes": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+    ]
+   }
+  },
+  {
+   "id": "areAssignableTo_type_6",
+   "archunit": "classes that are assignable to java.util.Collection should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAssignableTo": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areAssignableTo_type_7",
+   "archunit": "classes that are assignable to java.util.AbstractList should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAssignableTo": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.AbstractList"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.ArrayList"
+    ]
+   }
+  },
+  {
+   "id": "areLocalClasses_predicate_8",
+   "archunit": "classes that are local classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areLocalClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass"
+    ]
+   }
+  },
+  {
+   "id": "areNotTopLevelClasses_predicate_9",
+   "archunit": "classes that are not top level classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotTopLevelClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+     "java.util.Map$Entry"
+    ]
+   }
+  },
+  {
+   "id": "containAnyMembersThat_10",
+   "archunit": "classes that contain any members that have name 'aField' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$NonMatching"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "containAnyMembersThat": {
+       "kind": "member",
+       "where": {
+        "haveName": "aField"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching"
+    ]
+   }
+  },
+  {
+   "id": "areInterfaces_predicate_11",
+   "archunit": "classes that are interfaces should ignored",
+   "architecture": [
+    "java.lang.Integer",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areInterfaces": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.Collection",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areNotPrivate_12",
+   "archunit": "classes that are not private should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotPrivate": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+    ]
+   }
+  },
+  {
+   "id": "doNotImplement_predicate_13",
+   "archunit": "classes that do not implement equal to 'java.util.Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "any": [
+       {
+        "doNotImplementInterface": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "java.util.Collection"
+         }
+        }
+       },
+       {
+        "areInterfaces": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areNotProtected_14",
+   "archunit": "classes that are not protected should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotProtected": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "doNotBelongToAnyOf_15",
+   "archunit": "classes that do not belong to any of [com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses, java.lang.String] should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses$InnerClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses$InnerClass$EvenMoreInnerClass",
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.lang.StringBuilder",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotBelongToAnyOf": {
+       "kind": "type",
+       "where": {
+        "haveFullName": [
+         "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses",
+         "java.lang.String"
+        ]
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.lang.StringBuilder",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areNotLocalClasses_predicate_16",
+   "archunit": "classes that are not local classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotLocalClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+     "java.util.Map",
+     "java.util.Map$Entry"
+    ]
+   }
+  },
+  {
+   "id": "areNotPackagePrivate_17",
+   "archunit": "classes that are not package private should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotPackagePrivate": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+    ]
+   }
+  },
+  {
+   "id": "belongToAnyOf_18",
+   "archunit": "classes that belong to any of [com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses, java.lang.String] should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses$InnerClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses$InnerClass$EvenMoreInnerClass",
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.lang.StringBuilder",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "belongToAnyOf": {
+       "kind": "type",
+       "where": {
+        "haveFullName": [
+         "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses",
+         "java.lang.String"
+        ]
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses$InnerClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ClassWithInnerClasses$InnerClass$EvenMoreInnerClass",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "areAnnotatedWith_predicate_19",
+   "archunit": "classes that are annotated with equal to 'com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveAnyAttributes": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass"
+    ]
+   }
+  },
+  {
+   "id": "areMetaAnnotatedWith_predicate_20",
+   "archunit": "classes that are meta-annotated with equal to 'com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedAnnotation",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areMetaAnnotatedWith": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedAnnotation",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedClass"
+    ]
+   }
+  },
+  {
+   "id": "areNotAssignableFrom_typeName_21",
+   "archunit": "classes that are not assignable from java.util.Collection should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotAssignableFrom": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areInnerClasses_predicate_22",
+   "archunit": "classes that are inner classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areInnerClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass"
+    ]
+   }
+  },
+  {
+   "id": "areNotMetaAnnotatedWith_typeName_23",
+   "archunit": "classes that are not meta-annotated with @SomeAnnotation should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedAnnotation",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotMetaAnnotatedWith": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+    ]
+   }
+  },
+  {
+   "id": "areAnonymousClasses_predicate_24",
+   "archunit": "classes that are anonymous classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAnonymousClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1"
+    ]
+   }
+  },
+  {
+   "id": "implement_typeName_25",
+   "archunit": "classes that implement java.util.Collection should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "all": [
+       {
+        "implementInterface": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "java.util.Collection"
+         }
+        }
+       },
+       {
+        "areNotInterfaces": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.ArrayList"
+    ]
+   }
+  },
+  {
+   "id": "implement_typeName_26",
+   "archunit": "classes that implement java.util.AbstractList should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "all": [
+       {
+        "implementInterface": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "java.util.AbstractList"
+         }
+        }
+       },
+       {
+        "areNotInterfaces": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": []
+   }
+  },
+  {
+   "id": "doNotHaveModifiers_27",
+   "archunit": "classes that do not have modifier PRIVATE should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveModifier": [
+       "private"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+    ]
+   }
+  },
+  {
+   "id": "doNotImplement_type_28",
+   "archunit": "classes that do not implement java.util.Collection should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "any": [
+       {
+        "doNotImplementInterface": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "java.util.Collection"
+         }
+        }
+       },
+       {
+        "areInterfaces": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "haveFullyQualifiedName_29",
+   "archunit": "classes that have fully qualified name 'java.util.List' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveFullName": "java.util.List"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areNotInnerClasses_predicate_30",
+   "archunit": "classes that are not inner classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotInnerClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+     "java.util.List",
+     "java.util.Map",
+     "java.util.Map$Entry"
+    ]
+   }
+  },
+  {
+   "id": "haveModifiers_31",
+   "archunit": "classes that have modifier PRIVATE should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveModifier": [
+       "private"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "areNotMemberClasses_predicate_32",
+   "archunit": "classes that are not member classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotMemberClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+     "java.util.List",
+     "java.util.Map"
+    ]
+   }
+  },
+  {
+   "id": "arePublic_33",
+   "archunit": "classes that are public should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "arePublic": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest"
+    ]
+   }
+  },
+  {
+   "id": "areNotMetaAnnotatedWith_predicate_34",
+   "archunit": "classes that are not meta-annotated with equal to 'com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedAnnotation",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotMetaAnnotatedWith": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+    ]
+   }
+  },
+  {
+   "id": "resideInAPackage_35",
+   "archunit": "classes that reside in a package '..tngtech..' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "java.lang.Iterable",
+    "java.lang.String"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "resideInPackage": [
+       "..tngtech.."
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest"
+    ]
+   }
+  },
+  {
+   "id": "arePrivate_36",
+   "archunit": "classes that are private should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "arePrivate": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "containAnyCodeUnitsThat_37",
+   "archunit": "classes that contain any code units that have name 'aMethod' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$NonMatching"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "containAnyCodeUnitsThat": {
+       "kind": "codeUnit",
+       "where": {
+        "haveName": "aMethod"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching"
+    ]
+   }
+  },
+  {
+   "id": "areNotEnums_predicate_38",
+   "archunit": "classes that are not enums should ignored",
+   "architecture": [
+    "java.lang.Integer",
+    "java.nio.file.StandardCopyOption",
+    "java.nio.file.StandardOpenOption",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotEnums": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Integer",
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "areProtected_39",
+   "archunit": "classes that are protected should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areProtected": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameNotContaining_40",
+   "archunit": "classes that have simple name not containing 'rin' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveNameContaining": "rin"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "containAnyFieldsThat_41",
+   "archunit": "classes that contain any fields that have name 'aField' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$NonMatching"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "containAnyFieldsThat": {
+       "kind": "field",
+       "where": {
+        "haveName": "aField"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching"
+    ]
+   }
+  },
+  {
+   "id": "areNotNestedClasses_predicate_42",
+   "archunit": "classes that are not nested classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotNested": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.List",
+     "java.util.Map"
+    ]
+   }
+  },
+  {
+   "id": "doNotHaveSimpleName_43",
+   "archunit": "classes that do not have simple name 'List' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveName": "List"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "areNotAssignableTo_typeName_44",
+   "archunit": "classes that are not assignable to java.util.Collection should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotAssignableTo": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "resideOutsideOfPackages_45",
+   "archunit": "classes that reside outside of packages ['..tngtech..', 'java.lang.reflect'] should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "java.lang.String",
+    "java.lang.reflect.Constructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotResideInPackage": [
+       "..tngtech..",
+       "java.lang.reflect"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameNotEndingWith_46",
+   "archunit": "classes that have simple name not ending with 'String' should ignored",
+   "architecture": [
+    "java.lang.String",
+    "java.lang.StringBuilder",
+    "java.text.AttributedString"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveNameEndingWith": "String"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.StringBuilder"
+    ]
+   }
+  },
+  {
+   "id": "resideInAnyPackage_47",
+   "archunit": "classes that reside in any package ['..tngtech..', 'java.lang.reflect'] should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "java.lang.String",
+    "java.lang.reflect.Constructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "resideInPackage": [
+       "..tngtech..",
+       "java.lang.reflect"
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+     "java.lang.reflect.Constructor"
+    ]
+   }
+  },
+  {
+   "id": "containAnyMethodsThat_48",
+   "archunit": "classes that contain any methods that have name 'aMethod' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$NonMatching"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "containAnyMethodsThat": {
+       "kind": "method",
+       "where": {
+        "haveName": "aMethod"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching"
+    ]
+   }
+  },
+  {
+   "id": "resideOutsideOfPackage_49",
+   "archunit": "classes that reside outside of package '..tngtech..' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "java.lang.Iterable",
+    "java.lang.String"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotResideInPackage": [
+       "..tngtech.."
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "areMetaAnnotatedWith_typeName_50",
+   "archunit": "classes that are meta-annotated with @SomeAnnotation should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedAnnotation",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areMetaAnnotatedWith": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedAnnotation",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$MetaAnnotatedClass"
+    ]
+   }
+  },
+  {
+   "id": "arePackagePrivate_51",
+   "archunit": "classes that are package private should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "arePackagePrivate": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass"
+    ]
+   }
+  },
+  {
+   "id": "areAssignableFrom_typeName_52",
+   "archunit": "classes that are assignable from java.util.Collection should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAssignableFrom": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "or_conjunction_53",
+   "archunit": "classes that have simple name 'List' or have simple name 'String' or have simple name 'Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "any": [
+       {
+        "any": [
+         {
+          "haveName": "List"
+         },
+         {
+          "haveName": "String"
+         }
+        ]
+       },
+       {
+        "haveName": "Collection"
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String",
+     "java.util.Collection",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "containAnyConstructorsThat_54",
+   "archunit": "classes that contain any constructors that have full name matching '.*\\Qjava.lang.Object\\E.*' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$NonMatching"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "containAnyConstructorsThat": {
+       "kind": "method",
+       "where": {
+        "haveFullNameMatching": "^(?:.*java\\.lang\\.Object.*)$"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$Data_of_containAnyMembersThat$Matching"
+    ]
+   }
+  },
+  {
+   "id": "areEnums_predicate_55",
+   "archunit": "classes that are enums should ignored",
+   "architecture": [
+    "java.lang.Integer",
+    "java.nio.file.StandardCopyOption",
+    "java.nio.file.StandardOpenOption",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areEnums": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.nio.file.StandardCopyOption",
+     "java.nio.file.StandardOpenOption"
+    ]
+   }
+  },
+  {
+   "id": "areAssignableFrom_predicate_56",
+   "archunit": "classes that are assignable from equal to 'java.util.Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAssignableFrom": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameContaining_57",
+   "archunit": "classes that have simple name containing 'rin' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveNameContaining": "rin"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "areAssignableTo_predicate_58",
+   "archunit": "classes that are assignable to equal to 'java.util.Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAssignableTo": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areAssignableTo_predicate_59",
+   "archunit": "classes that are assignable to equal to 'java.util.AbstractList' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAssignableTo": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.AbstractList"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.ArrayList"
+    ]
+   }
+  },
+  {
+   "id": "haveNameMatching_60",
+   "archunit": "classes that have name matching '.*List' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveFullNameMatching": "^(?:.*List)$"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "areAnnotations_predicate_61",
+   "archunit": "classes that are annotations should ignored",
+   "architecture": [
+    "java.lang.Deprecated",
+    "java.lang.Integer",
+    "java.lang.SafeVarargs",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areAnnotations": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Deprecated",
+     "java.lang.SafeVarargs"
+    ]
+   }
+  },
+  {
+   "id": "areNotAnnotations_predicate_62",
+   "archunit": "classes that are not annotations should ignored",
+   "architecture": [
+    "java.lang.Deprecated",
+    "java.lang.Integer",
+    "java.lang.SafeVarargs",
+    "java.util.Collection"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotAnnotations": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Integer",
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "and_conjunction_63",
+   "archunit": "classes that have name matching '.*\\..*i.*' and have name matching '.*\\..*(s|S).*' and have name matching '.*\\..*n.*' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "all": [
+       {
+        "all": [
+         {
+          "haveFullNameMatching": "^(?:.*\\..*i.*)$"
+         },
+         {
+          "haveFullNameMatching": "^(?:.*\\..*(s|S).*)$"
+         }
+        ]
+       },
+       {
+        "haveFullNameMatching": "^(?:.*\\..*n.*)$"
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "areMemberClasses_predicate_64",
+   "archunit": "classes that are member classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areMemberClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+     "java.util.Map$Entry"
+    ]
+   }
+  },
+  {
+   "id": "areNotInterfaces_predicate_65",
+   "archunit": "classes that are not interfaces should ignored",
+   "architecture": [
+    "java.lang.Integer",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotInterfaces": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Integer",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "areNotAnnotatedWith_predicate_66",
+   "archunit": "classes that are not annotated with equal to 'com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation' should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$AnnotatedClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveAnyAttributes": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SomeAnnotation"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$SimpleClass"
+    ]
+   }
+  },
+  {
+   "id": "conjunctions_aggregate_in_sequence_without_special_precedence_67",
+   "archunit": "classes that have simple name 'List' or have simple name 'String' and have simple name 'Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "all": [
+       {
+        "any": [
+         {
+          "haveName": "List"
+         },
+         {
+          "haveName": "String"
+         }
+        ]
+       },
+       {
+        "haveName": "Collection"
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": []
+   }
+  },
+  {
+   "id": "conjunctions_aggregate_in_sequence_without_special_precedence_68",
+   "archunit": "classes that have simple name 'List' and have simple name 'String' or have simple name 'Collection' or have simple name 'Iterable' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "any": [
+       {
+        "any": [
+         {
+          "all": [
+           {
+            "haveName": "List"
+           },
+           {
+            "haveName": "String"
+           }
+          ]
+         },
+         {
+          "haveName": "Collection"
+         }
+        ]
+       },
+       {
+        "haveName": "Iterable"
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.util.Collection"
+    ]
+   }
+  },
+  {
+   "id": "haveNameNotMatching_69",
+   "archunit": "classes that have name not matching '.*List' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveFullNameMatching": "^(?:.*List)$"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameEndingWith_70",
+   "archunit": "classes that have simple name ending with 'String' should ignored",
+   "architecture": [
+    "java.lang.String",
+    "java.lang.StringBuilder",
+    "java.text.AttributedString"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "haveNameEndingWith": "String"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String",
+     "java.text.AttributedString"
+    ]
+   }
+  },
+  {
+   "id": "areNotAssignableTo_predicate_71",
+   "archunit": "classes that are not assignable to equal to 'java.util.Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotAssignableTo": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "areNotAssignableFrom_predicate_72",
+   "archunit": "classes that are not assignable from equal to 'java.util.Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.Collection",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotAssignableFrom": {
+       "kind": "type",
+       "where": {
+        "haveFullName": "java.util.Collection"
+       }
+      }
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.String",
+     "java.util.List"
+    ]
+   }
+  },
+  {
+   "id": "implement_predicate_73",
+   "archunit": "classes that implement equal to 'java.util.Collection' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "all": [
+       {
+        "implementInterface": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "java.util.Collection"
+         }
+        }
+       },
+       {
+        "areNotInterfaces": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.util.ArrayList"
+    ]
+   }
+  },
+  {
+   "id": "implement_predicate_74",
+   "archunit": "classes that implement equal to 'java.util.AbstractList' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "all": [
+       {
+        "implementInterface": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "java.util.AbstractList"
+         }
+        }
+       },
+       {
+        "areNotInterfaces": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": []
+   }
+  },
+  {
+   "id": "areNotPublic_75",
+   "archunit": "classes that are not public should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotPublic": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PackagePrivateClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$PrivateClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$ProtectedClass"
+    ]
+   }
+  },
+  {
+   "id": "doNotHaveFullyQualifiedName_76",
+   "archunit": "classes that do not have fully qualified name 'java.util.List' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveFullName": "java.util.List"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.lang.String"
+    ]
+   }
+  },
+  {
+   "id": "implement_type_77",
+   "archunit": "classes that implement java.util.Set should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.util.ArrayList",
+    "java.util.List"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "all": [
+       {
+        "implementInterface": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "java.util.Set"
+         }
+        }
+       },
+       {
+        "areNotInterfaces": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": []
+   }
+  },
+  {
+   "id": "areNestedClasses_predicate_78",
+   "archunit": "classes that are nested classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+    "java.util.List",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNested": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$InnerMemberClass",
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$StaticNestedClass",
+     "java.util.Map$Entry"
+    ]
+   }
+  },
+  {
+   "id": "areNotAnonymousClasses_predicate_79",
+   "archunit": "classes that are not anonymous classes should ignored",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1",
+    "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+    "java.util.Map",
+    "java.util.Map$Entry"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "areNotAnonymousClasses": true
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenClassesThatTest$NestedClassWithSomeMoreClasses$1LocalClass",
+     "java.util.Map",
+     "java.util.Map$Entry"
+    ]
+   }
+  },
+  {
+   "id": "haveSimpleNameNotStartingWith_80",
+   "archunit": "classes that have simple name not starting with 'String' should ignored",
+   "architecture": [
+    "java.lang.Iterable",
+    "java.lang.String",
+    "java.lang.StringBuilder",
+    "java.text.AttributedString"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type",
+     "where": {
+      "doNotHaveNameStartingWith": "String"
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "java.lang.Iterable",
+     "java.text.AttributedString"
+    ]
+   }
+  }
+ ]
+}

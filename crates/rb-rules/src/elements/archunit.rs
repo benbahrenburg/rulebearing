@@ -65,6 +65,17 @@ fn access_keys<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> Vec<&'a str> {
         .collect()
 }
 
+/// The declared methods of its own that `object` calls, constructors left out.
+fn own_calls<'a>(e: &Evaluator<'_, 'a>, object: &Object<'a>) -> impl Iterator<Item = &'a str> {
+    accesses_by(e, object)
+        .filter(|one| {
+            one.how == How::Call
+                && one.owner == one.origin
+                && !matches!(super::uses::simple_name(one.to), "<init>" | ".ctor")
+        })
+        .map(|one| one.declared)
+}
+
 /// The accesses an object contains.
 pub(super) fn accesses_by<'r, 'a>(
     e: &Evaluator<'r, 'a>,
@@ -478,18 +489,18 @@ pub(super) fn test<'a>(
         }
         Concept::CallOwnMethodsAnnotatedWith => {
             let annotations = keys()?;
-            accesses_by(e, object).any(|one| {
-                one.how == How::Call
-                    && one.owner == one.origin
-                    && super::uses::simple_name(one.to) != "<init>"
-                    && super::uses::simple_name(one.to) != ".ctor"
-                    && e.architecture()
-                        .attributes_of
-                        .get(one.declared)
-                        .into_iter()
-                        .flatten()
-                        .any(|a| annotations.contains(&a.attribute_type))
+            own_calls(e, object).any(|declared| {
+                e.architecture()
+                    .attributes_of
+                    .get(declared)
+                    .into_iter()
+                    .flatten()
+                    .any(|a| annotations.contains(&a.attribute_type))
             })
+        }
+        Concept::CallOwnMethods => {
+            let wanted = keys()?;
+            own_calls(e, object).any(|declared| wanted.contains(declared))
         }
         Concept::AccessedBy => {
             let users = keys()?;

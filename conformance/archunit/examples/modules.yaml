@@ -1,0 +1,56 @@
+# ArchUnit 1.5.1's own example rules (archunit-example/example-plain) over every example package (ModulesTest),
+# as rules of this repository. Each rule has the name of the upstream test method; expected.json
+# holds what ArchUnit finds with it, and crates/rb-cli/tests/gate3_examples.rs compares.
+# Plan: docs/plans/pending/0006-java-archunit.md, Step 7.
+languages:
+  java:
+    classes: [api/classes, layers/classes, cycles/classes, onion/classes, shopping/classes]
+    sourceRoots: [api/src, layers/src, cycles/src, onion/src, shopping/src]
+    mavenRepository: none
+    gradleCache: none
+rules:
+  slices:
+    - name: modules_should_respect_their_declared_dependencies__use_package_API
+      matching: ..shopping.(*)..
+      should:
+        respectAllowedDependencies:
+          catalog: [product]
+          customer: [address]
+          importer: [catalog, xml]
+          order: [customer, product]
+      considering: { packages: [..example..] }
+      ignoreDependency:
+        - { to: '\.example\.(AppModule|ModuleApi)$' }
+    - name: modules_should_respect_their_declared_dependencies__use_annotation_API
+      definedBy: { annotation: com.tngtech.archunit.example.AppModule }
+      should: { respectAllowedDependencies: { fromAnnotation: allowedDependencies } }
+      considering: { packages: [..example..] }
+      ignoreDependency:
+        - { to: '\.example\.(AppModule|ModuleApi)$' }
+    # The two APIs upstream shows for modules that are derived in Java; the modules are the same.
+    - name: modules_should_respect_their_declared_dependencies__use_root_class_API
+      definedBy: { annotation: com.tngtech.archunit.example.AppModule }
+      should: { respectAllowedDependencies: { fromAnnotation: allowedDependencies } }
+      considering: { packages: [..example..] }
+      ignoreDependency:
+        - { to: '\.example\.(AppModule|ModuleApi)$' }
+    - name: modules_should_respect_their_declared_dependencies__use_generic_API
+      definedBy: { annotation: com.tngtech.archunit.example.AppModule }
+      should: { respectAllowedDependencies: { fromAnnotation: allowedDependencies } }
+      considering: { packages: [..example..] }
+      ignoreDependency:
+        - { to: '\.example\.(AppModule|ModuleApi)$' }
+    - name: modules_should_respect_their_declared_dependencies_and_exposed_packages
+      definedBy: { annotation: com.tngtech.archunit.example.AppModule }
+      should:
+        - respectAllowedDependencies: { fromAnnotation: allowedDependencies }
+        - onlyDependThrough: { annotation: com.tngtech.archunit.example.AppModule, packages: exposedPackages }
+      considering: { packages: [..example..] }
+      ignoreDependency:
+        - { to: '\.example\.(AppModule|ModuleApi)$' }
+    - name: modules_should_only_depend_on_each_other_through_module_API
+      definedBy: { annotation: com.tngtech.archunit.example.AppModule }
+      should: { onlyDependThrough: { kind: type, where: { haveAnyAttributes: [com.tngtech.archunit.example.ModuleApi] } } }
+    - name: modules_should_be_free_of_cycles
+      definedBy: { annotation: com.tngtech.archunit.example.AppModule }
+      should: beFreeOfCycles

@@ -484,6 +484,32 @@ fn packages_and_jars_say_what_is_analysed() -> Test {
     Ok(())
 }
 
+/// Until Java 11 a class reaches another's private constructor through one javac adds, with a
+/// parameter of a type no source declares. The graph names the constructor somebody wrote.
+#[test]
+fn a_private_constructor_is_called_and_not_the_one_the_compiler_adds() -> Test {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance/archunit/fixtures");
+    let options: JavaOptions = serde_json::from_str(
+        r#"{"classes": ["classes/com/tngtech/archunit/lang"], "sourceRoots": ["src"]}"#,
+    )?;
+    let extraction = JavaExtractor.extract(&[root], &options)?;
+    let test = "com.tngtech.archunit.lang.EvaluationResultTest";
+    let callers: Vec<&str> = code(&extraction)?
+        .calls
+        .iter()
+        .filter(|c| c.to.starts_with(&format!("{test}$WrongSupertype.<init>")))
+        .map(|c| {
+            assert_eq!(c.to, format!("{test}$WrongSupertype.<init>()"));
+            c.from.as_str()
+        })
+        .collect();
+    assert!(
+        callers.contains(&format!("{test}$CorrectType.<init>(java.lang.String)").as_str()),
+        "{callers:?}"
+    );
+    Ok(())
+}
+
 /// Until Java 11 a nested class reaches its outer class's private field through a method that
 /// javac adds, and since then directly; the graph says the same for both.
 #[test]

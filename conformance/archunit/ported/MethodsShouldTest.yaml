@@ -1,0 +1,194 @@
+{
+ "cases": [
+  {
+   "id": "property_predicates_0",
+   "archunit": "methods should be final",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "haveModifier": [
+      "final"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodB(boolean)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodC(char)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodD()"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_1",
+   "archunit": "methods should not be final",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notHaveModifier": [
+      "final"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodC(char)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodD()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodB(boolean)"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_2",
+   "archunit": "methods should be static",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "beStatic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodB(boolean)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodD()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodC(char)"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_3",
+   "archunit": "methods should not be static",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notBeStatic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodC(char)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodB(boolean)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodD()"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_4",
+   "archunit": "methods should not be final and should not be static",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "all": [
+      {
+       "notHaveModifier": [
+        "final"
+       ]
+      },
+      {
+       "notBeStatic": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodC(char)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodB(boolean)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodD()"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_5",
+   "archunit": "methods should not be final or should not be static",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "any": [
+      {
+       "notHaveModifier": [
+        "final"
+       ]
+      },
+      {
+       "notBeStatic": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodC(char)",
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodD()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MethodsShouldTest$ClassWithVariousMembers.methodB(boolean)"
+    ]
+   }
+  }
+ ]
+}
