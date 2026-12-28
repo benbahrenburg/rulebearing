@@ -2,7 +2,7 @@
 
 No import cycles. A cycle closed only through a type-only import does not count, because it disappears when TypeScript is compiled.
 
-- Plan: [plan 0005, Step 1](../../../docs/plans/pending/0005-guard-catalogue.md#step-1-fixture-layout-the-runner-and-the-first-recipe-5a)
+- Plan: [plan 0005, Step 1](../../../docs/plans/implemented/0005-guard-catalogue.md#step-1-fixture-layout-the-runner-and-the-first-recipe-5a)
 - Source: the guard cookbook's cycles recipe ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html)), corrected as below
 - Requirement: [FR-RULE-01](../../../docs/prd.md#fr-rule-01)
 

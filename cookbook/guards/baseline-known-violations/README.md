@@ -2,7 +2,7 @@
 
 Accept today's findings, each with a deadline. Both entry shapes are here: a stable `id` with `expires` and `owner`, and dependency-cruiser's own shape.
 
-- Plan: [plan 0005, Step 4](../../../docs/plans/pending/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
+- Plan: [plan 0005, Step 4](../../../docs/plans/implemented/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
 - Source: the guard cookbook's budgets and exceptions section ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-RULE-09](../../../docs/prd.md#fr-rule-09)
 - Decisions: [ADR-0015](../../../docs/adr/0015-stable-violation-id.md), [ADR-0030](../../../docs/adr/0030-the-reporter-decides-the-error-count-exit.md), [ADR-0031](../../../docs/adr/0031-a-saved-result-carries-what-the-exit-code-counts.md)

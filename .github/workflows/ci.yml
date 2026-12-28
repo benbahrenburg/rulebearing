@@ -566,7 +566,7 @@ jobs:
 
   # The guard catalogue: each recipe under cookbook/guards/ run with the public commands a user
   # runs, its violations byte-compared with the fixture's expected.json
-  # (docs/plans/pending/0005-guard-catalogue.md, Step 1).
+  # (docs/plans/implemented/0005-guard-catalogue.md, Step 1).
   guards:
     name: guards
     runs-on: ubuntu-latest

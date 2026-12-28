@@ -2,7 +2,7 @@
 
 The same excuse for a rule that lives in an extended dependency-cruiser file, which cannot carry the key, because dependency-cruiser's schema refuses it on a rule.
 
-- Plan: [plan 0005, Step 4](../../../docs/plans/pending/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
+- Plan: [plan 0005, Step 4](../../../docs/plans/implemented/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
 - Source: the guard cookbook's budgets and exceptions section ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-CFG-07](../../../docs/prd.md#fr-cfg-07)
 - Decisions: [ADR-0005](../../../docs/adr/0005-native-config-superset-and-compat.md), [ADR-0007](../../../docs/adr/0007-vacuous-rules-fail-by-default.md), [ADR-0032](../../../docs/adr/0032-liveness-follows-the-configuration-format.md)

@@ -1,7 +1,7 @@
 //! The `guards-doc` check: every YAML block in `docs/guards.md` is a byte copy of its fixture.
 //!
-//! - Plan: [plan 0005, Step 5](../../docs/plans/pending/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)
-//! - Contract: [plan 0005 § 1.5](../../docs/plans/pending/0005-guard-catalogue.md#15-interfaces-and-contracts-frozen-by-this-plan)
+//! - Plan: [plan 0005, Step 5](../../docs/plans/implemented/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)
+//! - Contract: [plan 0005 § 1.5](../../docs/plans/implemented/0005-guard-catalogue.md#15-interfaces-and-contracts-frozen-by-this-plan)
 //! - Decisions: [ADR-0023](../../docs/adr/0023-documentation-link-and-lint-gates.md),
 //!   [ADR-0024](../../docs/adr/0024-test-quality-gates.md)
 //! - Requirement: [NFR-DOC-01](../../docs/prd.md#nfr-doc-01)

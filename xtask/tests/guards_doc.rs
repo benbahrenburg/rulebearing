@@ -1,6 +1,6 @@
 //! The `guards-doc` check over whole trees: the fixtures under `tests/guards_doc/`.
 //!
-//! - Plan: [plan 0005, Step 5](../../docs/plans/pending/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)
+//! - Plan: [plan 0005, Step 5](../../docs/plans/implemented/0005-guard-catalogue.md#step-5-the-guards-doc-check-in-xtask-5b)
 //! - Requirement: [NFR-DOC-01](../../docs/prd.md#nfr-doc-01)
 //!
 //! Each folder is a small repository root: a page at `docs/guards.md` and one fixture at

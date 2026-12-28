@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (2026-12-27, by the decision rule plan 0005 § 1.6 fixed in advance; the owner asked for the plan to be implemented in full)
 - **Date:** 2026-12-27
-- **Derives from:** [ADR-0005](0005-native-config-superset-and-compat.md); [ADR-0007](0007-vacuous-rules-fail-by-default.md); [plan 0005 § 1.6](../plans/pending/0005-guard-catalogue.md#16-decisions-applied-and-decisions-to-make)
+- **Derives from:** [ADR-0005](0005-native-config-superset-and-compat.md); [ADR-0007](0007-vacuous-rules-fail-by-default.md); [plan 0005 § 1.6](../plans/implemented/0005-guard-catalogue.md#16-decisions-applied-and-decisions-to-make)
 - **Constrains:** `presets/rulebearing/quality.yaml`, `crates/rb-config/src/extends.rs`, `conformance/dependency-cruiser/scripts/run-layer-5.sh`
 - **Requirements:** [FR-CFG-06](../prd.md#fr-cfg-06), [FR-REACH-04](../prd.md#fr-reach-04)
 

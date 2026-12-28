@@ -2,7 +2,7 @@
 
 Features do not import each other, and neither do apps. The shorthand covers the features. The longhand covers the apps, because it needs an exception list.
 
-- Plan: [plan 0005, Step 3](../../../docs/plans/pending/0005-guard-catalogue.md#step-3-the-convention-recipes-5a)
+- Plan: [plan 0005, Step 3](../../../docs/plans/implemented/0005-guard-catalogue.md#step-3-the-convention-recipes-5a)
 - Source: the guard cookbook ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-RULE-07](../../../docs/prd.md#fr-rule-07)
 
