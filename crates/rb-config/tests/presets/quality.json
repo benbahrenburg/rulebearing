@@ -1,0 +1,61 @@
+{
+  "forbidden": [
+    {
+      "comment": "Two folders that import each other cannot be moved, tested or owned apart, even when no file is in a cycle. adr:0086",
+      "examples": {
+        "allowed": [
+          "src/orders/api.ts -> src/users/names.ts"
+        ]
+      },
+      "fix": "Move the file that closes the folder cycle into the folder it belongs to, or move what both folders need into a third.",
+      "from": {
+        "pathNot": "(^|/)node_modules(/|$)"
+      },
+      "name": "no-folder-cycles",
+      "scope": "folder",
+      "severity": "warn",
+      "to": {
+        "circular": true
+      }
+    },
+    {
+      "comment": "A change to a module that more than 40 others import can break any of them. adr:0086",
+      "examples": {
+        "allowed": [
+          "src/orders/api.ts -> src/users/names.ts"
+        ]
+      },
+      "fix": "Split the module by the concerns its importers use, so each importer depends on one of them. If it is meant to be shared this widely, redeclare the rule with its path in module.pathNot.",
+      "from": {},
+      "module": {
+        "numberOfDependentsMoreThan": 40,
+        "path": "\\.([cm]?[jt]sx?|vue|svelte|cs|py)$",
+        "pathNot": "(^|/)node_modules/|(^|/)(index\\.[cm]?[jt]sx?|__init__\\.py)$"
+      },
+      "name": "no-hub-modules",
+      "severity": "warn"
+    },
+    {
+      "comment": "A copyleft licence on a shipped package can bind the product that ships it. adr:0086",
+      "examples": {
+        "allowed": [
+          "src/orders/api.ts -> src/users/names.ts"
+        ]
+      },
+      "fix": "Replace the package with one under a permissive licence, move it to devDependencies if it never ships, or have whoever owns licensing agree to it and redeclare the rule with that package in to.pathNot.",
+      "from": {
+        "pathNot": "(^|/)node_modules/"
+      },
+      "name": "no-copyleft-dependencies",
+      "severity": "error",
+      "to": {
+        "dependencyTypesNot": [
+          "npm-dev"
+        ],
+        "license": "GPL|SSPL",
+        "licenseNot": "(MIT|ISC|BSD|Apache-2\\.0).* OR | OR .*(MIT|ISC|BSD|Apache-2\\.0)"
+      }
+    }
+  ],
+  "options": {}
+}

@@ -21,8 +21,8 @@ use serde_json::{Map, Value};
 
 use crate::ConfigError;
 
-/// Rulebearing's own presets, `rulebearing:<name>`: the language defaults and their composition
-/// (`presets/rulebearing/`), then the framework presets (`presets/frameworks/`).
+/// Rulebearing's own presets, `rulebearing:<name>`: the language defaults, their composition
+/// and the opt-in quality guards (`presets/rulebearing/`), then the framework presets (`presets/frameworks/`).
 pub const NATIVE_PRESETS: &[(&str, &str)] = &[
     (
         "recommended",
@@ -39,6 +39,10 @@ pub const NATIVE_PRESETS: &[(&str, &str)] = &[
     (
         "python",
         include_str!("../../../presets/rulebearing/python.yaml"),
+    ),
+    (
+        "quality",
+        include_str!("../../../presets/rulebearing/quality.yaml"),
     ),
     (
         "nextjs",
@@ -551,7 +555,14 @@ mod tests {
             assert!(matches!(target, Target::NativePreset(n, _) if n == *name));
             assert!(is_framework_preset(name));
         }
-        for language in ["recommended", "typescript", "dotnet", "python", "nope"] {
+        for language in [
+            "recommended",
+            "typescript",
+            "dotnet",
+            "python",
+            "quality",
+            "nope",
+        ] {
             assert!(!is_framework_preset(language), "{language}");
         }
         assert!(resolve("rulebearing:nope", here).is_err());
@@ -560,8 +571,7 @@ mod tests {
             .map(|e| e.to_string())
             .unwrap_or_default();
         assert!(
-            listed
-                .contains("rulebearing:python, rulebearing:nextjs, rulebearing:clean-architecture"),
+            listed.contains("rulebearing:python, rulebearing:quality, rulebearing:nextjs"),
             "{listed}"
         );
         assert!(resolve("dependency-cruiser/configs/nope", here).is_err());

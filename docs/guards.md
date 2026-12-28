@@ -105,7 +105,7 @@ Every family shares the same metadata. This is the rule from [`no-circular`](../
 
 ## Code quality guards
 
-Facts about the graph itself.
+Facts about the graph itself. `rulebearing:recommended` already has a rule for cycles, dead modules and unresolved imports. Three more need no path of yours, and `extends: [rulebearing:recommended, rulebearing:quality]` turns them on: folder cycles, hub modules and copyleft licences ([ADR-0086](adr/0086-rulebearing-quality-is-an-opt-in-preset.md)). The rest name your folders, so copy them and set the paths.
 
 ### No cycles, and type-only edges do not count
 

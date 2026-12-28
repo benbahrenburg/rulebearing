@@ -1,0 +1,44 @@
+# rulebearing:quality. Original to Rulebearing. Three guards on code quality that hold for any
+# layout, off by default: nothing extends this preset unless a configuration names it, and it goes
+# after the language presets. Every rule selects every module of the repository's own on its `from`
+# side, so none is vacuous on a repository that has files; packages under node_modules/ are left
+# out, because a cycle inside a dependency is not the repository's to fix.
+#
+# The guards that need to know a repository's layout (which files are tests, which folders ship,
+# which packages are the stable ones) are recipes to copy instead: docs/guards.md. The measurements
+# behind the split are in cookbook/guards/PRESET-DECISION.md.
+# Decision: docs/adr/0086-rulebearing-quality-is-an-opt-in-preset.md. Requirement: FR-CFG-06.
+rules:
+  dependencies:
+    forbidden:
+      - name: no-folder-cycles
+        comment: "Two folders that import each other cannot be moved, tested or owned apart, even when no file is in a cycle. adr:0086"
+        fix: "Move the file that closes the folder cycle into the folder it belongs to, or move what both folders need into a third."
+        severity: warn
+        scope: folder
+        from: { pathNot: "(^|/)node_modules(/|$)" }
+        to: { circular: true }
+        examples:
+          allowed: ["src/orders/api.ts -> src/users/names.ts"]
+      - name: no-hub-modules
+        comment: "A change to a module that more than 40 others import can break any of them. adr:0086"
+        fix: "Split the module by the concerns its importers use, so each importer depends on one of them. If it is meant to be shared this widely, redeclare the rule with its path in module.pathNot."
+        severity: warn
+        from: {}
+        module:
+          path: "\\.([cm]?[jt]sx?|vue|svelte|cs|py)$"
+          pathNot: "(^|/)node_modules/|(^|/)(index\\.[cm]?[jt]sx?|__init__\\.py)$"
+          numberOfDependentsMoreThan: 40
+        examples:
+          allowed: ["src/orders/api.ts -> src/users/names.ts"]
+      - name: no-copyleft-dependencies
+        comment: "A copyleft licence on a shipped package can bind the product that ships it. adr:0086"
+        fix: "Replace the package with one under a permissive licence, move it to devDependencies if it never ships, or have whoever owns licensing agree to it and redeclare the rule with that package in to.pathNot."
+        severity: error
+        from: { pathNot: "(^|/)node_modules/" }
+        to:
+          license: "GPL|SSPL"
+          licenseNot: "(MIT|ISC|BSD|Apache-2\\.0).* OR | OR .*(MIT|ISC|BSD|Apache-2\\.0)"
+          dependencyTypesNot: [npm-dev]
+        examples:
+          allowed: ["src/orders/api.ts -> src/users/names.ts"]

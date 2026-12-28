@@ -368,7 +368,7 @@ rulebearing/
 ├── conformance/ dependency-cruiser/  archunitnet/  excluded.json
 ├── testbeds/    manifest.yaml
 ├── schema/      v1.json (generated)
-├── presets/     recommended, typescript, dotnet, python, framework presets
+├── presets/     recommended, quality, typescript, dotnet, python, framework presets
 ├── docs/
 │   ├── architecture.md  prd.md
 │   ├── adr/             NNNN-*.md
