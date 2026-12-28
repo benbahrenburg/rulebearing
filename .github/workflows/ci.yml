@@ -590,6 +590,8 @@ jobs:
             ./target/release/rulebearing test --config "$preset" --require-comment-token
           done
           ./target/release/rulebearing test --config presets/rulebearing/recommended.yaml
+          # Not in the library, but bundled in the binary (docs/adr/0086).
+          ./target/release/rulebearing test --config presets/rulebearing/quality.yaml --require-comment-token
 
   # The playground's wasm module (plan 0004, Step 2): rb-wasm built for wasm32-unknown-unknown,
   # bound for Node with wasm-bindgen, and run against every guard fixture's CLI output; the size
