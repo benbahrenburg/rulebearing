@@ -26,9 +26,9 @@
 
 ## Purpose and scope
 
-Rulebearing is one open-source command-line tool and one rule language that does what dependency-cruiser does for TypeScript and JavaScript, what ArchUnitNET does for .NET, and what import-linter does for Python, over a single graph. A repository with more than one language keeps one set of architecture rules, one gate, and one answer to "may this file import that one" ([design § Why](artifacts/design.md#why)).
+Rulebearing is one open-source command-line tool and one rule language that does what dependency-cruiser does for TypeScript and JavaScript, what ArchUnitNET does for .NET, what import-linter does for Python, and (from plan 0006) what ArchUnit does for Java, over a single graph. A repository with more than one language keeps one set of architecture rules, one gate, and one answer to "may this file import that one" ([design § Why](artifacts/design.md#why)).
 
-In scope: the binary, its three extractors, the graph document, the rule engine, every reporter, the subcommands, the npm, NuGet and pip wrappers, the test-runner adapters, the ESLint plugin, the Roslyn analyzer, the MCP and LSP servers, and the conformance harness. Out of scope: any cross-language edge the languages do not declare ([ADR-0014](adr/0014-no-invented-cross-language-edges.md)), and arbitrary-code predicates, which stay in ArchUnitNET.
+In scope: the binary, its four extractors, the graph document, the rule engine, every reporter, the subcommands, the npm, NuGet and pip wrappers, the test-runner adapters, the ESLint plugin, the Roslyn analyzer, the MCP and LSP servers, and the conformance harness. Out of scope: any cross-language edge the languages do not declare ([ADR-0014](adr/0014-no-invented-cross-language-edges.md)), and arbitrary-code predicates, which stay in ArchUnitNET.
 
 ## Architectural drivers
 
@@ -38,7 +38,7 @@ In scope: the binary, its three extractors, the graph document, the rule engine,
 | **Drop-in for a heavy dependency-cruiser user.** The config file, the JSON field names, `fmt`, the `err` reporter and the exit code must be identical on day one. | [design § What a heavy dependency-cruiser user needs](artifacts/design.md#what-a-heavy-dependency-cruiser-user-needs) | Both config formats load into one model ([ADR-0005](adr/0005-native-config-superset-and-compat.md)); JavaScript configs run in an embedded sandbox ([ADR-0006](adr/0006-embedded-quickjs-config-evaluator.md)). |
 | **The graph is a first-class artefact.** Other guards read it. | [design § The run and its consumers](artifacts/design.md#the-run-and-its-consumers) | One extraction feeds the gate, every ratchet, the MCP server and `fmt`. |
 | **Liveness is checked.** A rule matching nothing fails. | [design § Why](artifacts/design.md#why) | Vacuous rules exit 2 by default in a native configuration and warn in a dependency-cruiser one ([ADR-0007](adr/0007-vacuous-rules-fail-by-default.md), [ADR-0032](adr/0032-liveness-follows-the-configuration-format.md)). |
-| **One binary, no runtime.** Must run in a TypeScript, a .NET and a Python pipeline. | [design § Language decision](artifacts/design.md#language-decision) | Rust, thin wrappers ([ADR-0002](adr/0002-rust-as-implementation-language.md), [ADR-0020](adr/0020-single-name-across-registries.md)). |
+| **One binary, no runtime.** Must run in a TypeScript, a .NET, a Python and a Java pipeline. | [design § Language decision](artifacts/design.md#language-decision) | Rust, thin wrappers ([ADR-0002](adr/0002-rust-as-implementation-language.md), [ADR-0020](adr/0020-single-name-across-registries.md)). |
 | **Agent-shaped.** Line-precise findings, `fix` text, a token-budgeted reporter, sub-two-second affected runs. | [design § Rules an agent can implement and follow](artifacts/design.md#rules-an-agent-can-implement-and-follow) | Stable ids and line/column on every edge ([ADR-0015](adr/0015-stable-violation-id.md)); the CLI is the primary agent surface ([ADR-0021](adr/0021-agent-surface-cli-first.md)). |
 | **One maintainer.** | [design § What Rust does not solve](artifacts/design.md#what-rust-does-not-solve) | The suites are the reviewer; the crate layout keeps each piece recognisable to a specialist in its language ([ADR-0010](adr/0010-crate-layout-and-extractor-boundary.md)); 70% coverage is a floor ([ADR-0018](adr/0018-test-coverage-threshold.md)). |
 
@@ -88,7 +88,7 @@ flowchart LR
   F --> R
 ```
 
-1. **Discover** walks from `baseDir` without building anything. TypeScript: `package.json` workspaces, the `tsconfig.json` chain, `.babelrc.json`, `webpack.config.js`. .NET: `.sln` or `.slnx`, every `.csproj`, `Directory.Build.props`, `Directory.Packages.props`, yielding project nodes and `ProjectReference` / `PackageReference` edges. Python: `pyproject.toml`, source roots, package layout. Discovery alone supports project-level rules and is fast enough for a pre-commit hook.
+1. **Discover** walks from `baseDir` without building anything. TypeScript: `package.json` workspaces, the `tsconfig.json` chain, `.babelrc.json`, `webpack.config.js`. .NET: `.sln` or `.slnx`, every `.csproj`, `Directory.Build.props`, `Directory.Packages.props`, yielding project nodes and `ProjectReference` / `PackageReference` edges. Python: `pyproject.toml`, source roots, package layout. Java: the `pom.xml` reactor, the `include` lines of `settings.gradle(.kts)`, and the compiled class directories. Discovery alone supports project-level rules and is fast enough for a pre-commit hook.
 2. **Extract** fills both layers per language (see [Extractors](#extractors)).
 3. **Build the graph document** (see [The graph document](#the-graph-document)).
 4. **Evaluate rules** (see [The rule engine](#the-rule-engine)).
@@ -107,6 +107,7 @@ flowchart BT
   xts["rb-extract-ts"] --> model
   xdn["rb-extract-dotnet"] --> model
   xpy["rb-extract-python"] --> model
+  xjv["rb-extract-java"] --> model
   ingest["rb-ingest"] --> model
   report["rb-report"] --> model
   report --> rules
@@ -115,6 +116,7 @@ flowchart BT
   cli --> xts
   cli --> xdn
   cli --> xpy
+  cli --> xjv
   cli --> ingest
   cli --> report
   node["rb-node"] --> cli
@@ -128,6 +130,7 @@ flowchart BT
 | `rb-extract-ts` | Workspace discovery, `oxc_parser`, `oxc_resolver`, npm classification, licence and deprecation from `package.json`, Vue / Svelte splitting, JSDoc and triple-slash parsing, sidecar dispatch | 0, 1, 2, 3 |
 | `rb-extract-dotnet` | MSBuild discovery, ECMA-335 and portable PDB readers, IL operand scan, edge projection to files, `--mode source` | 0, 2, 3 |
 | `rb-extract-python` | `ruff_python_parser`, import resolver, per-version stdlib list, `TYPE_CHECKING` detection | 2 |
+| `rb-extract-java` | Maven and Gradle discovery, class-file and jar readers, per-version JDK package lists, attribution through `SourceFile`, edge projection to files ([ADR-0041](adr/0041-java-is-the-fourth-language.md)) | plan 0006 |
 | `rb-ingest` | dependency-cruiser JSON, ArchUnitNET-style JSON and the C# fallback extractor's output in; graph document out | 1, 2 |
 | `rb-report` | Every dependency-cruiser reporter plus `sarif`, `github-annotations`, `junit`, `trx`, `agent`, `plantuml` | 1, 2, 3 |
 | `rb-cli` | `cruise`, `fmt`, `baseline`, `rules`, `count`, `diff`, `explain`, `can-import`, `place`, `impact`, `test`, `docs`, `config`, `init`, `adopt`, `hooks`, `attest`, `import`, `propose`, `decisions`, `guard`, `snapshot`, `changelog`, `serve`; cache; `--affected` | 1, 2, 3 |
@@ -136,7 +139,7 @@ flowchart BT
 
 Outside the workspace: `wrappers/npm`, `wrappers/nuget`, `wrappers/pip`; `adapters/dotnet` (`Rulebearing.TestAdapter`), `adapters/python` (`pytest-rulebearing`), `adapters/vitest`; `frontends/eslint-plugin-rulebearing`, `frontends/Rulebearing.Analyzer`; `conformance/`; `testbeds/`.
 
-Each extractor is a Cargo feature of `rb-cli` (`extract-ts`, `extract-dotnet`, `extract-python`), on by default. The extractors are the only crates that read files other than the config, and none depends on `rb-config` or `rb-rules`.
+Each extractor is a Cargo feature of `rb-cli` (`extract-ts`, `extract-dotnet`, `extract-python`, `extract-java`), on by default. The extractors are the only crates that read files other than the config, and none depends on `rb-config` or `rb-rules`.
 
 ## The graph document
 
@@ -169,18 +172,18 @@ Fixed by [ADR-0004](adr/0004-graph-document-is-cruise-result-superset.md) and [A
 
 From [design § What each extractor has to get right](artifacts/design.md#what-each-extractor-has-to-get-right) and [§ One engine, three languages](artifacts/design.md#one-engine-three-languages-one-monorepo). Each extractor's whole job is to produce modules, dependencies and code elements in the document shape; nothing after it is language-aware.
 
-| Concern | TypeScript ([ADR-0012](adr/0012-oxc-for-typescript.md)) | .NET ([ADR-0011](adr/0011-read-dotnet-assemblies-not-source.md), [ADR-0003](adr/0003-dotnet-extractor-fallback.md)) | Python ([ADR-0013](adr/0013-ruff-parser-for-python.md)) |
-| --- | --- | --- | --- |
-| Discovery | `package.json` workspaces, `tsconfig` chain, Babel and webpack configs | `.sln` / `.slnx`, `.csproj`, `Directory.*.props`; `IsTestProject`, `OutputPath`, `TargetFramework` | `pyproject.toml`, `src/` layout, `setup.cfg` |
-| Module identity | the file | the PDB document path, normalised; `/_/` deterministic-build prefixes unmapped through `SourceRoot` | the file; `__init__.py` stands for its package |
-| Edge source | every dependency form dependency-cruiser extracts | metadata tables and IL operands | `import`, `from ... import`, `__all__`, literal `importlib.import_module` |
-| Resolution | `oxc_resolver` with tsconfig, webpack and Babel alias tables | `TypeRef` to `TypeDef` across solution assemblies; external to `package` or `framework` | roots, relative, stdlib list, installed distributions, `unresolved` |
-| `dependencyTypes` | dependency-cruiser's forty | `local`, `project`, `package`, `framework`, `test-only`, `signature-only`, `unresolved` | `local`, `stdlib`, `site`, `type-only`, `dynamic`, `unresolved` |
-| Code layer | classes, interfaces, enums, type aliases, functions, exports, decorators, `extends` / `implements`, accessors, modifiers, visibility | everything ArchUnitNET reads | classes, functions, methods, decorators, bases, `@property`, `@staticmethod`, `@classmethod`, `@dataclass`, underscore visibility |
-| `dynamic` | `import()` | literal `Assembly.Load`, `Type.GetType`, `Activator.CreateInstance` | literal `importlib.import_module`, `__import__` |
-| Default excludes | `node_modules/`, `.next/`, `dist/`, `coverage/` | `obj/`, `bin/`, `*.g.cs`, `*.Designer.cs`, `GlobalUsings.g.cs` | `.venv/`, `site-packages/`, `__pycache__/`, `*.pyi` unless `--stubs` |
-| Default orphan exclusions | framework entry files (Next.js `page.tsx`, `route.ts`, config files) | `Program.cs`, `Startup.cs`, `AssemblyInfo.cs`, migrations | `__main__.py`, `conftest.py`, console-script targets |
-| Not native | CoffeeScript, LiveScript: `--sidecar node` runs the repository's dependency-cruiser for those files and the walk continues from their edges, marked `sidecar: true` ([ADR-0017](adr/0017-coffeescript-livescript-sidecar.md)) | source mode is approximate and never the gate | none |
+| Concern | TypeScript ([ADR-0012](adr/0012-oxc-for-typescript.md)) | .NET ([ADR-0011](adr/0011-read-dotnet-assemblies-not-source.md), [ADR-0003](adr/0003-dotnet-extractor-fallback.md)) | Python ([ADR-0013](adr/0013-ruff-parser-for-python.md)) | Java ([ADR-0041](adr/0041-java-is-the-fourth-language.md), plan 0006) |
+| --- | --- | --- | --- | --- |
+| Discovery | `package.json` workspaces, `tsconfig` chain, Babel and webpack configs | `.sln` / `.slnx`, `.csproj`, `Directory.*.props`; `IsTestProject`, `OutputPath`, `TargetFramework` | `pyproject.toml`, `src/` layout, `setup.cfg` | `pom.xml` reactor, `settings.gradle(.kts)` includes, `target/classes`, `build/classes/` |
+| Module identity | the file | the PDB document path, normalised; `/_/` deterministic-build prefixes unmapped through `SourceRoot` | the file; `__init__.py` stands for its package | the package and `SourceFile`, under a source root |
+| Edge source | every dependency form dependency-cruiser extracts | metadata tables and IL operands | `import`, `from ... import`, `__all__`, literal `importlib.import_module` | class-file structures and bytecode operands |
+| Resolution | `oxc_resolver` with tsconfig, webpack and Babel alias tables | `TypeRef` to `TypeDef` across solution assemblies; external to `package` or `framework` | roots, relative, stdlib list, installed distributions, `unresolved` | the build's classes, jars from the local repositories, the JDK package list for the version, `unresolved` |
+| `dependencyTypes` | dependency-cruiser's forty | `local`, `project`, `package`, `framework`, `test-only`, `signature-only`, `unresolved` | `local`, `stdlib`, `site`, `type-only`, `dynamic`, `unresolved` | `local`, `project`, `package`, `jdk`, `test-only`, `signature-only`, `unresolved` |
+| Code layer | classes, interfaces, enums, type aliases, functions, exports, decorators, `extends` / `implements`, accessors, modifiers, visibility | everything ArchUnitNET reads | classes, functions, methods, decorators, bases, `@property`, `@staticmethod`, `@classmethod`, `@dataclass`, underscore visibility | everything ArchUnit reads |
+| `dynamic` | `import()` | literal `Assembly.Load`, `Type.GetType`, `Activator.CreateInstance` | literal `importlib.import_module`, `__import__` | none: reflection is not followed |
+| Default excludes | `node_modules/`, `.next/`, `dist/`, `coverage/` | `obj/`, `bin/`, `*.g.cs`, `*.Designer.cs`, `GlobalUsings.g.cs` | `.venv/`, `site-packages/`, `__pycache__/`, `*.pyi` unless `--stubs` | `target/`, `build/`, `.gradle/`, `.mvn/`, generated sources |
+| Default orphan exclusions | framework entry files (Next.js `page.tsx`, `route.ts`, config files) | `Program.cs`, `Startup.cs`, `AssemblyInfo.cs`, migrations | `__main__.py`, `conftest.py`, console-script targets | `module-info.java`, `package-info.java`, classes with a `main` method, `@SpringBootApplication` |
+| Not native | CoffeeScript, LiveScript: `--sidecar node` runs the repository's dependency-cruiser for those files and the walk continues from their edges, marked `sidecar: true` ([ADR-0017](adr/0017-coffeescript-livescript-sidecar.md)) | source mode is approximate and never the gate | none | Kotlin, Scala and Groovy classes are skipped and counted |
 
 **The .NET reader.** Eight ECMA-335 tables are needed for the edge set (`TypeDef`, `TypeRef`, `MemberRef`, `MethodDef`, `Field`, `InterfaceImpl`, `CustomAttribute`, `TypeSpec`, plus the blob and string heaps), and the portable PDB's `Document` and `MethodDebugInformation` tables for attribution. IL is scanned for `call`, `callvirt`, `newobj`, `ldfld`, `stfld`, `ldtoken`, `box`, `castclass`, `isinst` operands. The reader is about 3,000 lines against two stable specifications and lives entirely in `rb-extract-dotnet`; the fallback in [ADR-0003](adr/0003-dotnet-extractor-fallback.md) replaces it with a C# program writing the same document.
 
@@ -279,6 +282,7 @@ Fixed by [ADR-0002](adr/0002-rust-as-implementation-language.md) and [ADR-0020](
 | TypeScript repository | `rulebearing` on npm | platform binaries under `optionalDependencies`, the ruff and oxc pattern; `rulebearing/vitest` reporter; `rb-node` napi binding for library callers |
 | .NET repository | `Rulebearing` on NuGet | `dotnet tool` wrapper carrying the binary under `runtimes/`; `Rulebearing.TestAdapter`; `Rulebearing.Analyzer` |
 | Python repository | `rulebearing` on PyPI | pip wheel wrapper per platform; `pytest-rulebearing` |
+| Java repository | `rulebearing` on Maven Central (plan 0006) | launcher jar with one classifier jar per platform; `rulebearing-maven-plugin`; `rulebearing-junit5` |
 | Any | crates.io `rulebearing`, GitHub Releases, a GitHub Action, Homebrew (later) | static binaries for macOS (arm64, x64), Linux (x64, arm64, musl), Windows (x64) |
 
 Release is one tag: `cargo-dist` builds the binaries, and the three wrappers are published from the same workflow with the same version.
@@ -294,6 +298,7 @@ Release is one tag: `cargo-dist` builds the binaries, and the three wrappers are
 | JavaScript config evaluation | QuickJS via `rquickjs`, sandboxed | [0006](adr/0006-embedded-quickjs-config-evaluator.md) |
 | Regex | `regex` crate | [0016](adr/0016-linear-time-regex-and-strict-compat.md) |
 | Serialisation, schema | `serde`, `serde_json`, `serde-saphyr`, `toml`, `schemars` | [0004](adr/0004-graph-document-is-cruise-result-superset.md), [0079](adr/0079-yaml-is-parsed-with-serde-saphyr.md) |
+| Java class files | a class-file reader over bytes, no JVM; the crate or a hand-written reader is decided by plan 0006's test | [0041](adr/0041-java-is-the-fourth-language.md) |
 | CLI | `clap` with derive; `--help` byte-compared for the shared flags | [0008](adr/0008-exit-code-contract.md) |
 | Hashing | `sha2` for violation ids and `attest` | [0015](adr/0015-stable-violation-id.md) |
 | Node binding | `napi-rs` | [0002](adr/0002-rust-as-implementation-language.md) |
@@ -335,6 +340,7 @@ Fixed by [ADR-0009](adr/0009-conformance-suites-as-specification.md) and [ADR-00
 | Unit and property tests | every crate; fixed-vector test for the violation hash; regex compatibility table | `crates/*/src`, `crates/*/tests` | yes, ≥ 70% lines per crate |
 | Conformance gate 1 | dependency-cruiser 18.2.0: extract fixtures, validate and graph-utl specs unmodified, report fixtures, schema, oracle zero-diff and mutation branch | `conformance/dependency-cruiser/` | yes, ratcheting `excluded.json` |
 | Conformance gate 2 | ArchUnitNET 0.13.4 and NetArchTest: `TestAssembly` fixture, ported element tests, oracle agreement with `dotnet test` | `conformance/archunitnet/` | yes, ratcheting unported count |
+| Conformance gate 3 | ArchUnit 1.5.1: compiled test classes, ported syntax and library tests, the example rules against their expected violations, oracle agreement with `mvn test` or `gradle test` ([ADR-0041](adr/0041-java-is-the-fourth-language.md)) | `conformance/archunit/` | required when plan 0006 lands it, ratcheting unported count |
 | Test beds | oracle zero-diff, greenfield `init` fixtures, scale timing | `testbeds/manifest.yaml`, nightly workflow | nightly; timing regression fails |
 | Wrapper and adapter tests | vitest, xUnit with coverlet, pytest-cov | `wrappers/`, `adapters/`, `frontends/` | yes, ≥ 70% lines |
 | Documentation links | every relative link and `#anchor` in Markdown and in Rust doc comments resolves; runs inside every workspace-wide compile, in `cargo xtask lint` and as its own CI job ([ADR-0023](adr/0023-documentation-link-and-lint-gates.md), [ADR-0058](adr/0058-the-edit-compile-cycle-rebuilds-only-what-changed.md)) | `xtask/src/doclinks.rs`, `xtask/gate/build.rs` | yes |
@@ -359,7 +365,7 @@ rulebearing/
 ├── rulebearing.yaml           # this repo's own rules (wave 1)
 ├── crates/
 │   ├── rb-model/  rb-config/  rb-rules/
-│   ├── rb-extract-ts/  rb-extract-dotnet/  rb-extract-python/
+│   ├── rb-extract-ts/  rb-extract-dotnet/  rb-extract-python/  rb-extract-java/
 │   ├── rb-ingest/  rb-report/  rb-cli/  rb-node/  rb-wasm/
 ├── wrappers/    npm/  nuget/  pip/
 ├── adapters/    dotnet/  python/  vitest/
@@ -411,7 +417,7 @@ documentation link check runs inside every compile; both are fixed by
 | Module layer | files and the edges between them; dependency-cruiser's model |
 | Code layer | types, members, attributes, calls; ArchUnitNET's model |
 | Vacuous rule | a rule whose selecting side matches nothing; fails by default |
-| Oracle repository | a public repository that already carries one of the three tools' configs; Rulebearing must reproduce its findings with zero difference |
+| Oracle repository | a public repository that already carries one of the four tools' configs; Rulebearing must reproduce its findings with zero difference |
 | Greenfield repository | a public repository with no architecture tool; exercises `init` and `propose` |
 | Scale repository | a public repository used only for timing |
 | Parity, Parity+, Kept, Sidecar, Stays | the statuses used in the coverage tabs |
