@@ -402,9 +402,10 @@ mod tests {
             includeBuild 'build-logic'
         ";
         let found = included(groovy);
-        let names: Vec<(&str, &str)> = found
+        // Paths, not text: Windows writes `web\api`.
+        let names: Vec<(&str, &Path)> = found
             .iter()
-            .map(|(k, v)| (k.as_str(), v.to_str().unwrap_or_default()))
+            .map(|(k, v)| (k.as_str(), v.as_path()))
             .collect();
         assert_eq!(
             names,
@@ -414,6 +415,7 @@ mod tests {
                 (":web", "web"),
                 (":web:api", "web/api")
             ]
+            .map(|(name, path)| (name, Path::new(path)))
         );
         let kotlin = "include(\n  \"core\",\n  \"web\",\n)\nproject(\":web\").projectDir = file(\"apps/web\")";
         let found = included(kotlin);

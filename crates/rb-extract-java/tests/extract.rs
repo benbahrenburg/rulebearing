@@ -70,11 +70,15 @@ const RUN: &str = "com.shop.web.OrderService.run(java.lang.String, [I)";
 
 #[test]
 fn the_shop_extracts_as_expected_and_the_same_twice() -> Test {
-    let first = serde_json::to_string_pretty(&extract("shop", "{}")?)?;
+    let mut first = extract("shop", "{}")?;
     let second = serde_json::to_string_pretty(&extract("shop", "{}")?)?;
-    assert_eq!(first, second);
-    // Warnings name absolute folders.
-    let text = first.replace(&*fixtures().to_string_lossy(), "<fixtures>") + "\n";
+    assert_eq!(serde_json::to_string_pretty(&first)?, second);
+    // Warnings name absolute folders, as the platform writes them.
+    for path in first.warnings.iter_mut().filter_map(|w| w.path.as_mut()) {
+        let below = path.strip_prefix(fixtures())?.to_string_lossy();
+        *path = format!("<fixtures>/{}", below.replace('\\', "/")).into();
+    }
+    let text = serde_json::to_string_pretty(&first)? + "\n";
     let path = fixtures().join("shop.expected.json");
     if std::env::var_os("RB_UPDATE_SNAPSHOTS").is_some() {
         std::fs::write(&path, &text)?;
