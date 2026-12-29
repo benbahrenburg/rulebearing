@@ -7,7 +7,8 @@
 #   2. median pushes from a failing gate run to a passing one on those pull requests (the nearest
 #      thing to "agent turns" GitHub records)
 #   3. agent-authored pull requests that changed the rules and had a failing gate run before merge
-#   4. p95 of the Stop hook with --affected: not measurable before wave 3, which adds --affected
+#   4. p95 of the Stop hook with --affected: the nightly's latest measurement, read from the
+#      checkout's testbeds/results/scale.json; a repository without that file has none
 #   5. share of rules carrying `fix` (`rulebearing rules --json` in the checkout)
 #   6. merged commits that raised a ratchet budget's ceiling (the budget files' git history)
 #
@@ -15,28 +16,33 @@
 # a dependency-cruiser job); pass its check-run name with --gate. That is the pre-switch baseline
 # the design asks for.
 #
+# A pull request counts as agent-authored when its author's login matches --agents, when a commit
+# carries a Co-Authored-By trailer naming an agent, or when it carries the --label a repository
+# uses to mark agent work that has neither.
+#
 # Usage: scripts/adoption-signals.sh <checkout> --repo <owner/name> [--gate <check name>]
-#          [--since YYYY-MM-DD] [--agents <regex>] [--graph <graph document>]
+#          [--since YYYY-MM-DD] [--agents <regex>] [--label <name>] [--graph <graph document>]
 # --graph is for a repository whose rules run over a saved graph (this one's run over
 # scripts/cargo-graph.sh's crate graph).
 # Plan: docs/plans/implemented/0001-wave-1-typescript-parity.md, Step 21. Requirement: docs/prd.md#nfr-adopt-01.
 # Signals: docs/artifacts/design.md#how-to-know-rather-than-believe. Results: docs/adoption.md.
 set -euo pipefail
 
-checkout="" repo="" gate="" since="" graph="" agents='copilot|devin|codex|claude|cursor|jules'
+checkout="" repo="" gate="" since="" graph="" label="" agents='copilot|devin|codex|claude|cursor|jules'
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --repo) repo="$2"; shift 2 ;;
     --gate) gate="$2"; shift 2 ;;
     --since) since="$2"; shift 2 ;;
     --agents) agents="$2"; shift 2 ;;
+    --label) label="$2"; shift 2 ;;
     --graph) graph="$2"; shift 2 ;;
     -*) echo "adoption-signals: unknown option $1" >&2; exit 2 ;;
     *) checkout="$1"; shift ;;
   esac
 done
 if [ -z "$checkout" ] || [ -z "$repo" ]; then
-  echo "usage: scripts/adoption-signals.sh <checkout> --repo <owner/name> [--gate <check>] [--since YYYY-MM-DD] [--agents <regex>]" >&2
+  echo "usage: scripts/adoption-signals.sh <checkout> --repo <owner/name> [--gate <check>] [--since YYYY-MM-DD] [--agents <regex>] [--label <name>]" >&2
   exit 2
 fi
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
@@ -58,14 +64,14 @@ numbers="$(gh pr list --repo "$repo" --state merged --limit 1000 --search "merge
 pulls="["
 separator=""
 for number in $numbers; do
-  pull="$(gh pr view "$number" --repo "$repo" --json number,author,body,files,commits,mergedAt)" \
+  pull="$(gh pr view "$number" --repo "$repo" --json number,author,body,files,commits,labels,mergedAt)" \
     || { echo "adoption-signals: gh pr view $number failed for $repo" >&2; exit 2; }
   pulls="$pulls$separator$pull"
   separator=","
 done
 pulls="$pulls]"
 
-RULES="$rules" BUDGETS="$budgets" PULLS="$pulls" REPO="$repo" GATE="$gate" AGENTS="$agents" \
+RULES="$rules" BUDGETS="$budgets" PULLS="$pulls" REPO="$repo" GATE="$gate" AGENTS="$agents" LABEL="$label" \
   SINCE="$since" CHECKOUT="$checkout" python3 - <<'PY'
 import json, os, re, statistics, subprocess
 
@@ -75,7 +81,21 @@ pulls = json.loads(os.environ["PULLS"] or "[]")
 rules = json.loads(os.environ["RULES"] or "{}").get("rules", [])
 config = json.loads(os.environ["BUDGETS"] or "{}")
 
+def stop_hook():
+    """The nightly's Stop-hook measurement, when the checkout holds one."""
+    try:
+        with open(os.path.join(os.environ["CHECKOUT"], "testbeds/results/scale.json"), encoding="utf-8") as data:
+            hook = json.load(data).get("stopHook")
+    except FileNotFoundError:
+        hook = None
+    if not hook:
+        return "not measured in this repository"
+    return f"{hook['p95']} s over {hook['edits']} edits on {hook['repo']} (nightly run {hook['run']})"
+
 def authored_by_agent(pull):
+    label = os.environ["LABEL"]
+    if label and any(each.get("name") == label for each in pull.get("labels", [])):
+        return True
     login = (pull.get("author") or {}).get("login", "")
     trailers = " ".join(c.get("messageBody", "") for c in pull.get("commits", []))
     return bool(agent.search(login)) or bool(re.search(r"Co-Authored-By: .*(Claude|Copilot|Codex)", trailers + (pull.get("body") or ""), re.I))
@@ -128,7 +148,7 @@ print("| --- | --- |")
 print(f"| Agent-authored PRs whose first gate run passed | {share(first_pass) if gate else 'no gate check named'} ({len(agent_pulls)} agent-authored of {len(pulls)} merged) |")
 print(f"| Median pushes from a failing gate run to green | {statistics.median(to_green) if to_green else 'none failed'} |")
 print(f"| Agent rule changes caught by the gate before merge | {rule_catches} |")
-print("| p95 of the Stop hook with --affected | not measurable before wave 3 (--affected) |")
+print(f"| p95 of the Stop hook with --affected | {stop_hook()} |")
 print(f"| Rules carrying fix | {f'{100 * with_fix / len(rules):.0f}% of {len(rules)}' if rules else 'no Rulebearing rules yet'} |")
 print(f"| Merged budget raises | {raised} |")
 PY
