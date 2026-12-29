@@ -14,11 +14,11 @@
 //!
 //! Discovery reads the tree: TypeScript (`tsconfig.json`) or JavaScript (`package.json`), .NET (a
 //! solution, a project file or `Directory.Build.props` at the root), Python (`pyproject.toml`,
-//! `setup.py` or `setup.cfg`), an `apps/` and `packages/` split, `src/features/*` layouts, and the
+//! `setup.py` or `setup.cfg`), Java (a Maven or Gradle build), an `apps/` and `packages/` split, `src/features/*` layouts, and the
 //! entry files and conventions a framework implies, which `no-orphans` must not report. The
 //! languages found (or named with `--preset`) choose the presets: one language extends its own
 //! preset and `rulebearing:recommended`, its own first so that its exclusions win and no other
-//! language's are carried; several extend `rulebearing:recommended`, which composes all three.
+//! language's are carried; several extend `rulebearing:recommended`, which composes all four.
 //! A framework preset (`nextjs`, `clean-architecture`, `django`, `fastapi`, `vertical-slices`) is
 //! an opinion, never chosen from what is found: `--preset` names it, and it is extended after the
 //! language presets.
@@ -26,10 +26,14 @@
 //! the proposal's `languages` block names it: the solution listing the most projects, or every
 //! project file when there is no solution, and the import roots of each Python project or uv
 //! workspace member.
+//! A Java build in a folder below the root is named with `java: {}`
+//! ([`crate::cmd::init_java`]).
 //! The proposal adds one fence per boundary found, each with a `comment` and a `fix`. A cruise
 //! then runs over it, and the rules its graph calls for are added: the layers the .NET namespaces
 //! name and the order of the top-level Python packages ([`crate::cmd::init_graph`], plan
-//! [Wave 2, Step 15](../../../../docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#215-step-15-greenfield-init-proof-the-nightly-tables-second-maintainer-2i)).
+//! [Wave 2, Step 15](../../../../docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#215-step-15-greenfield-init-proof-the-nightly-tables-second-maintainer-2i)),
+//! and the layers or the onion the Java packages name (plan
+//! [0006, Step 11](../../../../docs/plans/pending/0006-java-archunit.md#step-11-presets-init-place-the-cache-key-the-self-check-the-documentation-6g)).
 //! A rule that would be vacuous is dropped (a framework preset's, which is extended rather than
 //! written, is left out with a `severity: ignore` entry naming it), and every current finding is
 //! written into the baseline ([`crate::cmd::adopt::baseline`]), so the file is written only when
@@ -46,6 +50,7 @@ use serde_json::Value;
 
 use crate::cmd::adopt::{self, BaselineArgs};
 use crate::cmd::init_graph;
+use crate::cmd::init_java::{self, JavaSource};
 use crate::context::Context;
 use crate::pipeline::{self, RunOptions};
 use crate::progress::Progress;
@@ -62,6 +67,8 @@ pub enum Preset {
     Dotnet,
     /// Python: `rulebearing:python`.
     Python,
+    /// Java: `rulebearing:java`.
+    Java,
     /// Next.js route and server boundaries: `rulebearing:nextjs`.
     Nextjs,
     /// Domain, Application, Infrastructure and Presentation: `rulebearing:clean-architecture`.
@@ -81,6 +88,7 @@ impl Preset {
             Self::Typescript => "typescript",
             Self::Dotnet => "dotnet",
             Self::Python => "python",
+            Self::Java => "java",
             Self::Nextjs => "nextjs",
             Self::CleanArchitecture => "clean-architecture",
             Self::Django => "django",
@@ -100,6 +108,7 @@ impl Preset {
             Self::Typescript => "TypeScript".to_owned(),
             Self::Dotnet => ".NET".to_owned(),
             Self::Python => "Python".to_owned(),
+            Self::Java => "Java".to_owned(),
             framework => format!("rulebearing:{}", framework.name()),
         }
     }
@@ -107,7 +116,7 @@ impl Preset {
 
 /// The `extends` a proposal for `languages` and `frameworks` writes: one language's preset before
 /// `rulebearing:recommended`, so its exclusions win, otherwise `rulebearing:recommended`, the
-/// composition of all three; then each framework preset named, whose rules are its own.
+/// composition of all four; then each framework preset named, whose rules are its own.
 pub fn extends_for(languages: &[Preset], frameworks: &[Preset]) -> String {
     let mut entries: Vec<String> = match languages {
         [one] => vec![
@@ -157,17 +166,14 @@ fn left_out(name: &str) -> Proposed {
     );
     let _ = writeln!(yaml, "      - name: {name}");
     let _ = writeln!(yaml, "        severity: ignore");
-    Proposed {
-        name: name.to_owned(),
-        yaml,
-    }
+    Proposed::forbidden(name, yaml)
 }
 
 /// `init`.
 #[derive(Debug, Clone, Default, Args)]
 pub struct InitArgs {
-    /// Presets to use: languages (typescript, dotnet, python) replace the ones found; frameworks
-    /// (nextjs, clean-architecture, django, fastapi, vertical-slices), opinions that are off
+    /// Presets to use: languages (typescript, dotnet, python, java) replace the ones found;
+    /// frameworks (nextjs, clean-architecture, django, fastapi, vertical-slices), opinions that are off
     /// unless named, are added (repeat, or separate with commas)
     #[arg(long, value_enum, value_delimiter = ',', value_name = "PRESET")]
     pub preset: Vec<Preset>,
@@ -194,8 +200,9 @@ pub struct Discovery {
     pub package_json: bool,
     /// The languages whose presets the proposal extends: those found (TypeScript for a
     /// `tsconfig.json` or `package.json` at the root; .NET for a `.sln`, `.slnx`, `.csproj` or
-    /// `Directory.Build.props`, and Python for a `pyproject.toml`, `setup.py` or `setup.cfg`, each
-    /// at the root or in a folder directly below it), or the languages `--preset` names.
+    /// `Directory.Build.props`, Python for a `pyproject.toml`, `setup.py` or `setup.cfg`, and Java
+    /// for a `pom.xml` or a Gradle script, each at the root or in a folder directly below it), or
+    /// the languages `--preset` names.
     pub languages: Vec<Preset>,
     /// The framework presets `--preset` names; never found, since each is an opinion.
     pub framework_presets: Vec<Preset>,
@@ -204,6 +211,8 @@ pub struct Discovery {
     /// The Python import roots to write, when the project is not at the root (a folder below it, or
     /// a uv workspace's members); empty when the extractor's own discovery at the root applies.
     pub python_roots: Vec<String>,
+    /// Where the Java build is, when found.
+    pub java: Option<JavaSource>,
     /// Folders under `apps/`.
     pub apps: Vec<String>,
     /// Folders under `packages/`.
@@ -525,10 +534,13 @@ pub fn discover(root: &Path) -> Discovery {
     let package_json = root.join("package.json").is_file();
     let dotnet = find_dotnet(root);
     let python = find_python(root);
+    let alone = !(typescript || package_json || dotnet.is_some() || python.is_some());
+    let java = init_java::find(root, &folders(root), alone);
     let languages = [
         (typescript || package_json, Preset::Typescript),
         (dotnet.is_some(), Preset::Dotnet),
         (python.is_some(), Preset::Python),
+        (java.is_some(), Preset::Java),
     ]
     .into_iter()
     .filter_map(|(found, preset)| found.then_some(preset))
@@ -540,6 +552,7 @@ pub fn discover(root: &Path) -> Discovery {
         framework_presets: Vec::new(),
         dotnet,
         python_roots: python.unwrap_or_default(),
+        java,
         apps,
         packages,
         features,
@@ -602,13 +615,54 @@ pub(crate) fn quoted(text: &str) -> String {
     serde_json::to_string(text).unwrap_or_default()
 }
 
+/// The part of `rules` a proposal is written in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Section {
+    /// `rules.dependencies.forbidden`.
+    Forbidden,
+    /// `rules.onion`.
+    Onion,
+}
+
 /// One proposed rule, in the order it is written.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Proposed {
     /// The rule name.
     pub name: String,
-    /// The YAML for the rule, indented for `forbidden:`.
+    /// The YAML for the rule, indented for its section.
     pub yaml: String,
+    /// Where it is written.
+    pub section: Section,
+}
+
+impl Proposed {
+    /// A rule of `rules.dependencies.forbidden`.
+    pub fn forbidden(name: impl Into<String>, yaml: String) -> Self {
+        Self {
+            name: name.into(),
+            yaml,
+            section: Section::Forbidden,
+        }
+    }
+
+    /// The same rule under another name.
+    #[must_use]
+    pub fn renamed(self, name: &str) -> Self {
+        let from = format!("- name: {}\n", self.name);
+        Self {
+            yaml: self.yaml.replacen(&from, &format!("- name: {name}\n"), 1),
+            name: name.to_owned(),
+            ..self
+        }
+    }
+
+    /// Whether `rule` is this proposal, or one of the rules a shorthand stands for, which are
+    /// named `<name>:<rule>`.
+    fn stands_for(&self, rule: &str) -> bool {
+        rule.strip_prefix(self.name.as_str()).is_some_and(|rest| {
+            rest.is_empty() || (self.section == Section::Onion && rest.starts_with(':'))
+        })
+    }
 }
 
 fn fence(name: &str, comment: &str, fix: &str, folder: &str) -> Proposed {
@@ -629,10 +683,7 @@ fn fence(name: &str, comment: &str, fix: &str, folder: &str) -> Proposed {
         quoted(&format!("^{escaped}/[^/]+/")),
         quoted("^$1/")
     );
-    Proposed {
-        name: name.to_owned(),
-        yaml,
-    }
+    Proposed::forbidden(name, yaml)
 }
 
 pub(crate) fn regex_escape(text: &str) -> String {
@@ -654,10 +705,7 @@ pub fn proposed_rules(found: &Discovery) -> Vec<Proposed> {
     for p in orphan_exclusions(found) {
         let _ = writeln!(orphans, "            - {}", quoted(&p));
     }
-    out.push(Proposed {
-        name: "no-orphans".into(),
-        yaml: orphans,
-    });
+    out.push(Proposed::forbidden("no-orphans", orphans));
     if found.apps.len() >= 2 {
         out.push(fence(
             "apps-are-independent",
@@ -686,10 +734,7 @@ pub fn proposed_rules(found: &Discovery) -> Vec<Proposed> {
         let _ = writeln!(yaml, "        severity: error");
         let _ = writeln!(yaml, "        from: {{ path: {} }}", quoted("^packages/"));
         let _ = writeln!(yaml, "        to: {{ path: {} }}", quoted("^apps/"));
-        out.push(Proposed {
-            name: "packages-not-to-apps".into(),
-            yaml,
-        });
+        out.push(Proposed::forbidden("packages-not-to-apps", yaml));
     }
     for folder in &found.features {
         let owner = folder
@@ -707,6 +752,36 @@ pub fn proposed_rules(found: &Discovery) -> Vec<Proposed> {
             "Move what both features need into a shared module outside the features folder, or pass it in from the page that composes them.",
             folder,
         ));
+    }
+    out
+}
+
+/// The `languages` block: what the extractors would not find on their own; empty when nothing.
+fn languages_block(found: &Discovery) -> String {
+    let mut out = String::new();
+    let dotnet = match (&found.dotnet, found.languages.contains(&Preset::Dotnet)) {
+        (Some(DotnetSource::Solution(solution)), true) => {
+            Some(format!("  dotnet: {{ solution: {} }}\n", quoted(solution)))
+        }
+        (Some(DotnetSource::Projects), true) => Some("  dotnet: {}\n".to_owned()),
+        _ => None,
+    };
+    let python = (!found.python_roots.is_empty() && found.languages.contains(&Preset::Python))
+        .then(|| {
+            let roots: Vec<String> = found.python_roots.iter().map(|r| quoted(r)).collect();
+            format!("  python:\n    roots: [{}]\n", roots.join(", "))
+        });
+    let java = found.java == Some(JavaSource::Below) && found.languages.contains(&Preset::Java);
+    if found.typescript || dotnet.is_some() || python.is_some() || java {
+        out.push_str("languages:\n");
+    }
+    if found.typescript {
+        out.push_str("  typescript:\n    tsConfig: { fileName: tsconfig.json }\n    tsPreCompilationDeps: true\n");
+    }
+    out.push_str(&dotnet.unwrap_or_default());
+    out.push_str(&python.unwrap_or_default());
+    if java {
+        out.push_str("  java: {}\n");
     }
     out
 }
@@ -769,29 +844,20 @@ pub fn render(found: &Discovery, rules: &[Proposed], entries: &[Value], today: &
         "extends: {}",
         extends_for(&found.languages, &found.framework_presets)
     );
-    let dotnet = match (&found.dotnet, found.languages.contains(&Preset::Dotnet)) {
-        (Some(DotnetSource::Solution(solution)), true) => {
-            Some(format!("  dotnet: {{ solution: {} }}\n", quoted(solution)))
-        }
-        (Some(DotnetSource::Projects), true) => Some("  dotnet: {}\n".to_owned()),
-        _ => None,
-    };
-    let python = (!found.python_roots.is_empty() && found.languages.contains(&Preset::Python))
-        .then(|| {
-            let roots: Vec<String> = found.python_roots.iter().map(|r| quoted(r)).collect();
-            format!("  python:\n    roots: [{}]\n", roots.join(", "))
-        });
-    if found.typescript || dotnet.is_some() || python.is_some() {
-        out.push_str("languages:\n");
-    }
-    if found.typescript {
-        out.push_str("  typescript:\n    tsConfig: { fileName: tsconfig.json }\n    tsPreCompilationDeps: true\n");
-    }
-    out.push_str(&dotnet.unwrap_or_default());
-    out.push_str(&python.unwrap_or_default());
+    out.push_str(&languages_block(found));
     out.push_str("rules:\n  dependencies:\n    forbidden:\n");
-    for rule in rules {
-        out.push_str(&rule.yaml);
+    let written = |section: Section| {
+        rules
+            .iter()
+            .filter(move |r| r.section == section)
+            .map(|r| r.yaml.as_str())
+            .collect::<String>()
+    };
+    out.push_str(&written(Section::Forbidden));
+    let onions = written(Section::Onion);
+    if !onions.is_empty() {
+        out.push_str("  onion:\n");
+        out.push_str(&onions);
     }
     if !entries.is_empty() {
         let _ = writeln!(
@@ -869,7 +935,7 @@ pub fn converge(
         if !run.vacuous.is_empty() {
             let vacuous: Vec<String> = run.vacuous.iter().map(|v| v.name.clone()).collect();
             let before = rules.len();
-            rules.retain(|r| !vacuous.contains(&r.name));
+            rules.retain(|r| !vacuous.iter().any(|v| r.stands_for(v)));
             let removed = rules.len() < before;
             let from_presets: Vec<Proposed> = vacuous
                 .iter()
@@ -937,7 +1003,7 @@ pub fn run(ctx: &mut Context<'_>, args: &InitArgs) -> Outcome {
     if found.languages.is_empty() {
         return Outcome::failed(
             RunExit::Untrustworthy,
-            "rulebearing init: no package.json, tsconfig.json, .sln, .slnx, .csproj, Directory.Build.props, pyproject.toml, setup.py or setup.cfg here or in a folder directly below; run it at the repository root, or name the languages with --preset typescript,dotnet,python\n",
+            "rulebearing init: no package.json, tsconfig.json, .sln, .slnx, .csproj, Directory.Build.props, pyproject.toml, setup.py, setup.cfg, pom.xml or Gradle script here or in a folder directly below; run it at the repository root, or name the languages with --preset typescript,dotnet,python,java\n",
         );
     }
     let target = ctx.resolve(&args.output);
@@ -1219,11 +1285,16 @@ mod tests {
             ),
             "[rulebearing:recommended, rulebearing:clean-architecture, rulebearing:vertical-slices]"
         );
-        let names: Vec<&str> = [Preset::Typescript, Preset::Dotnet, Preset::Python]
-            .iter()
-            .map(|p| p.name())
-            .collect();
-        assert_eq!(names, ["typescript", "dotnet", "python"]);
+        let names: Vec<&str> = [
+            Preset::Typescript,
+            Preset::Dotnet,
+            Preset::Python,
+            Preset::Java,
+        ]
+        .iter()
+        .map(|p| p.name())
+        .collect();
+        assert_eq!(names, ["typescript", "dotnet", "python", "java"]);
         let dir = std::env::temp_dir().join(format!("rb-init-languages-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir)?;
@@ -1247,6 +1318,7 @@ mod tests {
             (Preset::Typescript, "typescript", false, "TypeScript"),
             (Preset::Dotnet, "dotnet", false, ".NET"),
             (Preset::Python, "python", false, "Python"),
+            (Preset::Java, "java", false, "Java"),
             (Preset::Nextjs, "nextjs", true, "rulebearing:nextjs"),
             (
                 Preset::CleanArchitecture,

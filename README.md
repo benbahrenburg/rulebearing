@@ -1,6 +1,6 @@
 # Rulebearing
 
-**Deterministic guardrails for agentic engineering.** Architecture rules your coding agent cannot talk its way past, with the fix attached to every finding, for TypeScript (TypeScript 7 included), JavaScript, .NET and Python in one rule file.
+**Deterministic guardrails for agentic engineering.** Architecture rules your coding agent cannot talk its way past, with the fix attached to every finding, for TypeScript (TypeScript 7 included), JavaScript, .NET, Java and Python in one rule file.
 
 > **Status: released.** Waves 1 to 3 are done. `v0.1.3` is on npm, PyPI and NuGet, and the [docs site](https://benbahrenburg.github.io/rulebearing/) has a playground that runs in the browser. Most of wave 4 is on `main` and arrives with the next release; [What is new on `main`](#what-is-new-on-main) lists it. The move to dependency-cruiser 18.7.0 is in progress: its summary fields, options and exit codes are on `main`, and the rest of it is not. If the problem below is yours, star or watch the repository; the [roadmap](#roadmap) says what lands when.
 
@@ -107,7 +107,7 @@ An agent asked to "stop Domain from reaching Web" will write the regex. The tool
 
 ## One rule file for the whole repository
 
-The rules above work the same way whether the edge is a TypeScript import, a .NET type reference read from the compiled assembly, or a Python import. Rulebearing is a strict superset of [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) for TypeScript and JavaScript and of [ArchUnitNET](https://github.com/TNG/ArchUnitNET) for .NET, with [import-linter](https://github.com/seddonym/import-linter)'s contract kinds mapped one to one for Python. Every rule attribute, option, flag and reporter of the incumbents is accounted for; nothing is dropped, and the claim is proven by running their own test suites against this tool as required checks ([conformance](conformance/README.md)).
+The rules above work the same way whether the edge is a TypeScript import, a .NET or Java type reference read from the compiled code, or a Python import. Rulebearing is a strict superset of [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) for TypeScript and JavaScript of [ArchUnitNET](https://github.com/TNG/ArchUnitNET) for .NET and of the rules of [ArchUnit](https://github.com/TNG/ArchUnit) for Java, with [import-linter](https://github.com/seddonym/import-linter)'s contract kinds mapped one to one for Python. Every rule attribute, option, flag and reporter of the incumbents is accounted for (what is written in your own C# or Java, such as a custom `ArchCondition`, stays in a test beside the rules); nothing is dropped, and the claim is proven by running their own test suites against this tool as required checks ([conformance](conformance/README.md)).
 
 So a repository with a TypeScript front end, a .NET service and a Python pipeline keeps one rule file, one gate, one graph other scripts can read, and one answer to "may this file import that one". If you already have a `.dependency-cruiser.js`, it runs unchanged on day one.
 
@@ -130,24 +130,34 @@ or in GitHub Actions, `uses: benbahrenburg/rulebearing@v0.1.3` with `args: --con
 
 The guides: [configuration](docs/config.md), [rules](docs/rules.md), [reporters](docs/reporters.md), [the command line](docs/cli.md) and [Rulebearing for coding agents](docs/agents.md).
 
-**.NET, Python and Java.** The .NET extractor reads the compiled assemblies and their portable PDBs, so build first; the Python extractor reads the source, without running an interpreter; the Java extractor reads the compiled classes of a Maven or Gradle build, so build first, without running a JVM. Install with `dotnet tool install -g Rulebearing` or `pip install rulebearing`.
+**.NET and Python.** The .NET extractor reads the compiled assemblies and their portable PDBs, so build first; the Python extractor reads the source, without running an interpreter. Install with `dotnet tool install -g Rulebearing` or `pip install rulebearing`.
 
 ```sh
 dotnet build -p:DebugType=portable                  # .NET: the assemblies and PDBs the extractor reads
-mvn compile                                         # Java, or gradle classes: the class files the extractor reads
 rulebearing init                                    # finds the solution or pyproject.toml and proposes rules that pass
 rulebearing cruise --output-type agent
 ```
 
+**Java** is on `main` and arrives with the next release; until then, build the binary from source. It reads the classes a Maven or Gradle build has compiled, and runs neither the build tool nor a JVM.
+
+```sh
+mvn test-compile                                    # or gradle classes testClasses: the class files the extractor reads
+rulebearing init                                    # finds the build and proposes rules over its packages that pass
+rulebearing cruise --output-type agent
+```
+
+In a pipeline, the gate is one more step after the build, or part of it: `rulebearing-maven-plugin` runs the check in `mvn verify` ([the Maven packages](wrappers/maven/README.md)), and `rulebearing-junit5` reports each rule as a test, in Maven and Gradle alike ([the JUnit adapter](adapters/java/README.md)). ArchUnit's layered and onion architectures, slices and coding rules are keys and a preset of the same rule file ([rules](docs/rules.md), [configuration](docs/config.md#java)).
+
 Existing rules come across as a command, not a rewrite, with the original kept as a comment beside each rule:
 
 ```sh
-rulebearing import archunit tests/Architecture.Tests --out rulebearing.yaml      # ArchUnitNET, NetArchTest or ArchUnit chains
+rulebearing import archunit tests/Architecture.Tests --out rulebearing.yaml      # ArchUnitNET or NetArchTest chains
+rulebearing import archunit src/test/java --out rulebearing.yaml                  # ArchUnit chains, frozen violations included
 rulebearing import import-linter --from pyproject.toml --out rulebearing.yaml     # or .importlinter, setup.cfg
 rulebearing import eslint --from eslint.config.js --out rulebearing.yaml          # no-restricted-paths, eslint-plugin-boundaries
 ```
 
-The same rules run as tests in the suite you already have: `Rulebearing.TestAdapter` for xUnit, NUnit, MSTest and TUnit, `pytest-rulebearing`, and `rulebearing/vitest`, one test per rule with the fix in the failure message; `eslint-plugin-rulebearing` flags a boundary in the editor. ArchUnitNET's predicates are keys of [element rules](docs/rules.md), with each key's meaning in every language in the [generated reference](docs/reference/element-rules.md).
+The same rules run as tests in the suite you already have: `Rulebearing.TestAdapter` for xUnit, NUnit, MSTest and TUnit, `pytest-rulebearing`, `rulebearing-junit5` and `rulebearing/vitest`, one test per rule with the fix in the failure message; `eslint-plugin-rulebearing` flags a boundary in the editor. ArchUnitNET's predicates are keys of [element rules](docs/rules.md), with each key's meaning in every language in the [generated reference](docs/reference/element-rules.md).
 
 ## What is new on `main`
 
@@ -159,6 +169,7 @@ These landed after `v0.1.3` and arrive with the next release. The [command line 
 | `fleet` | Cruises sibling repositories, each with its own configuration and cache, and evaluates fleet-wide rules over the union in one report | [config](docs/config.md#fleets-and-declared-edges) |
 | Declared edges | `edges.yaml` and OpenAPI documents add cross-language edges you state yourself. Every reporter marks them `declared: true`, and `--strict-schema` strips them | [config](docs/config.md#fleets-and-declared-edges) |
 | `pr-comment` | Prints a pull-request comment: the new violations, the `fix` for each and the architecture diff. A [GitHub action](frontends/github-pr-app/README.md) and an [Azure DevOps task](frontends/azure-devops-extension/README.md) post it and update it in place | [cli](docs/cli.md#the-pull-request-comment) |
+| Java | A fourth language, read from compiled classes: `init`, `cruise`, `place` and `--affected` over Maven and Gradle builds, ArchUnit's vocabulary in element rules, `import archunit` for ArchUnit tests, and a Maven plugin and JUnit 5 adapter that wait for their first release | [config](docs/config.md#java), [Maven](wrappers/maven/README.md) |
 | Usage counts | Counts commands and rules on your machine and prints them. Off by default, and this release sends nothing | [usage counts](docs/usage-counts.md) |
 | A faster Stop hook | A run takes one `git status`, and a Stop hook with nothing to block on renders no report. p95 on dotnet/aspnetcore in source mode was 1.95 s in the first run on the slower CI runner class, against 2.02 to 2.36 s on the three nights that failed there. That leaves little headroom under the 2 s budget | [perf](docs/perf.md) |
 | Question pages | The docs site's cookbook: eight architecture questions, each a small repository the page's playground loads | [cookbook](cookbook/README.md) |
@@ -197,7 +208,7 @@ Beside the waves, seven tracks. Three add languages and incumbents under the sam
 | **dependency-cruiser 18.7.0** | 8 | Everything from 18.3 to 18.7: `cruise --baseline` and `--baseline-mode`, stale-baseline reporting with `staleEntriesSeverity` and `summary.advisedExitCode`, imports in ambient modules, `dot-webpage`, on the CLI, the npm API, the playground and the wrappers ([ADR-0080](docs/adr/0080-gate-1-moves-to-dependency-cruiser-18-7-0.md)) | Gate 1 runs 18.7.0's suite in all five layers, with no more exclusions than at 18.2.0 | In progress. On `main`: the summary fields, the options, the exit codes and stale-baseline reporting. Still to come: `--baseline` on `cruise`, ambient modules, `dot-webpage`, the wrappers and the move of gate 1, which still runs 18.2.0 |
 | **Guard catalogue** | 5 | Quality, convention and lifecycle guards (cycles, dead code, licences, layer fences, budgets that only fall, exceptions that expire) as executable recipes: one fixture per guard, and the cookbook page generated from the fixtures so it cannot drift from the engine | Every recipe a green fixture in CI, none vacuous; the page checked against the fixtures | Done. 30 recipes in [docs/guards.md](docs/guards.md), and three of them as the opt-in preset `rulebearing:quality` |
 | **Rulebearing on Rulebearing** | 5 | This repository gated by its own tool: one graph over its five languages, the gate in CI, the test runners, the editor and the agent loop, and the first month of signals | The self-check green on `main`; the test runners agree with the gate | Started |
-| **Java and ArchUnit** | 9 | Java as the fourth language, read from compiled classes; ArchUnit's vocabulary and library rules (layered and onion architectures, `GeneralCodingRules`); an importer for existing ArchUnit tests; JUnit adapter and a Maven Central package | ArchUnit's own tests pass as conformance gate 3; the Java oracles agree | Not started |
+| **Java and ArchUnit** | 9 | Java as the fourth language, read from compiled classes; ArchUnit's vocabulary and library rules (layered and onion architectures, `GeneralCodingRules`); an importer for existing ArchUnit tests; JUnit adapter and a Maven Central package | ArchUnit's own tests pass as conformance gate 3; the Java oracles agree | In progress. On `main`: all of it, with gate 3 and the oracles green. Left: three nights of oracle agreement in a row, and the first release on Maven Central |
 | **.NET, complete** | 6 | VB.NET and F# projects read as C# ones are; NetArchTest's own definitions as additive options, so a NetArchTest suite migrates without a changed verdict | NetArchTest's ported cases at 388 with ArchUnitNET's unchanged; the three .NET oracles that compare nothing today compared | Started |
 | **Try a rule before it is written** | 8 | `propose --impact`, `suggest` and a `repl` session, so an agent or a person can test a rule against the graph before committing to it | Every candidate `suggest` prints holds with zero violations and matches something, on every test bed with a graph | Started |
 | **Rust** | 9 | Rust as the fifth language, with arch-lint, archaven and TangleGuard as the incumbents; importers for their configurations; a crates.io package; this repository's own rules on the Rust graph instead of a script | Their suites pass as conformance gate 4; zero difference on the Rust oracles, or each difference recorded | Not started |

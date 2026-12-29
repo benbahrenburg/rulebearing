@@ -123,18 +123,20 @@ The top level holds `$schema`, `extends`, `defines`, `languages`, `options`, `ru
 
 ### Java
 
-The Java extractor reads compiled classes, so build first (`mvn compile`, `gradle classes`); it runs neither Maven, Gradle nor a JVM ([ADR-0042](adr/0042-the-java-class-file-reader-is-hand-written.md)). It runs when `languages.java` is set, or when a `pom.xml` or a Gradle script sits in the working directory; where both do, it reads the build that has compiled classes, Maven's when both have them. The modules are the `.java` files the classes were compiled from, and every class file must be readable. A build with no compiled classes exits 2 when `languages.java` is set or when Java is the only language found; found beside another language, without `languages.java`, it is a warning, so a rule set for a front end does not start to need a Java build.
+The Java extractor reads compiled classes, so build first (`mvn compile`, `gradle classes`); it runs neither Maven, Gradle nor a JVM ([ADR-0042](adr/0042-the-java-class-file-reader-is-hand-written.md)). It runs when `languages.java` is set, or when a `pom.xml` or a Gradle script sits in the working directory; where both do, it reads the build that has compiled classes, Maven's when both have them. The modules are the `.java` files the classes were compiled from, and every class file must be readable. With no build file in the working directory, the builds in the folders directly below it are read, each as a build of its own (`backend/pom.xml` beside `frontend/`). A build with no compiled classes exits 2 when `languages.java` is set or when Java is the only language found; found beside another language, without `languages.java`, it is a warning, so a rule set for a front end does not start to need a Java build.
 
 | Key | Meaning |
 | --- | --- |
 | `version` | The JDK whose packages are known by name: `8`, `11`, `17`, `21` or `25`. Default: the highest release the build asks for, rounded up to one of these |
 | `sourceRoots` | The folders sources are looked for in, instead of the ones the build names |
-| `classes`, `jars` | Globs of class folders and of jars to analyse, instead of or beside the build's own (ArchUnit's `importPath` and `importJar`) |
+| `classes`, `jars` | Globs of class folders and of jars to analyse, instead of or beside the build's own (ArchUnit's `importPath` and `importJar`). Name the `sourceRoots` with `classes`: a class whose source is not found has no file for a path rule to match |
 | `packages` | Only the classes in these packages, in ArchUnit's spelling: `com.shop..`, `..domain..` |
 | `includeTests` | `false` leaves the test classes out, `only` reads nothing else. Default `true` |
 | `includeJars` | `true` analyses the jars the build depends on as well. Default `false`: a jar is a module with no edges of its own |
 | `excludeModules` | Patterns over a build module's folder |
 | `mavenRepository`, `gradleCache` | Where the dependencies' jars are. Default `~/.m2/repository` and `~/.gradle/caches/modules-2/files-2.1` |
+
+An empty block (`java: {}`) asks for Java and takes every default. A `module-info.java` that is compiled is a module of the graph, with an edge to each declaration of the build it requires. A file that `options.exclude` or `options.includeOnly` leaves out is judged by no element rule either, as in the other languages, though it can still be the target of another type; that is ArchUnit's `DoNotIncludePackageInfos` when the pattern is `package-info[.]java$`.
 
 A class compiled from another JVM language is counted in the receipt (`summary.inspected.java.skipped`) and named in a warning; only Java is read ([ADR-0041](adr/0041-java-is-the-fourth-language.md)).
 

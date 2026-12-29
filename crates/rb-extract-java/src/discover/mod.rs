@@ -10,6 +10,7 @@
 //! | `explicit` | `languages.java.classes` or `jars` is set |
 //! | `maven` | `pom.xml` at the root, unless there is a Gradle build beside it and only that one is compiled |
 //! | `gradle` | a settings or build script at the root; projects the settings compute are added by the layout scan |
+//! | `maven`, `gradle` | no build file at the root, and the builds in the folders directly below it are all of that kind |
 //! | `layout` | none of these: every folder under the root with compiled output in Maven's or Gradle's place |
 
 pub mod gradle;
@@ -583,16 +584,20 @@ fn use_roots(
     Ok(())
 }
 
-/// The modules the build files at `root` describe, else the folders that hold compiled output.
+/// Modules, the build files read, and how they were found.
+type Described = (Vec<BuildModule>, Vec<PathBuf>, Discovery);
+
+/// The modules the build files in `folder` describe; `None` when it has none.
 ///
 /// A repository may carry a Maven and a Gradle build of the same sources. The one that was run is
 /// the one with classes; Maven's is taken when both were, or neither.
-fn built(
+fn described(
+    folder: &Path,
     root: &Path,
     options: &JavaOptions,
     warnings: &mut Vec<Warning>,
-) -> (Vec<BuildModule>, Vec<PathBuf>, Discovery) {
-    let has = |names: &[&str]| names.iter().any(|n| root.join(n).is_file());
+) -> Option<Described> {
+    let has = |names: &[&str]| names.iter().any(|n| folder.join(n).is_file());
     let compiled = |modules: &[BuildModule]| {
         modules
             .iter()
@@ -601,28 +606,57 @@ fn built(
     };
     let gradle = |warnings: &mut Vec<Warning>| {
         let cache = gradle_cache(root, options);
-        let (modules, files) = gradle_modules(root, &cache, warnings);
+        let (modules, files) = gradle_modules(folder, &cache, warnings);
         (modules, files, Discovery::Gradle)
     };
     let has_gradle = has(&gradle::SETTINGS) || has(&gradle::BUILDS);
     if has(&["pom.xml"]) {
         let mut own = Vec::new();
-        let (modules, files) = maven::modules(root, &maven_repository(root, options), &mut own);
+        let (modules, files) = maven::modules(folder, &maven_repository(root, options), &mut own);
         if has_gradle && !compiled(&modules) {
             let mut others = Vec::new();
             let found = gradle(&mut others);
             if compiled(&found.0) {
                 warnings.append(&mut others);
-                return found;
+                return Some(found);
             }
         }
         warnings.append(&mut own);
-        (modules, files, Discovery::Maven)
-    } else if has_gradle {
-        gradle(warnings)
+        Some((modules, files, Discovery::Maven))
     } else {
-        (scan(root), Vec::new(), Discovery::Layout)
+        has_gradle.then(|| gradle(warnings))
     }
+}
+
+/// The modules of the build at `root`, else of the builds in the folders directly below it, with
+/// every other folder that holds compiled output.
+fn built(root: &Path, options: &JavaOptions, warnings: &mut Vec<Warning>) -> Described {
+    if let Some(found) = described(root, root, options, warnings) {
+        return found;
+    }
+    let mut modules: Vec<BuildModule> = Vec::new();
+    let mut files = Vec::new();
+    let mut kinds = Vec::new();
+    for folder in folders(root) {
+        if let Some((found, read, kind)) = described(&folder, root, options, warnings) {
+            modules.extend(found);
+            files.extend(read);
+            kinds.push(kind);
+        }
+    }
+    let known: BTreeSet<PathBuf> = modules.iter().map(|m| m.dir.clone()).collect();
+    let others: Vec<BuildModule> = scan(root)
+        .into_iter()
+        .filter(|m| !known.contains(&m.dir))
+        .collect();
+    let discovery = match kinds.as_slice() {
+        [first, rest @ ..] if others.is_empty() && rest.iter().all(|k| k == first) => *first,
+        _ => Discovery::Layout,
+    };
+    modules.extend(others);
+    modules.sort_by(|a, b| a.dir.cmp(&b.dir));
+    files.sort();
+    (modules, files, discovery)
 }
 
 /// Finds the build under `root`.

@@ -16,6 +16,7 @@ use std::path::{Component, Path, PathBuf};
 use rb_model::Warning;
 use roxmltree::Node;
 
+use super::gradle::Named;
 use super::{BuildModule, ClassDir, JarRef, SourceRoot, generated_folders, read_text};
 
 /// How many parents a POM may have, and how deep an expression may refer to another.
@@ -528,8 +529,14 @@ impl<'a> Poms<'a> {
     }
 
     /// The jars `roots` lead to, through the POMs in the repository: breadth first, the nearest
-    /// version of an artifact winning, as Maven resolves them.
-    fn jars(&mut self, roots: Vec<Declared>, own: &BTreeSet<(String, String)>) -> Vec<JarRef> {
+    /// version of an artifact winning, as Maven resolves them. `managed` is the building
+    /// module's `dependencyManagement`, which has the last word on what its dependencies bring.
+    fn jars(
+        &mut self,
+        roots: Vec<Declared>,
+        own: &BTreeSet<(String, String)>,
+        managed: &BTreeMap<(String, String), Declared>,
+    ) -> Vec<JarRef> {
         let mut seen: BTreeSet<(String, String, Option<String>)> = BTreeSet::new();
         let mut found = Vec::new();
         let mut queue: VecDeque<(Declared, bool, usize)> = roots
@@ -570,6 +577,11 @@ impl<'a> Poms<'a> {
             };
             for next in &effective.pom.dependencies {
                 let mut next = effective.resolve(next);
+                if let Some(ours) = managed.get(&(next.group.clone(), next.artifact.clone())) {
+                    next.version = ours.version.clone().or(next.version);
+                    next.scope = ours.scope.clone().or(next.scope);
+                    next.exclusions.extend(ours.exclusions.iter().cloned());
+                }
                 let reaches = !next.optional
                     && matches!(next.scope.as_deref(), None | Some("compile" | "runtime"));
                 let excluded = dependency.exclusions.iter().any(|(group, artifact)| {
@@ -587,11 +599,7 @@ impl<'a> Poms<'a> {
     }
 
     /// The jars of dependencies named by coordinates, as Gradle names them.
-    pub fn jars_of(
-        &mut self,
-        coordinates: &[(String, String, Option<String>, bool)],
-        boms: &[(String, String, String)],
-    ) -> Vec<JarRef> {
+    pub fn jars_of(&mut self, named: &[Named], boms: &[(String, String, String)]) -> Vec<JarRef> {
         let mut managed: BTreeMap<(String, String), Option<String>> = BTreeMap::new();
         for (group, artifact, version) in boms {
             let located = self.repository.locate(group, artifact, Some(version), None);
@@ -603,22 +611,23 @@ impl<'a> Poms<'a> {
                 }
             }
         }
-        let roots = coordinates
+        let roots = named
             .iter()
-            .map(|(group, artifact, version, test)| Declared {
-                group: group.clone(),
-                artifact: artifact.clone(),
-                version: version.clone().or_else(|| {
+            .map(|d| Declared {
+                group: d.group.clone(),
+                artifact: d.artifact.clone(),
+                version: d.version.clone().or_else(|| {
                     managed
-                        .get(&(group.clone(), artifact.clone()))
+                        .get(&(d.group.clone(), d.artifact.clone()))
                         .cloned()
                         .flatten()
                 }),
-                scope: test.then(|| "test".to_owned()),
+                classifier: d.classifier.clone(),
+                scope: d.test.then(|| "test".to_owned()),
                 ..Declared::default()
             })
             .collect();
-        self.jars(roots, &BTreeSet::new())
+        self.jars(roots, &BTreeSet::new(), &BTreeMap::new())
     }
 }
 
@@ -682,7 +691,7 @@ pub fn modules(
         let reached = reach(&dependencies, &folders, &found);
         let mut module = folders_of(path, effective);
         module.module_refs = module_refs;
-        module.jars = poms.jars(reached, &own);
+        module.jars = poms.jars(reached, &own, &effective.managed);
         modules.push(module);
     }
     warnings.append(&mut poms.warnings);

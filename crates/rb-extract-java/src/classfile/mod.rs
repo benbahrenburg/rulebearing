@@ -261,7 +261,7 @@ fn annotations(r: &mut Reader<'_>, pool: &Pool<'_>, found: &mut Vec<Annotation>)
 }
 
 /// Calls `each` with every attribute's name and content.
-fn attributes<'a>(
+pub(crate) fn attributes<'a>(
     r: &mut Reader<'a>,
     pool: &Pool<'a>,
     mut each: impl FnMut(&[u8], &mut Reader<'a>) -> Read<()>,

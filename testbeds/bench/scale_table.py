@@ -67,6 +67,7 @@ ROWS = (
     Scale("dotnet/aspnetcore", "source", *SOURCE),
     Scale("jellyfin/jellyfin", "compiled", *DEFAULT),
     Scale("home-assistant/core", "", *DEFAULT),
+    Scale("apache/flink", "", *DEFAULT),
 )
 
 

@@ -36,6 +36,7 @@ pub mod impact;
 pub mod import;
 pub mod init;
 pub mod init_graph;
+pub mod init_java;
 pub mod place;
 pub mod pr_comment;
 pub use rb_rules::plain;

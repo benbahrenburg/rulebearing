@@ -43,12 +43,17 @@ static PROJECT_DIR: LazyLock<Option<Regex>> = LazyLock::new(|| {
 });
 static NOTATION: LazyLock<Option<Regex>> = LazyLock::new(|| {
     regex(
-        r#"(?m)^\s*(\w+)\s*\(?\s*(platform\s*\(|enforcedPlatform\s*\()?\s*["']([\w.\-]+):([\w.\-]+)(?::([^"'$:@]+))?[^"'\n]*["']"#,
+        r#"(?m)^\s*(\w+)\s*\(?\s*(platform\s*\(|enforcedPlatform\s*\()?\s*["']([\w.\-]+):([\w.\-]+)(?::([^"'$:@]*))?(?::([\w.\-]+))?[^"'\n]*["']"#,
     )
 });
 static MAP_NOTATION: LazyLock<Option<Regex>> = LazyLock::new(|| {
     regex(
         r#"(?m)^\s*(\w+)\s*\(?\s*group\s*[:=]\s*["']([\w.\-]+)["']\s*,\s*name\s*[:=]\s*["']([\w.\-]+)["'](?:\s*,\s*version\s*[:=]\s*["']([^"'$]+)["'])?"#,
+    )
+});
+static SPRING_BOOT: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    regex(
+        r#"\bid\s*\(?\s*["']org\.springframework\.boot["']\s*\)?\s*version\s*\(?\s*["']([^"'$]+)["']"#,
     )
 });
 static CATALOG_USE: LazyLock<Option<Regex>> = LazyLock::new(|| {
@@ -133,14 +138,26 @@ pub fn included(script: &str) -> BTreeMap<String, PathBuf> {
 }
 
 /// A dependency a build script names.
-type Coordinates = (String, String, Option<String>, bool);
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Named {
+    /// `groupId`.
+    pub group: String,
+    /// `artifactId`.
+    pub artifact: String,
+    /// The version, when written.
+    pub version: Option<String>,
+    /// The classifier, when written.
+    pub classifier: Option<String>,
+    /// Whether only tests use it.
+    pub test: bool,
+}
 
 /// What a build script says in literal form.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Script {
-    /// Jars: group, artifact, version when written, and whether only tests use it.
-    pub dependencies: Vec<Coordinates>,
-    /// Boms.
+    /// Jars.
+    pub dependencies: Vec<Named>,
+    /// Boms: the ones named, and the one the Spring Boot plugin brings.
     pub platforms: Vec<(String, String, String)>,
     /// Paths of the projects it uses.
     pub projects: BTreeSet<String>,
@@ -179,7 +196,8 @@ pub fn script(
     let mut found = Script::default();
     let mut add = |word: &str,
                    platform: bool,
-                   (group, artifact, version): (String, String, Option<String>)| {
+                   (group, artifact, version): (String, String, Option<String>),
+                   classifier: Option<String>| {
         let Some(for_tests) = configuration(word) else {
             return;
         };
@@ -188,27 +206,45 @@ pub fn script(
                 found.platforms.push((group, artifact, version));
             }
         } else {
-            found
-                .dependencies
-                .push((group, artifact, version, for_tests));
+            found.dependencies.push(Named {
+                group,
+                artifact,
+                version,
+                classifier,
+                test: for_tests,
+            });
         }
     };
     let owned = |m: Option<regex::Match<'_>>| m.map(|m| m.as_str().to_owned());
     for c in NOTATION.iter().flat_map(|r| r.captures_iter(&text)) {
-        let coordinates = (c[3].to_owned(), c[4].to_owned(), owned(c.get(5)));
-        add(&c[1], c.get(2).is_some(), coordinates);
+        let coordinates = (
+            c[3].to_owned(),
+            c[4].to_owned(),
+            owned(c.get(5)).filter(|v| !v.is_empty()),
+        );
+        add(&c[1], c.get(2).is_some(), coordinates, owned(c.get(6)));
     }
     for c in MAP_NOTATION.iter().flat_map(|r| r.captures_iter(&text)) {
         add(
             &c[1],
             false,
             (c[2].to_owned(), c[3].to_owned(), owned(c.get(4))),
+            None,
         );
     }
     for c in CATALOG_USE.iter().flat_map(|r| r.captures_iter(&text)) {
         if let Some(library) = catalog.get(&c[3]) {
-            add(&c[1], c.get(2).is_some(), library.clone());
+            add(&c[1], c.get(2).is_some(), library.clone(), None);
         }
+    }
+    // With `io.spring.dependency-management`, or `SpringBootPlugin.BOM_COORDINATES`, the plugin's
+    // version is the one its bom gives every dependency written without one.
+    for c in SPRING_BOOT.iter().flat_map(|r| r.captures_iter(&text)) {
+        found.platforms.push((
+            "org.springframework.boot".to_owned(),
+            "spring-boot-dependencies".to_owned(),
+            c[1].to_owned(),
+        ));
     }
     for c in PROJECT_USE.iter().flat_map(|r| r.captures_iter(&text)) {
         if let Some(path) = c.get(1) {
@@ -383,6 +419,7 @@ mod tests {
             &PROJECT_DIR,
             &NOTATION,
             &MAP_NOTATION,
+            &SPRING_BOOT,
             &CATALOG_USE,
             &PROJECT_USE,
             &RELEASE,
@@ -440,13 +477,18 @@ mod tests {
         assert_eq!(catalog.len(), 4);
         let found = script(
             r#"
-            plugins { id("java") version "1.0" }
+            plugins {
+                id("java") version "1.0"
+                id 'org.springframework.boot' version '3.1.0'
+            }
             repositories { maven { url = "https://example.org/a:b" } }
             java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
             dependencies {
                 implementation("com.google.guava:guava:33.0-jre")
                 implementation(platform("org.springframework.boot:spring-boot-dependencies:3.2.0"))
                 implementation "org.springframework:spring-core"
+                implementation "org.ehcache:ehcache::jakarta"
+                implementation "io.netty:netty:4.1:linux@jar"
                 testImplementation group: 'junit', name: 'junit', version: '4.13'
                 api(libs.jackson.databind) // a comment
                 testImplementation(libs.split.name)
@@ -460,19 +502,37 @@ mod tests {
         let dependencies: Vec<String> = found
             .dependencies
             .iter()
-            .map(|(g, a, v, t)| format!("{g}:{a}:{}:{t}", v.as_deref().unwrap_or("-")))
+            .map(|d| {
+                format!(
+                    "{}:{}:{}:{}{}",
+                    d.group,
+                    d.artifact,
+                    d.version.as_deref().unwrap_or("-"),
+                    d.test,
+                    d.classifier
+                        .iter()
+                        .fold(String::new(), |_, c| format!(":{c}"))
+                )
+            })
             .collect();
         assert_eq!(
             dependencies,
             [
                 "com.google.guava:guava:33.0-jre:false",
                 "org.springframework:spring-core:-:false",
+                "org.ehcache:ehcache:-:false:jakarta",
+                "io.netty:netty:4.1:false:linux",
                 "junit:junit:4.13:true",
                 "com.fasterxml.jackson.core:jackson-databind:2.17.0:false",
                 "g:split:2:true",
             ]
         );
-        assert_eq!(found.platforms.len(), 1);
+        let versions: Vec<&str> = found.platforms.iter().map(|(_, _, v)| v.as_str()).collect();
+        assert_eq!(
+            versions,
+            ["3.2.0", "3.1.0"],
+            "a bom named, then the plugin's"
+        );
         assert_eq!(
             found
                 .projects

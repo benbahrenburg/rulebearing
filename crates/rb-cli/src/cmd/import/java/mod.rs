@@ -430,14 +430,18 @@ fn write(
                 }
             }
             if rule.settings.frozen {
-                freeze(
-                    writing,
-                    &name,
-                    made,
-                    found,
-                    settled,
-                    (&mut comments, disabled),
-                );
+                if rule.settings.own_store {
+                    comments.push(OWN_STORE.to_owned());
+                } else {
+                    freeze(
+                        writing,
+                        &name,
+                        made,
+                        found,
+                        settled,
+                        (&mut comments, disabled),
+                    );
+                }
             }
         }
     }
@@ -503,6 +507,9 @@ fn scoped(
     body
 }
 
+/// What is said of a rule whose frozen violations only the project's own Java can read.
+const OWN_STORE: &str = "frozen in a store of the project's own, which is not read";
+
 /// The violations a frozen rule keeps.
 fn freeze(
     writing: &mut Writing,
@@ -515,7 +522,7 @@ fn freeze(
     let lines = match &mut settled.store {
         None => {
             comments.push(if settled.properties.has_own_store() {
-                "frozen in a store of the project's own, which is not read".to_owned()
+                OWN_STORE.to_owned()
             } else {
                 format!("frozen, but {} holds no store", settled.store_at)
             });

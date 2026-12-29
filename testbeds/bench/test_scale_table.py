@@ -211,11 +211,12 @@ def test_measure_writes_the_files_and_fails_on_a_regression(
     assert scale_table.main(arguments) == 1
     written = json.loads((results / "scale.json").read_text())
     assert written["stopHook"]["stale"] is True
-    assert written["rows"][-1]["baseline"]["seconds"] == 12.0
+    timed = {r["repo"]: r for r in written["rows"]}["home-assistant/core"]
+    assert timed["baseline"]["seconds"] == 12.0
     assert "# Scale table" in (results / "scale.md").read_text()
     output = capsys.readouterr().out
     assert "::error::scale regression: home-assistant/core: seconds 30.0 s" in output
-    assert "scale: 7 rows, 1 compared with the baseline, 1 regressed" in output
+    assert "scale: 8 rows, 1 compared with the baseline, 1 regressed" in output
     row(rows, "home-assistant/core", 12.0, 4_000_000, baseline=(12.5, 4_000_000))
     assert scale_table.main(arguments) == 0
     # The committed row from another night and runner is never the comparison: 30 s against the
@@ -228,7 +229,7 @@ def test_measure_writes_the_files_and_fails_on_a_regression(
     assert scale_table.main(arguments) == 0
     output = capsys.readouterr().out
     assert "scale: home-assistant/core has no baseline timed beside it; not compared" in output
-    assert "scale: 7 rows, 0 compared with the baseline, 0 regressed" in output
+    assert "scale: 8 rows, 0 compared with the baseline, 0 regressed" in output
 
 
 def test_the_readme_is_written_and_checked(tmp_path: Path) -> None:

@@ -65,6 +65,7 @@ const section: CoverageSection = {
 const tab: CoverageTab = {
   id: 'dependency-cruiser-18.2.0',
   title: 'dependency-cruiser 18.2.0 coverage',
+  claimColumns: ['Rulebearing'],
   counts: { proven: 2, unproven: 2 },
   sections: [section],
 };
@@ -72,7 +73,7 @@ const tab: CoverageTab = {
 const coverage: Coverage = { run: '42', tabs: [tab] };
 
 describe('a coverage section', () => {
-  const html = sectionHtml(section);
+  const html = sectionHtml(section, tab.claimColumns);
   const rows = html.split('<tr class=').slice(1);
 
   it('shows the claim only for a proven row', () => {
@@ -106,9 +107,9 @@ describe('a coverage section', () => {
   });
 
   it('adds a status column where the tab has none', () => {
-    const selectors = sectionHtml({
+    const section: CoverageSection = {
       title: 'Selectors',
-      headers: ['ArchUnitNET', 'Rulebearing key', 'Languages'],
+      headers: ['ArchUnitNET', 'Rulebearing', 'Languages'],
       rows: [
         {
           cells: ['`Types()`', '`kind: type`', 'all'],
@@ -117,9 +118,34 @@ describe('a coverage section', () => {
           evidence: [],
         },
       ],
-    });
+    };
+    const selectors = sectionHtml(section, ['Status']);
+    expect(selectors).toContain('<td><code>Types()</code></td><td><code>kind: type</code></td>');
     expect(selectors).toContain('<th>Languages</th><th>Status</th><th>Evidence</th>');
     expect(selectors).toContain('<td>all</td><td><strong class="unproven">unproven</strong>');
+  });
+});
+
+describe('the claim column', () => {
+  it('is the one the tab names, whatever the language columns beside it are', () => {
+    const html = sectionHtml(
+      {
+        title: 'Class predicates',
+        headers: ['ArchUnit', 'Rulebearing key', 'Java', '.NET'],
+        rows: [
+          {
+            cells: ['`areEnums`', '`areEnums`', 'Parity', 'yes'],
+            claim: 'Parity',
+            status: 'unproven',
+            evidence: [],
+          },
+        ],
+      },
+      ['Status', 'Java'],
+    );
+    expect(html).toContain('<td><strong class="unproven">unproven</strong>');
+    expect(html).toContain('</td><td>yes</td>');
+    expect(html).not.toContain('<th>Status</th>');
   });
 });
 
@@ -198,11 +224,12 @@ describe('the pages', () => {
       COVERAGE_INDEX,
       'coverage/dependency-cruiser.html',
       'coverage/archunitnet.html',
+      'coverage/archunit.html',
       SCALE_PAGE,
     ]);
     const data = parseCoverage(readFileSync(resolve(realRepo, COVERAGE_DATA), 'utf8'));
     const rows = data.tabs.flatMap((t) => t.sections.flatMap((s) => s.rows));
-    expect(rows).toHaveLength(190);
+    expect(rows).toHaveLength(310);
     for (const row of rows) {
       if (row.status === 'proven') {
         expect(row.evidence.length).toBeGreaterThan(0);

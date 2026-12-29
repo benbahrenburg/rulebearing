@@ -10,12 +10,13 @@
 //!   [FR-CLI-05](../../../docs/prd.md#fr-cli-05) (the extraction in parts the cache keeps:
 //!   [Wave 3, Step 2](../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#21-steps-for-sub-wave-3a-cache---affected-diff---exit-code-mode-strict))
 
+use std::collections::BTreeSet;
 #[cfg(any(feature = "extract-ts", feature = "extract-python"))]
 use std::path::PathBuf;
 
 use rb_config::{Config, ConfigError};
 use rb_model::{
-    ExtractError, ExtractRequest, Extraction, GraphDocument, Inspected, Language, Receipt,
+    ExtractError, ExtractRequest, Extraction, GraphDocument, Inspected, Language, Location, Receipt,
 };
 use rb_rules::graph::filters::{Filter, Filters};
 use rb_rules::rewrap::{FormatOptions, rewrap};
@@ -276,6 +277,41 @@ fn filter_paths(config: &Config, modules: Vec<rb_model::Module>) -> Vec<rb_model
         .into_iter()
         .filter_map(|v| serde_json::from_value(v).ok())
         .collect()
+}
+
+/// [`filter_paths`], with the same files taken out of what the element rules judge, as they are
+/// for the TypeScript extractor, which never reads them.
+fn filter_part(
+    config: &Config,
+    modules: Vec<rb_model::Module>,
+    code: Option<&mut rb_model::CodeLayer>,
+) -> Vec<rb_model::Module> {
+    let mut dropped: BTreeSet<String> = modules.iter().map(|m| m.source.clone()).collect();
+    let kept = filter_paths(config, modules);
+    for module in &kept {
+        dropped.remove(&module.source);
+    }
+    if let Some(code) = code.filter(|_| !dropped.is_empty()) {
+        drop_files(code, &dropped);
+    }
+    kept
+}
+
+/// Takes what `files` declare out of a code layer. A type declared in them only becomes one the
+/// run references and does not analyse ([`rb_model::code::TypeElement::referenced`]), as a type of
+/// a library is: no rule selects it, and what a rule asks about it as the target of another type
+/// still has an answer. Its members and what their bodies use are gone.
+fn drop_files(code: &mut rb_model::CodeLayer, files: &BTreeSet<String>) {
+    let inside = |location: &Location| location.file.as_ref().is_some_and(|f| files.contains(f));
+    for ty in &mut code.types {
+        if inside(&ty.location) && ty.files.iter().all(|f| files.contains(f)) {
+            ty.referenced = Some(true);
+            ty.dependencies.clear();
+        }
+    }
+    code.members.retain(|m| !inside(&m.location));
+    code.calls.retain(|c| !inside(&c.location));
+    code.accesses.retain(|a| !inside(&a.location));
 }
 
 /// Extracts every language under `paths` and merges the graphs: TypeScript and JavaScript as
@@ -672,8 +708,9 @@ pub fn merge_owned(
         let Some(extraction) = part else {
             continue;
         };
-        modules.extend(filter_paths(config, extraction.modules));
-        if let Some(layer) = extraction.code {
+        let mut layer = extraction.code;
+        modules.extend(filter_part(config, extraction.modules, layer.as_mut()));
+        if let Some(layer) = layer {
             code.get_or_insert_with(Default::default).merge(layer);
         }
         // An extraction that read nothing has only warnings to give.

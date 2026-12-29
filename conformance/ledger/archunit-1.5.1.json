@@ -1,0 +1,2595 @@
+{
+  "$comment": "The rows of the ArchUnit 1.5.1 coverage tab (docs/artifacts/archunit-1.5.1-coverage.md, local only), derived by testbeds/scripts/coverage_status.py rows, and the evidence that proves each. The cells and claims are the tab's and are never edited here; a status is never written here (docs/adr/0009-conformance-suites-as-specification.md, docs/adr/0075-the-coverage-ledger-is-tracked-and-its-status-is-computed.md).",
+  "sections": [
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`classes()`, `theClass(...)`",
+            "`select: { kind: type }`; `theClass` adds `where: { haveFullName: ... }`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "GivenClassShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`noClasses()`, `noClass(...)`",
+            "the same selection with `should: { not: ... }`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`members()`, `noMembers()`",
+            "`kind: member`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenMembersTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MembersShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`fields()`, `noFields()`",
+            "`kind: field`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenFieldsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "FieldsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`codeUnits()`, `noCodeUnits()`",
+            "`kind: member` with `where: { areCodeUnits: true }`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenCodeUnitsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "CodeUnitsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`methods()`, `noMethods()`",
+            "`kind: method`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenMethodsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MethodsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`constructors()`, `noConstructors()`",
+            "`kind: method` with `where: { areConstructors: true }`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenMembersTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MembersShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`all(ClassesTransformer)`, `no(ClassesTransformer)`",
+            "none",
+            "Stays",
+            "none"
+          ],
+          "claim": "Stays",
+          "evidence": [
+            {
+              "item": "custom-predicate",
+              "results": "unported-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`priority(HIGH / MEDIUM / LOW)`",
+            "`priority: high / medium / low`, which orders output and never changes the exit code",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "rb-report/lib::err::tests::a_priority_moves_a_rule_s_violations_within_their_severity",
+              "results": "tests"
+            },
+            {
+              "item": "rb-report/lib::agent::tests::priority_orders_rules_that_cost_the_same",
+              "results": "tests"
+            }
+          ]
+        }
+      ],
+      "title": "Rule roots (`ArchRuleDefinition`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`that()`, `should()`",
+            "`select.where`, `should`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`and()`, `or()`, `andShould()`, `orShould()`",
+            "`all: [...]`, `any: [...]`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "ClassesShouldConjunctionTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MembersShouldConjunctionTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`as(description)`",
+            "`name`",
+            "Parity",
+            "6E"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/lib::cmd::import::java::library::tests::the_settings_around_a_rule_are_its_own",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/import::java_fixtures_match_their_expected_yaml",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`because(reason)`",
+            "`because`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-rules/lib::families::tests::because_is_appended_to_the_comment_every_reporter_prints",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/lib::cmd::import::java::library::tests::the_settings_around_a_rule_are_its_own",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`allowEmptyShould(true)`, `archRule.failOnEmptyShould=false`",
+            "`allowEmpty: true` (default false, as in ArchUnit)",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-rules/lib::evaluate::tests::liveness_and_allow_empty",
+              "results": "tests"
+            },
+            {
+              "item": "rb-rules/lib::slices::tests::an_empty_selection_is_vacuous_unless_allowed",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/lib::cmd::import::java::library::tests::the_settings_around_a_rule_are_its_own",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`check(classes)`, `evaluate(classes)`",
+            "`rulebearing cruise` with the `junit` and `agent` reporters",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-report/xml_schemas",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/agent",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/gate3_examples::the_imported_example_tests_find_what_archunit_finds",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`CompositeArchRule.of(...).and(...)`",
+            "two rules, or `all` inside one",
+            "Parity",
+            "6E"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "CompositeArchRuleTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-cli/import::java_fixtures_match_their_expected_yaml",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`that(DescribedPredicate)`, `should(ArchCondition)` with the caller's own code",
+            "none",
+            "Stays",
+            "none"
+          ],
+          "claim": "Stays",
+          "evidence": [
+            {
+              "item": "custom-predicate",
+              "results": "unported-archunit"
+            },
+            {
+              "item": "custom-condition",
+              "results": "unported-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`that(...)`, `should(...)` with a predefined predicate or condition (`JavaClass.Predicates`, `ArchConditions`)",
+            "the key of the method it stands for",
+            "Parity",
+            "6E"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/import_corpus_java::every_archunit_chain_the_importer_reads_is_its_ported_rule",
+              "results": "tests"
+            }
+          ]
+        }
+      ],
+      "title": "Combinators and rule operations"
+    },
+    {
+      "headers": [
+        "ArchUnit (predicate / condition)",
+        "Rulebearing key",
+        "Java",
+        ".NET",
+        "TypeScript",
+        "Python",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`haveFullyQualifiedName`; `be(Class)`",
+            "`haveFullName`; `are`, `be`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "GivenClassShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`haveSimpleName`, `...StartingWith`, `...EndingWith`, `...Containing`",
+            "`haveName`, `haveNameStartingWith`, `haveNameEndingWith`, `haveNameContaining`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`haveNameMatching` (the full name)",
+            "`haveFullNameMatching`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`resideInAPackage`, `resideInAnyPackage`, `resideOutsideOfPackage(s)`",
+            "`resideInNamespaceMatching`, or `resideInPackage` with ArchUnit's package identifiers, which `config expand` translates",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-rules/modules::a_java_pattern_is_a_package_identifier",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`arePublic`, `areProtected`, `arePrivate`",
+            "the same keys",
+            "Parity",
+            "yes",
+            "yes",
+            "mapped",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`arePackagePrivate` / `bePackagePrivate`",
+            "`arePackagePrivate` / `bePackagePrivate`",
+            "Addition",
+            "no: `internal` is assembly scope",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`haveModifier(JavaModifier)`",
+            "`haveModifier: <name>`",
+            "Addition",
+            "mapped where the flag exists",
+            "mapped: `static`, `abstract`, `readonly`",
+            "mapped: `static`, `abstract`",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areAnnotatedWith`",
+            "`haveAnyAttributes`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areMetaAnnotatedWith`",
+            "`areMetaAnnotatedWith` / `beMetaAnnotatedWith`",
+            "Addition",
+            "yes",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`implement`",
+            "`implementInterface`",
+            "Parity",
+            "yes",
+            "yes",
+            "mapped",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areAssignableTo`",
+            "`areAssignableTo` / `beAssignableTo`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areAssignableFrom`",
+            "`areAssignableFrom` / `beAssignableFrom`",
+            "Addition",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areInterfaces`",
+            "`areInterfaces` / `beInterfaces`",
+            "Addition",
+            "yes",
+            "yes",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areEnums`",
+            "`areEnums` / `beEnums`",
+            "Parity",
+            "yes",
+            "yes",
+            "no",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areAnnotations`",
+            "`areAnnotations`",
+            "Addition",
+            "yes",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areRecords`",
+            "`areRecord` / `beRecord`",
+            "Parity",
+            "yes",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areTopLevelClasses`",
+            "`areTopLevelClasses` / `beTopLevelClasses`",
+            "Addition",
+            "mapped: not nested",
+            "mapped: not nested",
+            "mapped: not nested",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areNestedClasses`",
+            "`areNested` / `beNested`",
+            "Parity",
+            "yes",
+            "mapped",
+            "mapped",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areMemberClasses`",
+            "`areMemberClasses` / `beMemberClasses`",
+            "Addition",
+            "mapped: nested",
+            "no",
+            "mapped: a class in a class body",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areInnerClasses`, `areAnonymousClasses`, `areLocalClasses`",
+            "the same keys, with `be...` twins",
+            "Addition",
+            "no",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`belongToAnyOf(Class...)`",
+            "`belongToAnyOf`: the class or any class nested in it",
+            "Addition",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`containAnyMembersThat`, `...Fields...`, `...Methods...`, `...Constructors...`, `...CodeUnits...`, `...StaticInitializers...`",
+            "the same keys, each with a nested selector",
+            "Addition",
+            "yes; static constructors",
+            "members, fields, methods, constructors",
+            "members, methods, fields, `__init__`",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        }
+      ],
+      "title": "Class predicates (`ClassesThat`) and their conditions (`ClassesShould`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing key",
+        "Java",
+        ".NET",
+        "TypeScript",
+        "Python",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`accessField`, `accessFieldWhere`",
+            "`accessField: { type, name, mode: any }`",
+            "Addition",
+            "yes",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "GivenClassShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`getField`, `getFieldWhere`",
+            "`accessField` with `mode: get`",
+            "Addition",
+            "yes",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "GivenClassShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`setField`, `setFieldWhere`",
+            "`accessField` with `mode: set`",
+            "Addition",
+            "yes",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`callMethod`, `callMethodWhere`, `callConstructor`, `callConstructorWhere`, `callCodeUnitWhere`",
+            "`callAny`",
+            "Parity",
+            "yes",
+            "yes",
+            "no: bodies are not read",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`accessTargetWhere`, `accessClassesThat`",
+            "`accessAny`",
+            "Addition",
+            "yes",
+            "mapped: resolved calls",
+            "no: bodies are not read",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`onlyAccessClassesThat`, `onlyAccessMembersThat`, `onlyAccessFieldsThat`",
+            "`onlyAccess`",
+            "Addition",
+            "yes",
+            "mapped: resolved calls",
+            "no: bodies are not read",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`onlyCallCodeUnitsThat`, `onlyCallMethodsThat`, `onlyCallConstructorsThat`",
+            "`onlyCall`",
+            "Addition",
+            "yes",
+            "mapped: resolved calls",
+            "no: bodies are not read",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ClassesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`dependOnClassesThat`",
+            "`dependOnAny`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`onlyDependOnClassesThat`",
+            "`onlyDependOn`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`transitivelyDependOnClassesThat`",
+            "`transitivelyDependOn`",
+            "Addition",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ShouldClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`onlyHaveDependentClassesThat`",
+            "`onlyHaveDependents`",
+            "Addition",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`onlyBeAccessed().byAnyPackage`, `.byClassesThat`",
+            "`onlyBeAccessedBy`",
+            "Addition",
+            "yes",
+            "mapped: resolved calls",
+            "no: bodies are not read",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ShouldOnlyByClassesThatTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`haveOnlyFinalFields`",
+            "`haveOnlyFinalFields`",
+            "Addition",
+            "yes: `initonly`",
+            "mapped: `readonly`",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`haveOnlyPrivateConstructors`",
+            "`haveOnlyPrivateConstructors`",
+            "Addition",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenClassShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`containNumberOfElements`",
+            "`containNumberOfElements: { min, max }`, over the selection",
+            "Addition",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "rb-rules/archunit_vocabulary::the_number_of_selected_elements_is_counted_with_both_ends_in",
+              "results": "tests"
+            }
+          ]
+        }
+      ],
+      "title": "Class conditions with no predicate form (`ClassesShould`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing key",
+        "Java",
+        ".NET",
+        "TypeScript",
+        "Python",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`haveName` and its matching, starting, ending and containing forms",
+            "`haveName*`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenMembersTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MembersShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`haveFullName`, `haveFullNameMatching`",
+            "`haveFullName*`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenMembersTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MembersShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "visibility, `haveModifier`, `areAnnotatedWith`, `areMetaAnnotatedWith`",
+            "as for classes",
+            "as for classes",
+            "as for classes",
+            "as for classes",
+            "as for classes",
+            "6C"
+          ],
+          "claim": "as for classes",
+          "evidence": [
+            {
+              "item": "GivenMembersTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MembersShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`areDeclaredIn`, `areDeclaredInClassesThat`",
+            "`areDeclaredIn`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenMembersDeclaredInClassesThatTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "GivenMembersTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MembersShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "fields: `haveRawType`",
+            "`haveType`",
+            "Addition",
+            "yes",
+            "mapped: annotated types",
+            "no: annotations are not recorded",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenFieldsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "FieldsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "fields: `areFinal`",
+            "`areReadOnly`",
+            "Parity",
+            "yes",
+            "yes",
+            "mapped",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-rules/archunit_vocabulary::what_a_java_member_is",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "fields: `beAccessedByMethodsThat`",
+            "`areAccessedBy` / `beAccessedBy`",
+            "Addition",
+            "yes",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "FieldsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "fields and methods: `areStatic`",
+            "`areStatic`",
+            "Parity",
+            "yes",
+            "yes",
+            "yes",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenFieldsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "GivenMethodsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "FieldsShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MethodsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "methods: `areFinal`",
+            "`haveModifier: final`",
+            "Addition",
+            "mapped: not overridable",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenMethodsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "MethodsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "code units: `haveRawParameterTypes`",
+            "`haveParameterTypes`",
+            "Addition",
+            "yes",
+            "mapped: annotated types",
+            "no: annotations are not recorded",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenCodeUnitsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "CodeUnitsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "code units: `haveRawReturnType`",
+            "`haveReturnType`",
+            "Parity",
+            "yes",
+            "mapped: annotated types",
+            "no: annotations are not recorded",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenCodeUnitsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "CodeUnitsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "code units: `declareThrowableOfType`",
+            "`declareThrows`",
+            "Addition",
+            "no: no checked exceptions",
+            "no",
+            "no",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "GivenCodeUnitsTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "CodeUnitsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "code units: `onlyBeCalled().byClassesThat`, `.byCodeUnitsThat`, `.byMethodsThat`, `.byConstructorsThat`",
+            "`onlyBeCalledBy`",
+            "Addition",
+            "yes",
+            "mapped: resolved calls",
+            "no: bodies are not read",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "CodeUnitsShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        }
+      ],
+      "title": "Member predicates and conditions (`MembersThat`, `FieldsThat`, `CodeUnitsThat`, `MethodsThat` and their `Should` twins)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`slices().matching(\"..(*)..\")` with `(*)` and `(**)`",
+            "`matching`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GivenSlicesTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "SlicesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`slices().assignedFrom(SliceAssignment)`",
+            "none",
+            "Stays",
+            "none"
+          ],
+          "claim": "Stays",
+          "evidence": [
+            {
+              "item": "rb-cli/lib::cmd::import::java::library::tests::slices_are_made_by_a_pattern",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`namingSlices(\"$1\")`, `as(...)`",
+            "`naming`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ModuleRuleTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-cli/lib::cmd::import::java::library::tests::slices_are_made_by_a_pattern",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`beFreeOfCycles`, `notDependOnEachOther`",
+            "the same values of `should`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "SliceRuleTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "SlicesShouldTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`ignoreDependency`",
+            "`ignoreDependency: [{ from, to }]`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "SlicesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ModuleRuleTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`that(DescribedPredicate)` over slices",
+            "`where` over the slice name; the caller's own code stays",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-rules/lib::slices::tests::where_keeps_only_the_slices_it_matches",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`cycles.maxNumberToDetect`, `cycles.maxNumberOfDependenciesPerEdge`",
+            "none: every cycle is found",
+            "No equivalent needed",
+            "none"
+          ],
+          "claim": "No equivalent needed",
+          "evidence": [
+            {
+              "item": "rb-cli/import::java_fixtures_match_their_expected_yaml",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`modules().definedByPackages(...)`",
+            "`matching`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "ModuleRuleTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`modules().definedByAnnotation(...)`",
+            "`definedBy: { annotation, name }`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ModuleRuleTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ModulesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-rules/modules::an_annotation_defines_names_and_describes_the_slices",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`modules().definedByRootClasses(...)`",
+            "`definedBy: { rootClasses: <selector> }`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ModuleRuleTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-rules/modules::a_root_class_makes_a_slice_of_its_package_and_those_below",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`modules().definedBy(DescribedFunction)`",
+            "none",
+            "Stays",
+            "none"
+          ],
+          "claim": "Stays",
+          "evidence": [
+            {
+              "item": "rb-cli/lib::cmd::import::java::library::tests::modules_say_what_they_may_use",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`respectTheirAllowedDependencies(...)`, `...DeclaredIn(...)`",
+            "`respectAllowedDependencies`, from a map or an annotation element",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ModuleRuleTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "ModulesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-rules/modules::a_slice_depends_only_on_those_it_is_allowed_to",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`ModuleDependencyScope`: all dependencies, between modules, in any package",
+            "`considering: all`, `slices`, `packages: [...]`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "rb-rules/modules::a_slice_depends_only_on_those_it_is_allowed_to",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`onlyDependOnEachOtherThroughClassesThat`, `...ThroughPackagesDeclaredIn`",
+            "`onlyDependThrough`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "ModulesShouldTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-rules/modules::a_dependency_goes_through_what_the_other_slice_exposes",
+              "results": "tests"
+            }
+          ]
+        }
+      ],
+      "title": "Slices (`SlicesRuleDefinition`) and modules (`ModuleRuleDefinition`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`layer(...)`, `optionalLayer(...)`, `definedBy(...)`, `withOptionalLayers`",
+            "`rules.layers[].layers[]` with `name`, `packages`, `optional`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "LayeredArchitectureTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`mayOnlyBeAccessedByLayers`, `mayNotBeAccessedByAnyLayer`, `mayOnlyAccessLayers`, `mayNotAccessAnyLayer`",
+            "the same keys on a layer",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "LayeredArchitectureTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`consideringAllDependencies`, `consideringOnlyDependenciesInLayers`, `consideringOnlyDependenciesInAnyPackage`",
+            "`considering: all`, `layers`, `packages: [...]`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "LayeredArchitectureTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`ignoreDependency`",
+            "`ignoreDependency: [{ from, to }]`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "LayeredArchitectureTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "OnionArchitectureTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`ensureAllClassesAreContainedInArchitecture`, `...Ignoring`",
+            "`complete: true`, `completeIgnoring: [...]`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "LayeredArchitectureTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "OnionArchitectureTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`onionArchitecture()`: `domainModels`, `domainServices`, `applicationServices`, `adapter`",
+            "`rules.onion`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "OnionArchitectureTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        }
+      ],
+      "title": "Layered and onion architecture (`Architectures`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`adhereToPlantUmlDiagram(...)`",
+            "`diagrams[].adhereTo`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "PlantUmlArchConditionTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`consideringAllDependencies`, `consideringOnlyDependenciesInDiagram`, `consideringOnlyDependenciesInAnyPackage`",
+            "`considering: all`, `diagram`, `packages: [...]`",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "PlantUmlArchConditionTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`ignoreDependencies`, `ignoreDependenciesWithOrigin`, `ignoreDependenciesWithTarget`",
+            "`ignoreDependencies: [{ from, to }]`, either side optional",
+            "Addition",
+            "6C"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "PlantUmlArchConditionTest",
+              "results": "gate3-archunit"
+            }
+          ]
+        }
+      ],
+      "title": "PlantUML (`PlantUmlArchCondition`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Preset rule",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS`",
+            "`no-standard-streams`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GeneralCodingRulesTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`NO_CLASSES_SHOULD_THROW_GENERIC_EXCEPTIONS`",
+            "`no-generic-exceptions`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING`",
+            "`no-java-util-logging`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`NO_CLASSES_SHOULD_USE_JODATIME`",
+            "`no-jodatime`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`NO_CLASSES_SHOULD_USE_FIELD_INJECTION`",
+            "`no-field-injection`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`DEPRECATED_API_SHOULD_NOT_BE_USED`",
+            "`no-deprecated-api`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GeneralCodingRulesTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`OLD_DATE_AND_TIME_CLASSES_SHOULD_NOT_BE_USED`",
+            "`old-date-and-time-classes-should-not-be-used`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GeneralCodingRulesTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`ASSERTIONS_SHOULD_HAVE_DETAIL_MESSAGE`",
+            "`assertions-should-have-detail-message`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "GeneralCodingRulesTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`NO_CLASSES_SHOULD_DEPEND_UPPER_PACKAGES`, `dependOnUpperPackages()`",
+            "`no-classes-should-depend-upper-packages`; key `dependOnUpperPackages`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`ProxyRules`, calls to own methods that are annotated",
+            "`no-direct-calls-to-own-transactional-methods`; key `callOwnMethodsAnnotatedWith`",
+            "Parity",
+            "6C"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "ProxyRulesTest",
+              "results": "gate3-archunit"
+            },
+            {
+              "item": "rb-cli/java_coding_rules::each_rule_finds_what_breaks_it_and_nothing_else",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`testClassesShouldResideInTheSamePackageAsImplementation`",
+            "none: it compares the packages of two classes",
+            "Stays",
+            "none"
+          ],
+          "claim": "Stays",
+          "evidence": [
+            {
+              "item": "rb-cli/lib::cmd::import::java::library::tests::a_rule_archunit_ships_is_the_presets",
+              "results": "tests"
+            }
+          ]
+        }
+      ],
+      "title": "Coding rules (`GeneralCodingRules`, `DependencyRules`, `ProxyRules`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`freeze(rule)` with the text file store",
+            "`options.knownViolations`, imported with `reason: \"frozen\"`",
+            "Parity",
+            "6E"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/import::java_fixtures_match_their_expected_yaml",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/lib::cmd::import::java::freeze::tests::a_line_names_the_object_the_rule_judges",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/lib::cmd::import::java::freeze::tests::a_store_reads_only_its_own_files",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`freeze.refreeze`, and the store shrinking as violations go",
+            "`baseline --baseline-mode shrink-only`",
+            "Parity",
+            "6E"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/baseline::shrink_only_removes_what_no_longer_occurs_and_fails_naming_it",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "the default line matcher, which ignores line numbers",
+            "the violation id, which has no line in it",
+            "Parity",
+            "6E"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-model/lib::violation_id::tests::fixed_vector_guards_baselines",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`persistIn(ViolationStore)`, `associateViolationLinesVia(ViolationLineMatcher)`",
+            "none",
+            "Stays",
+            "none"
+          ],
+          "claim": "Stays",
+          "evidence": [
+            {
+              "item": "rb-cli/import::java_fixtures_match_their_expected_yaml",
+              "results": "tests"
+            }
+          ]
+        }
+      ],
+      "title": "Freezing (`FreezingArchRule`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`importPath(s)`, `importUrl(s)`, `importLocations`",
+            "`languages.java.classes`",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-extract-java/discover::classes_jars_and_source_roots_given_in_the_configuration",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`importJar(s)`",
+            "`languages.java.jars`",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-extract-java/discover::classes_jars_and_source_roots_given_in_the_configuration",
+              "results": "tests"
+            },
+            {
+              "item": "rb-extract-java/discover::the_jars_of_a_build_are_analysed_when_asked",
+              "results": "tests"
+            },
+            {
+              "item": "rb-extract-java/extract::packages_and_jars_say_what_is_analysed",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`importPackages`, `importPackagesOf`, `importClass(es)`",
+            "`languages.java.packages`",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-extract-java/extract::packages_and_jars_say_what_is_analysed",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`importClasspath`",
+            "the build's own classes; `includeJars: true` adds its jars",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-extract-java/discover::a_single_maven_module",
+              "results": "tests"
+            },
+            {
+              "item": "rb-extract-java/discover::a_gradle_build_with_kotlin_scripts",
+              "results": "tests"
+            },
+            {
+              "item": "rb-extract-java/discover::the_jars_of_a_build_are_analysed_when_asked",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`DO_NOT_INCLUDE_TESTS`, `ONLY_INCLUDE_TESTS`",
+            "`includeTests: false`, `includeTests: only`",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-extract-java/discover::a_single_maven_module",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`DO_NOT_INCLUDE_TEST_FIXTURES`",
+            "`excludeModules` and `options.exclude`",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-extract-java/discover::modules_are_left_out_by_their_folder",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`DO_NOT_INCLUDE_JARS`, `DO_NOT_INCLUDE_ARCHIVES`",
+            "`includeJars: false`, the default",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-extract-java/discover::the_jars_of_a_build_are_analysed_when_asked",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`DO_NOT_INCLUDE_PACKAGE_INFOS`",
+            "`options.exclude`",
+            "Parity",
+            "6B"
+          ],
+          "claim": "Parity",
+          "evidence": [
+            {
+              "item": "rb-cli/java::an_excluded_file_is_judged_by_no_rule",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "a custom `ImportOption` or `LocationProvider`",
+            "none",
+            "Stays",
+            "none"
+          ],
+          "claim": "Stays",
+          "evidence": [
+            {
+              "item": "rb-cli/lib::cmd::import::java::extent::tests::an_import_option_is_read_or_noted",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`resolveMissingDependenciesFromClassPath`, `classResolver`, `import.dependencyResolutionProcess.*`",
+            "none: a class outside the build is read from its jar or named from the reference",
+            "No equivalent needed",
+            "none"
+          ],
+          "claim": "No equivalent needed",
+          "evidence": [
+            {
+              "item": "rb-extract-java/extract::an_edge_lands_on_a_file_a_jar_a_jdk_package_or_nowhere",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "Maven and Gradle discovery (none in ArchUnit)",
+            "modules, source roots and class directories read from the build files",
+            "Addition",
+            "6B"
+          ],
+          "claim": "Addition",
+          "evidence": [
+            {
+              "item": "rb-extract-java/discover::a_reactor_with_a_parent_properties_and_a_profile",
+              "results": "tests"
+            },
+            {
+              "item": "rb-extract-java/discover::a_gradle_build_with_kotlin_scripts",
+              "results": "tests"
+            },
+            {
+              "item": "rb-extract-java/discover::builds_below_the_root_are_read_as_builds",
+              "results": "tests"
+            }
+          ]
+        }
+      ],
+      "title": "Importer (`ClassFileImporter`, `ImportOption`, `@AnalyzeClasses`)"
+    },
+    {
+      "headers": [
+        "ArchUnit",
+        "Rulebearing",
+        "Status",
+        "Sub-wave"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "`@ArchTest` fields and methods, `ArchTests.in(...)`",
+            "`import archunit` for the rules; `rulebearing-junit5` yields one test per rule",
+            "Parity in effect",
+            "6E, 6F"
+          ],
+          "claim": "Parity in effect",
+          "evidence": [
+            {
+              "item": "rb-cli/gate3_examples::the_imported_example_tests_find_what_archunit_finds",
+              "results": "tests"
+            },
+            {
+              "item": "rb-cli/import::java_fixtures_match_their_expected_yaml",
+              "results": "tests"
+            },
+            {
+              "item": "java-packages",
+              "results": "jobs"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`@ArchIgnore`",
+            "the rule is imported commented out",
+            "Parity in effect",
+            "6E"
+          ],
+          "claim": "Parity in effect",
+          "evidence": [
+            {
+              "item": "rb-cli/import::java_fixtures_match_their_expected_yaml",
+              "results": "tests"
+            }
+          ]
+        },
+        {
+          "cells": [
+            "`junit.displayName.replaceUnderscoresBySpaces`",
+            "none: the rule's name is the test's name",
+            "No equivalent needed",
+            "none"
+          ],
+          "claim": "No equivalent needed",
+          "evidence": [
+            {
+              "item": "java-packages",
+              "results": "jobs"
+            }
+          ]
+        }
+      ],
+      "title": "Test support (JUnit 4, 5 and 6)"
+    }
+  ],
+  "tab": "archunit-1.5.1",
+  "tabSha256": "d36dda96a392d3a19a18909098c3b9068756023ba768ce8caa61997eb45138cd",
+  "title": "ArchUnit 1.5.1 coverage"
+}

@@ -69,12 +69,14 @@ class Tab:
 TAB_LIST = (
     Tab("dependency-cruiser-18.2.0", "dependency-cruiser 18.2.0 coverage", ("Rulebearing",)),
     Tab("archunitnet-0.13.4", "ArchUnitNET 0.13.4 coverage", ("Status",)),
+    Tab("archunit-1.5.1", "ArchUnit 1.5.1 coverage", ("Status", "Java")),
 )
 
 # Results that are read from tracked files rather than from target/conformance.
 UNPORTED = {
     "unported-archunitnet": ROOT / "conformance" / "archunitnet" / "unported.json",
     "unported-netarchtest": ROOT / "conformance" / "netarchtest" / "unported.json",
+    "unported-archunit": ROOT / "conformance" / "archunit" / "unported.json",
 }
 
 
@@ -391,7 +393,11 @@ def proven(evidence: dict[str, Any], document: dict[str, Any] | None) -> bool:
 
 
 UPSTREAM_URL = "https://github.com/sverweij/dependency-cruiser/blob/v18.2.0/"
-SUITES = {"gate2-archunitnet": "ArchUnitNET", "gate2-netarchtest": "NetArchTest"}
+SUITES = {
+    "gate2-archunitnet": "ArchUnitNET",
+    "gate2-netarchtest": "NetArchTest",
+    "gate3-archunit": "ArchUnit",
+}
 WHOLE = {
     "layer1": "gate 1 layer 1: every recorded test/extract case",
     "layer2": "gate 1 layer 2: every test/validate and test/graph-utl spec",
@@ -399,6 +405,7 @@ WHOLE = {
     "layer5": "gate 1 layer 5: every oracle and the mutation branch",
     "gate2-archunitnet": "gate 2: every ported ArchUnitNET case",
     "gate2-netarchtest": "gate 2: every ported NetArchTest case",
+    "gate3-archunit": "gate 3: every ported ArchUnit case",
 }
 LAYER5 = {
     "mutations:mutations": "gate 1 layer 5: the mutation branch's twelve violations",
@@ -436,13 +443,15 @@ def described(evidence: dict[str, Any]) -> tuple[str, str, bool]:
         return f"CI job {item}", blob(".github/workflows/ci.yml"), False
     if name in UNPORTED:
         source = UNPORTED[name].relative_to(ROOT).as_posix()
-        suite = "ArchUnitNET" if name.endswith("archunitnet") else "NetArchTest"
+        suffix = name.removeprefix("unported")
+        suite = next(suite for gate, suite in SUITES.items() if gate.endswith(suffix))
         return f"{suite} tests left upstream: {item}", blob(source), True
     if name in SUITES:
         folder = GATE_FILES[name].relative_to(ROOT).as_posix()
         if not item:
             return WHOLE[name], blob(folder), True
-        return f"gate 2: {SUITES[name]} {item}", blob(f"{folder}/{item}.yaml"), True
+        gate = name.removeprefix("gate").split("-", 1)[0]
+        return f"gate {gate}: {SUITES[name]} {item}", blob(f"{folder}/{item}.yaml"), True
     return described_gate1(name, item)
 
 
@@ -524,6 +533,7 @@ def coverage(ledger: Path, results: Path, run: str) -> dict[str, Any]:
             {
                 "id": tab.id,
                 "title": tab.title,
+                "claimColumns": list(tab.claim_columns),
                 "tabSha256": document.get("tabSha256", ""),
                 "counts": counts,
                 "sections": sections,
@@ -559,6 +569,7 @@ def write_command(ledger: Path, results: Path, run: str, out: Path) -> int:
 GATE_FILES = {
     "gate2-archunitnet": ROOT / "conformance" / "archunitnet" / "ported",
     "gate2-netarchtest": ROOT / "conformance" / "netarchtest" / "ported",
+    "gate3-archunit": ROOT / "conformance" / "archunit" / "ported",
 }
 KNOWN = {
     "layer1",

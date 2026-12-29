@@ -26,6 +26,7 @@
 //! | [`references`] | what a class depends on, as `ArchUnit` counts it |
 //! | [`codelayer`] | types, members, annotations, calls and accesses |
 //! | [`edges`] | the module layer |
+//! | [`moduleinfo`] | `module-info.class`: which build module requires which |
 //!
 //! A malformed class file or jar is an error that names the file; the fuzz targets
 //! `fuzz/fuzz_targets/classfile.rs` and `jar.rs` hold the readers to that.
@@ -39,6 +40,7 @@ pub mod discover;
 pub mod edges;
 pub mod jar;
 pub mod jdk;
+pub mod moduleinfo;
 pub mod references;
 pub mod signature;
 pub mod world;
@@ -106,7 +108,7 @@ fn class_files(folder: &Path) -> Vec<PathBuf> {
                     queue.push(path);
                 }
             } else if path.extension().is_some_and(|e| e == "class")
-                && entry.file_name() != "module-info.class"
+                && entry.file_name() != moduleinfo::FILE
             {
                 found.push(path);
             }
@@ -385,6 +387,10 @@ impl Extractor for JavaExtractor {
         }
         let code = layer.finish();
         let mut modules = modules(root, &build, &world);
+        // A declaration is in no package, so a run narrowed to packages leaves it out.
+        if kept.has("") {
+            modules.extend(moduleinfo::modules(root, &build)?);
+        }
         let files = modules.len() as u64;
         let mut licenses = discover::Licenses::new(root, options, &build);
         edges::project(&world, &references, &mut modules, &mut |jar| {
@@ -441,6 +447,11 @@ pub fn inputs(root: &Path, options: &JavaOptions) -> Result<Inputs, ExtractError
         .iter()
         .flat_map(|m| &m.class_dirs)
         .flat_map(|c| class_files(&c.path))
+        .chain(
+            moduleinfo::files(&build)
+                .into_iter()
+                .map(|(_, _, path)| path),
+        )
         .collect();
     let jars: BTreeSet<PathBuf> = build
         .modules

@@ -130,6 +130,7 @@ describe('buildSite', () => {
     });
     expect(result.pages).toEqual([
       'cookbook/index.html',
+      'coverage/archunit.html',
       'coverage/archunitnet.html',
       'coverage/dependency-cruiser.html',
       'coverage/index.html',
@@ -292,7 +293,7 @@ describe('the command line', () => {
     const { io, out, err } = capture();
     expect(await main(args(), io)).toBe(0);
     expect(err).toEqual([]);
-    expect(out.join('')).toBe('site: 12 pages, schemas from v0.2.0, 0 broken link(s)\n');
+    expect(out.join('')).toBe('site: 13 pages, schemas from v0.2.0, 0 broken link(s)\n');
     const check = capture();
     expect(await main(['check', join(work, 'site')], check.io)).toBe(0);
     expect(check.out.join('')).toBe('site: 0 broken link(s)\n');

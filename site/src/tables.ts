@@ -1,4 +1,4 @@
-// The live tables: the two coverage tables, rendered from site/data/coverage.json, and the scale
+// The live tables: the coverage tables, rendered from site/data/coverage.json, and the scale
 // table, rendered from testbeds/results/scale.json. Both files are written by the nightly
 // (testbeds/scripts/coverage_status.py, testbeds/bench/scale_table.py) and reach `main` by pull
 // request; the site only renders them. A row is shown with the tab's claim only when the data says
@@ -57,6 +57,8 @@ export interface CoverageSection {
 export interface CoverageTab {
   readonly id: string;
   readonly title: string;
+  /** The columns that may hold the tab's claim; the first one a section has shows the status. */
+  readonly claimColumns: readonly string[];
   readonly counts: { readonly proven: number; readonly unproven: number };
   readonly sections: readonly CoverageSection[];
 }
@@ -99,9 +101,6 @@ export interface TablePage {
   readonly title: string;
   readonly body: string;
 }
-
-/** The columns that hold a tab's claim, by tab: the cell replaced by the computed status. */
-export const CLAIM_COLUMNS: readonly string[] = ['Rulebearing', 'Status'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -147,6 +146,7 @@ function isTab(value: unknown): value is CoverageTab {
     isRecord(value) &&
     typeof value.id === 'string' &&
     typeof value.title === 'string' &&
+    strings(value.claimColumns) &&
     isRecord(value.counts) &&
     typeof value.counts.proven === 'number' &&
     typeof value.counts.unproven === 'number' &&
@@ -229,8 +229,8 @@ function statusHtml(row: CoverageRow): string {
 }
 
 /** One section's table: the tab's columns, the claim column computed, and the evidence. */
-export function sectionHtml(section: CoverageSection): string {
-  const claimAt = section.headers.findIndex((h) => CLAIM_COLUMNS.includes(h));
+export function sectionHtml(section: CoverageSection, claimColumns: readonly string[]): string {
+  const claimAt = section.headers.findIndex((h) => claimColumns.includes(h));
   const headers = [...section.headers, ...(claimAt < 0 ? ['Status'] : []), 'Evidence'];
   const head = headers.map((h) => `<th>${cellHtml(h)}</th>`).join('');
   const rows = section.rows.map((row) => {
@@ -264,7 +264,7 @@ function provenance(coverage: Coverage, from: string): string {
   } else {
     run = `Written from ${escapeHtml(coverage.run)}, not a nightly run; the next nightly run replaces it.`;
   }
-  return `<p>A row reads as the tab claims only when every piece of its evidence passed: an upstream spec or ported case in conformance gate 1 or gate 2, or a named Rulebearing test. Any other row reads <strong class="unproven">unproven</strong>, whatever the tab says (${adr('0009-conformance-suites-as-specification', 'ADR-0009')}, ${adr('0075-the-coverage-ledger-is-tracked-and-its-status-is-computed', 'ADR-0075')}). ${run} Evidence marked upstream is the pinned suite's own; the rest is Rulebearing's tests.</p>`;
+  return `<p>A row reads as the tab claims only when every piece of its evidence passed: an upstream spec or ported case in conformance gate 1, 2 or 3, or a named Rulebearing test. Any other row reads <strong class="unproven">unproven</strong>, whatever the tab says (${adr('0009-conformance-suites-as-specification', 'ADR-0009')}, ${adr('0075-the-coverage-ledger-is-tracked-and-its-status-is-computed', 'ADR-0075')}). ${run} Evidence marked upstream is the pinned suite's own; the rest is Rulebearing's tests.</p>`;
 }
 
 /** The page of one coverage tab. */
@@ -273,7 +273,7 @@ export function tabPage(coverage: Coverage, tab: CoverageTab, path: string): Tab
   const body = `<h1 id="${escapeHtml(slug(tab.title))}">${escapeHtml(tab.title)}</h1>
 ${provenance(coverage, path)}
 <p class="coverage-counts">${String(proven)} of ${String(proven + unproven)} rows proven; ${String(unproven)} unproven.</p>
-${tab.sections.map(sectionHtml).join('\n')}`;
+${tab.sections.map((s) => sectionHtml(s, tab.claimColumns)).join('\n')}`;
   return { path, title: tab.title, body };
 }
 

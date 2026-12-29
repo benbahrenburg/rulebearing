@@ -72,14 +72,21 @@ init_paths() {
   printf '%s\n' "${line:-.}" | tr ' ' '\n'
 }
 
-# Runs the row's manifest `build` command in the checkout, when it has one. NuGet signature
+# Runs the row's manifest `build` command in the checkout, when it has one, on the JDK its `jdk`
+# names: $JAVA_HOME_<jdk>_X64 or _ARM64, as the hosted runners set them, else $JAVA_HOME. NuGet signature
 # verification is off for these throwaway clones only, as in testbeds/run.sh (NU3012 on Linux).
 build_row() { # log
   : "${checkout:?}"
-  local build
+  local build jdk home java="${JAVA_HOME:-}"
   build="$(manifest_field build)"
   [ -n "$build" ] || return 0
-  (cd "$checkout" && DOTNET_NUGET_SIGNATURE_VERIFICATION=false bash -c "$build") > "$1" 2>&1
+  jdk="$(manifest_field jdk)"
+  if [ -n "$jdk" ]; then
+    for home in "JAVA_HOME_${jdk}_X64" "JAVA_HOME_${jdk}_ARM64"; do
+      java="${!home:-$java}"
+    done
+  fi
+  (cd "$checkout" && JAVA_HOME="$java" DOTNET_NUGET_SIGNATURE_VERIFICATION=false bash -c "$build") > "$1" 2>&1
 }
 
 # Runs a command in a directory under /usr/bin/time, recording the wall-clock time, the peak
