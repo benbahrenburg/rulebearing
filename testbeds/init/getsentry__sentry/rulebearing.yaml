@@ -1,5 +1,5 @@
 # testbeds/init: `rulebearing init --dry-run` on getsentry/sentry at 813bab919d13177e71d444b187473ee3cd881ae4
-# (a cruise of src with this configuration exits 0 (16986 findings baselined)). Regenerate with testbeds/init/run.sh.
+# (a cruise of src with this configuration exits 0 (9559 findings baselined)). Regenerate with testbeds/init/run.sh.
 # rulebearing.yaml, written by `rulebearing init` on 2026-09-21.
 # Found: TypeScript, Python, jest.
 # Every rule says why it exists (comment) and what to do when it fires (fix);
@@ -24,6 +24,7 @@ rules:
             - "(^|/)Migrations/"
             - "(^|/)__main__\\.py$"
             - "(^|/)conftest\\.py$"
+            - "(^|/)(module|package)-info\\.java$"
             - "(^|/)(src/)?(main|index|cli|server|app)\\.[cm]?[jt]sx?$"
             - "(^|/)(scripts|tools|bin)/"
             - "\\.(spec|test)\\.[cm]?[jt]sx?$"
@@ -67,4 +68,4 @@ rules:
 options:
   # Findings present when this file was written. Each expires; fix it before then.
   knownViolations:
-    # no-circular: 8219, no-orphans: 365, not-to-unresolvable: 8402 (entries elided)
+    # no-circular: 792, no-orphans: 365, not-to-unresolvable: 8402 (entries elided)

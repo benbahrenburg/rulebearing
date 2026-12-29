@@ -26,7 +26,8 @@ baseline-source-timing.json; median_cruise in testbeds/lib.sh), the pair testbed
 for check-regression.sh. Two nights' times are never compared: hosted runners differ by more than
 20% on the same binary (n8n's median ran from 10.3 s to 14.5 s over five nights of one build). A
 row without a pair, the first night or a baseline that did not build or run, is not compared, and
-the output says so. Standard library only.
+the output says so. A repository's own first night is not compared either: the baseline predates the
+row, so it may not read the row's language at all. Standard library only.
 """
 
 from __future__ import annotations
@@ -161,13 +162,15 @@ def measure(
     found: list[str] = []
     for scale in ROWS:
         now = measured(rows, scale, run)
+        last = before.get(key(scale.repo, scale.mode))
         if now is None:
-            last = before.get(key(scale.repo, scale.mode))
             if last is not None:
                 table.append({**last, "stale": True})
             else:
                 table.append({"repo": scale.repo, "mode": scale.mode, "stale": True})
             continue
+        if last is None or "seconds" not in last:
+            now.pop("baseline", None)
         found += regressions(now)
         table.append(now)
     hook = load(stop_hook)
@@ -270,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         for row in fresh:
             if "baseline" not in row:
                 sys.stdout.write(
-                    f"scale: {key(row['repo'], row['mode'])} has no baseline timed beside it; "
+                    f"scale: {key(row['repo'], row['mode'])} has no baseline to compare with; "
                     "not compared\n"
                 )
         compared = sum("baseline" in r for r in fresh)

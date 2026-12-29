@@ -1,5 +1,5 @@
 # testbeds/init: `rulebearing init --dry-run` on zulip/zulip at 370f7b66fca175e66f9545330f4534290cc9f9db
-# (a cruise of . with this configuration exits 0 (8653 findings baselined)). Regenerate with testbeds/init/run.sh.
+# (a cruise of . with this configuration exits 0 (6973 findings baselined)). Regenerate with testbeds/init/run.sh.
 # rulebearing.yaml, written by `rulebearing init` on 2026-09-21.
 # Found: TypeScript, Python.
 # Every rule says why it exists (comment) and what to do when it fires (fix);
@@ -24,6 +24,7 @@ rules:
             - "(^|/)Migrations/"
             - "(^|/)__main__\\.py$"
             - "(^|/)conftest\\.py$"
+            - "(^|/)(module|package)-info\\.java$"
             - "(^|/)(src/)?(main|index|cli|server|app)\\.[cm]?[jt]sx?$"
             - "(^|/)(scripts|tools|bin)/"
       - name: analytics-not-to-its-dependents
@@ -71,4 +72,4 @@ rules:
 options:
   # Findings present when this file was written. Each expires; fix it before then.
   knownViolations:
-    # no-circular: 2587, no-orphans: 137, not-to-unresolvable: 5929 (entries elided)
+    # no-circular: 907, no-orphans: 137, not-to-unresolvable: 5929 (entries elided)

@@ -228,8 +228,30 @@ def test_measure_writes_the_files_and_fails_on_a_regression(
     capsys.readouterr()
     assert scale_table.main(arguments) == 0
     output = capsys.readouterr().out
-    assert "scale: home-assistant/core has no baseline timed beside it; not compared" in output
+    assert "scale: home-assistant/core has no baseline to compare with; not compared" in output
     assert "scale: 8 rows, 0 compared with the baseline, 0 regressed" in output
+
+
+def test_a_repository_is_not_compared_on_its_first_night(tmp_path: Path) -> None:
+    rows = tmp_path / "out"
+    row(rows, "apache/flink", 30.45, 6_630_400, baseline=(2.16, 463_872))
+
+    def night(previous: list[dict[str, object]]) -> tuple[dict[str, object], list[str]]:
+        document, found = scale_table.measure(
+            rows, tmp_path / "stop-hook.json", "2", {"rows": previous}
+        )
+        return next(r for r in document["rows"] if r["repo"] == "apache/flink"), found
+
+    unmeasured = {"repo": "apache/flink", "mode": "", "stale": True}
+    for previous in ([], [unmeasured]):
+        flink, found = night(previous)
+        assert found == []
+        assert flink["seconds"] == 30.45
+        assert "baseline" not in flink
+
+    flink, found = night([{"repo": "apache/flink", "mode": "", "seconds": 30.0, "run": "1"}])
+    assert len(found) == 2
+    assert "baseline" in flink
 
 
 def test_the_readme_is_written_and_checked(tmp_path: Path) -> None:
