@@ -276,9 +276,7 @@ describe('playgroundExamples', () => {
     expect(ts?.data).toMatchObject({ mode: 'files', language: 'typescript', rule: 'no-circular' });
     expect(ts?.data.config).toBe(files['rulebearing.yaml']);
     expect(py?.data).toMatchObject({ language: 'python', rule: 'ui-not-to-models' });
-    expect(Object.keys((py?.data.files ?? {}) as Record<string, string>)).toContain(
-      '.venv/pyvenv.cfg',
-    );
+    expect(Object.keys(py?.data.files ?? {})).toContain('.venv/pyvenv.cfg');
   });
 
   it('needs the configuration of each repository', () => {
