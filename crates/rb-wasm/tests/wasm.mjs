@@ -55,6 +55,8 @@ let fixtures = 0;
 const NEEDS_THE_DISK = new Map([
     ['allow-empty-by-list', /extends `\.\/\.dependency-cruiser\.json`/u],
     ['defines-exception-list', /defines `migratingPackages`: .*eng\/migration\.json/u],
+    ['diagram-components', /rule `matches-the-context-diagram`: .*docs\/components\.puml/u],
+    ['independence-features', /defines `legacyApps`: .*eng\/legacy-apps\.json/u],
 ]);
 for (const [slug, refusal] of NEEDS_THE_DISK) {
     const dir = path.join(guards, slug);

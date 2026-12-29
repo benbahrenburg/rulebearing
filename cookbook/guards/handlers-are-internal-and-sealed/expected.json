@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "src/Shop.Application/CancelOrderHandler.cs",
+      "to": "Shop.Application.Orders.CancelOrderHandler",
+      "type": "element",
+      "rule": {
+        "name": "handlers-are-internal-and-sealed",
+        "severity": "error"
+      },
+      "comment": "A handler is reached through the mediator, never referenced directly. plan:0005-guard-catalogue (because a handler is an implementation detail of the Application project)",
+      "id": "RB-1207a658",
+      "fix": "Mark the handler internal sealed. Nothing outside the Application project may name it."
+    }
+  ],
+  "vacuousRules": []
+}

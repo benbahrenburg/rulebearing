@@ -1,0 +1,16 @@
+rules:
+  dependencies:
+    required:
+    - name: features-register-their-public-api
+      comment: A feature hands the app its index and nothing else; a feature without one has no public API to fence. plan:0005-guard-catalogue
+      fix: Add an index.ts to the feature's folder, export its entry points there, and import only that from register.ts.
+      severity: error
+      module:
+        path: ^apps/web/src/features/([^/]+)/register\.ts$
+      to:
+        path: ^apps/web/src/features/$1/index\.ts$
+      examples:
+        forbidden:
+        - apps/web/src/features/orders/register.ts -> apps/web/src/features/orders/orders.ts
+        allowed:
+        - apps/web/src/features/cart/register.ts -> apps/web/src/features/cart/index.ts

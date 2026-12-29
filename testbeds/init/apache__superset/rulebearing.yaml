@@ -1,5 +1,5 @@
 # testbeds/init: `rulebearing init --dry-run` on apache/superset at 4c229cb66a7b6401113ca81f49ee617ad8426e64
-# (a cruise of . with this configuration exits 0 (20838 findings baselined)). Regenerate with testbeds/init/run.sh.
+# (a cruise of . with this configuration exits 0 (19723 findings baselined)). Regenerate with testbeds/init/run.sh.
 # rulebearing.yaml, written by `rulebearing init` on 2026-09-21.
 # Found: Python.
 # Every rule says why it exists (comment) and what to do when it fires (fix);
@@ -37,4 +37,4 @@ rules:
 options:
   # Findings present when this file was written. Each expires; fix it before then.
   knownViolations:
-    # no-circular: 2863, no-orphans: 465, not-to-unresolvable: 17510 (entries elided)
+    # no-circular: 1748, no-orphans: 465, not-to-unresolvable: 17510 (entries elided)

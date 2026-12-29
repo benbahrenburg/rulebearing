@@ -1,0 +1,209 @@
+Compiled from "Forms.java"
+public class Forms implements java.lang.Runnable {
+  static int count;
+    descriptor: I
+
+  long total;
+    descriptor: J
+
+  private int hidden;
+    descriptor: I
+
+  public Forms();
+    descriptor: ()V
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public void run();
+    descriptor: ()V
+    Code:
+       0: getstatic     #7                  // Field count:I
+       3: iconst_1
+       4: iadd
+       5: putstatic     #7                  // Field count:I
+       8: aload_0
+       9: getstatic     #7                  // Field count:I
+      12: i2l
+      13: putfield      #13                 // Field total:J
+      16: new           #17                 // class java/util/ArrayList
+      19: dup
+      20: invokespecial #19                 // Method java/util/ArrayList."<init>":()V
+      23: astore_1
+      24: aload_1
+      25: getstatic     #7                  // Field count:I
+      28: invokedynamic #20,  0             // InvokeDynamic #0:makeConcatWithConstants:(I)Ljava/lang/String;
+      33: invokeinterface #24,  2           // InterfaceMethod java/util/List.add:(Ljava/lang/Object;)Z
+      38: pop
+      39: aload_0
+      40: invokedynamic #30,  0             // InvokeDynamic #1:run:(LForms;)Ljava/lang/Runnable;
+      45: astore_2
+      46: aload_0
+      47: invokedynamic #34,  0             // InvokeDynamic #2:run:(LForms;)Ljava/lang/Runnable;
+      52: astore_3
+      53: aload_2
+      54: invokeinterface #35,  1           // InterfaceMethod java/lang/Runnable.run:()V
+      59: aload_3
+      60: invokeinterface #35,  1           // InterfaceMethod java/lang/Runnable.run:()V
+      65: aload_1
+      66: astore        4
+      68: aload         4
+      70: instanceof    #25                 // class java/util/List
+      73: ifeq          80
+      76: ldc           #39                 // class "[Ljava/lang/String;"
+      78: astore        4
+      80: getstatic     #7                  // Field count:I
+      83: lookupswitch  { // 4
+                     1: 124
+                     2: 124
+                     3: 124
+                  1000: 132
+               default: 142
+          }
+     124: aload_0
+     125: lconst_1
+     126: putfield      #13                 // Field total:J
+     129: goto          142
+     132: aload_0
+     133: ldc2_w        #41                 // long 2l
+     136: putfield      #13                 // Field total:J
+     139: goto          142
+     142: aload         4
+     144: invokevirtual #43                 // Method java/lang/Object.toString:()Ljava/lang/String;
+     147: astore        5
+     149: iconst_m1
+     150: istore        6
+     152: aload         5
+     154: invokevirtual #47                 // Method java/lang/String.hashCode:()I
+     157: lookupswitch  { // 2
+                    97: 184
+                    98: 200
+               default: 213
+          }
+     184: aload         5
+     186: ldc           #53                 // String a
+     188: invokevirtual #55                 // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     191: ifeq          213
+     194: iconst_0
+     195: istore        6
+     197: goto          213
+     200: aload         5
+     202: ldc           #58                 // String b
+     204: invokevirtual #55                 // Method java/lang/String.equals:(Ljava/lang/Object;)Z
+     207: ifeq          213
+     210: iconst_1
+     211: istore        6
+     213: iload         6
+     215: lookupswitch  { // 2
+                     0: 240
+                     1: 240
+               default: 253
+          }
+     240: aload_0
+     241: dup
+     242: getfield      #13                 // Field total:J
+     245: lconst_1
+     246: ladd
+     247: putfield      #13                 // Field total:J
+     250: goto          253
+     253: aload_0
+     254: lconst_1
+     255: invokevirtual #60                 // Method java/lang/Object.wait:(J)V
+     258: aload_0
+     259: dup
+     260: getfield      #13                 // Field total:J
+     263: lconst_1
+     264: lsub
+     265: putfield      #13                 // Field total:J
+     268: goto          298
+     271: astore        5
+     273: new           #68                 // class java/lang/RuntimeException
+     276: dup
+     277: aload         5
+     279: invokespecial #70                 // Method java/lang/RuntimeException."<init>":(Ljava/lang/Throwable;)V
+     282: athrow
+     283: astore        7
+     285: aload_0
+     286: dup
+     287: getfield      #13                 // Field total:J
+     290: lconst_1
+     291: lsub
+     292: putfield      #13                 // Field total:J
+     295: aload         7
+     297: athrow
+     298: getstatic     #7                  // Field count:I
+     301: tableswitch   { // 1 to 4
+                     1: 332
+                     2: 332
+                     3: 332
+                     4: 332
+               default: 345
+          }
+     332: aload_0
+     333: dup
+     334: getfield      #13                 // Field total:J
+     337: lconst_1
+     338: ladd
+     339: putfield      #13                 // Field total:J
+     342: goto          345
+     345: iconst_2
+     346: iconst_3
+     347: multianewarray #73,  2            // class "[[I"
+     351: astore        5
+     353: iconst_0
+     354: istore        6
+     356: iload         6
+     358: ldc           #75                 // int 70000
+     360: if_icmpge     380
+     363: aload         5
+     365: iconst_0
+     366: aaload
+     367: iconst_0
+     368: dup2
+     369: iaload
+     370: iload         6
+     372: iadd
+     373: iastore
+     374: iinc          6, 1
+     377: goto          356
+     380: return
+    Exception table:
+       from    to  target type
+         253   258   271   Class java/lang/InterruptedException
+         253   258   271   Class java/lang/IllegalStateException
+         253   258   283   any
+         271   285   283   any
+
+  private void lambda$run$0();
+    descriptor: ()V
+    Code:
+       0: getstatic     #76                 // Field java/lang/System.out:Ljava/io/PrintStream;
+       3: aload_0
+       4: getfield      #13                 // Field total:J
+       7: invokevirtual #82                 // Method java/io/PrintStream.println:(J)V
+      10: return
+}
+Compiled from "Forms.java"
+class Forms$Reader {
+  final Forms this$0;
+    descriptor: LForms;
+
+  Forms$Reader(Forms);
+    descriptor: (LForms;)V
+    Code:
+       0: aload_0
+       1: aload_1
+       2: putfield      #1                  // Field this$0:LForms;
+       5: aload_0
+       6: invokespecial #7                  // Method java/lang/Object."<init>":()V
+       9: return
+
+  int read();
+    descriptor: ()I
+    Code:
+       0: aload_0
+       1: getfield      #1                  // Field this$0:LForms;
+       4: getfield      #13                 // Field Forms.hidden:I
+       7: ireturn
+}

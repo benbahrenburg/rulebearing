@@ -34,7 +34,7 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use rb_model::{
-    Accessor, AttributeElement, Attribution, CallElement, CodeLayer, DependencyKind,
+    AccessElement, Accessor, AttributeElement, Attribution, CallElement, CodeLayer, DependencyKind,
     ElementDependency, Language, Location, MemberElement, NamedArgument, TypeElement,
 };
 
@@ -165,7 +165,7 @@ const HIDDEN_ATTRIBUTES: &[&str] = &[
     "System.Runtime.CompilerServices.NullableAttribute",
     "System.Runtime.CompilerServices.NullableContextAttribute",
 ];
-const BACKING_FIELD: &str = "k__BackingField";
+pub(crate) const BACKING_FIELD: &str = "k__BackingField";
 const IS_EXTERNAL_INIT: &str = "System.Runtime.CompilerServices.IsExternalInit";
 
 /// Builds the code layer.
@@ -373,6 +373,20 @@ impl<'u> Builder<'u> {
         Some(Ref::of(Target::Type(self.universe.resolve(asm, token))))
     }
 
+    /// A field's full name, `Type Ns.Outer/Owner::name`, from its owner's definition.
+    pub(crate) fn field_full_name(
+        &self,
+        asm: usize,
+        owner: &Type,
+        ty: &crate::sig::TypeSig,
+        name: &str,
+    ) -> String {
+        let type_name = self
+            .universe
+            .sig_name(asm, ty, Self::generics_of(owner, None), true);
+        format!("{type_name} {}::{name}", owner.full_name.replace('+', "/"))
+    }
+
     pub(crate) fn target_name(&self, target: &Target) -> String {
         match target {
             Target::Type(r) => self.universe.full_name(r),
@@ -490,7 +504,8 @@ impl<'u> Builder<'u> {
         name
     }
 
-    fn is_generated(loaded: &Loaded, ty: &Type) -> bool {
+    /// Whether the compiler made a type, or one around it.
+    pub(crate) fn is_generated(loaded: &Loaded, ty: &Type) -> bool {
         let mut current = Some(ty);
         let mut steps = 0;
         while let Some(t) = current {
@@ -666,6 +681,7 @@ impl<'u> Builder<'u> {
         location: &Location,
     ) -> AttributeElement {
         AttributeElement {
+            meta: false,
             target: target.to_owned(),
             attribute_type: self.attribute_name(asm, attribute.type_),
             arguments: attribute.arguments.clone(),
@@ -902,19 +918,22 @@ impl<'u> Builder<'u> {
             &mut attribute_elements,
         );
         type_deps.extend(attribute_deps);
+        let on_attribute = element.kind == "attribute";
+        for attribute in &mut attribute_elements {
+            attribute.meta = on_attribute;
+        }
 
         let declaring_cecil = ty.full_name.replace('+', "/");
         let mut members = Vec::new();
         let mut member_deps_all: Vec<Found> = Vec::new();
         let mut files: Vec<String> = Vec::new();
         for field in &ty.fields {
-            if field.name.contains(BACKING_FIELD) || is_compiler_generated_name(&field.name) {
+            if crate::body::is_generated_field(&field.name) {
                 continue;
             }
-            let type_name = self.universe.sig_name(asm, &field.ty, generics, true);
             let mut member =
                 MemberElement::new(&ty.full_name, &field.name, "field", location.clone());
-            member.full_name = Some(format!("{type_name} {declaring_cecil}::{}", field.name));
+            member.full_name = Some(self.field_full_name(asm, ty, &field.ty, &field.name));
             member.visibility = Some(member_visibility(field.flags).to_owned());
             member.r#static = Some(field.flags & flags::STATIC != 0);
             member.readonly = Some(field.flags & flags::INIT_ONLY != 0);
@@ -1118,9 +1137,26 @@ impl<'u> Builder<'u> {
                     );
                 }
             }
-            for found in self.body(asm, ty, method) {
+            let body = self.body(asm, ty, method);
+            for access in body.accesses {
+                built.code.accesses.push(AccessElement {
+                    from: full_name.clone(),
+                    to: access.to,
+                    mode: access.mode.to_owned(),
+                    declared: None,
+                    location: Location {
+                        language: Language::Dotnet,
+                        file: access.at.file.or_else(|| method_location.file.clone()),
+                        line: access.at.line,
+                        column: access.at.column,
+                    },
+                });
+            }
+            for found in body.found {
                 if let Some(call) = &found.call {
                     built.code.calls.push(CallElement {
+                        declared: None,
+                        reference: false,
                         from: full_name.clone(),
                         to: call.clone(),
                         location: Location {
@@ -1153,7 +1189,7 @@ impl<'u> Builder<'u> {
         // as compiler-generated, so the code layer does too; their edges are the file's all the
         // same, and a dependency rule over Program.cs must see them.
         for method in ty.methods.iter().filter(|m| m.name == TOP_LEVEL_ENTRY) {
-            type_deps.extend(self.body(asm, ty, method));
+            type_deps.extend(self.body(asm, ty, method).found);
         }
         for found in type_deps {
             let Target::Type(target) = found.target.target else {

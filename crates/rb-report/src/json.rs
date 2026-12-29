@@ -60,7 +60,18 @@ pub const MARKDOWN_AHEAD_OF_PIN: &[&str] = &[
 /// rules.
 pub const RULE_SET_ADDITIONS: &[&str] = &["elements", "slices", "diagrams"];
 /// Rule keys Rulebearing adds (inside `summary.ruleSetUsed`).
-pub const RULE_ADDITIONS: &[&str] = &["fix", "examples", "owner", "expires", "allowEmpty"];
+pub const RULE_ADDITIONS: &[&str] = &[
+    "fix",
+    "examples",
+    "owner",
+    "expires",
+    "allowEmpty",
+    "priority",
+    "since",
+    "deprecated",
+    "replacedBy",
+    "graph",
+];
 
 fn remove(value: &mut Value, keys: &[&str]) {
     if let Value::Object(map) = value {
@@ -159,6 +170,32 @@ pub fn render(result: &Value, strict_schema: bool) -> Rendered {
 mod ahead_of_the_pin {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn strict_schema_removes_every_key_a_native_rule_adds() {
+        let upstream = json!({ "name": "r", "severity": "error", "comment": "c",
+            "from": { "path": "^a" }, "to": { "path": "^b" } });
+        let mut native = upstream.clone();
+        for (key, value) in [
+            ("fix", json!("move it")),
+            ("examples", json!({ "allowed": ["a -> c"] })),
+            ("owner", json!("core")),
+            ("expires", json!("2030-01-01")),
+            ("allowEmpty", json!(true)),
+            ("priority", json!("high")),
+            ("since", json!("1.0.0")),
+            ("deprecated", json!("2.0.0")),
+            ("replacedBy", json!("s")),
+            ("graph", json!({ "packages": ["com.shop.."] })),
+        ] {
+            native[key] = value;
+        }
+        for list in ["forbidden", "allowed", "required"] {
+            let mut result = json!({ "summary": { "ruleSetUsed": { list: [native.clone()] } } });
+            strip(&mut result);
+            assert_eq!(result["summary"]["ruleSetUsed"][list], json!([upstream]));
+        }
+    }
 
     #[test]
     fn strict_schema_removes_what_the_pinned_schema_does_not_know() {

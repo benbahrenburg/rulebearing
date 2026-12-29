@@ -1,0 +1,5 @@
+@startuml
+[SomeOrigin] <<..origin>>
+[SomeTarget] <<..target>>
+[SomeOrigin] --> [SomeTarget]
+@enduml

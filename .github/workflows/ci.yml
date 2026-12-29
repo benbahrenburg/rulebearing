@@ -63,7 +63,12 @@ jobs:
           dotnet-version: 10.0.x
       - run: npm ci --no-audit --no-fund --ignore-scripts
       - run: python -m pip install --quiet ruff mypy pytest hatchling packaging
-      # One entry point: doc links, rustfmt, clippy, eslint, prettier, ruff, mypy, dotnet format.
+      # The runner image's own JDK; its variable ends in the architecture.
+      - name: JDK 21
+        shell: bash
+        run: echo "JAVA_HOME=$(printenv | sed -n 's/^JAVA_HOME_21_[A-Za-z0-9]*=//p' | head -n 1)" >> "$GITHUB_ENV"
+      # One entry point: doc links, rustfmt, clippy, eslint, prettier, ruff, mypy, dotnet format,
+      # google-java-format and Error Prone.
       - run: cargo xtask lint --strict
 
   supply-chain:
@@ -130,14 +135,14 @@ jobs:
       - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2
         with:
           tool: cargo-hack
-      # Every combination of the three extractor features must build, because a narrower build
+      # Every combination of the four extractor features must build, because a narrower build
       # never linking the others is a promise of ADR-0010.
       - run: cargo hack check --package rb-cli --feature-powerset --no-dev-deps
-      # A Python-only build links no TypeScript or .NET extractor code (plan 0000 § 1.3, FR-CORE-01).
+      # A Python-only build links no TypeScript, .NET or Java extractor code (plan 0000 § 1.3, FR-CORE-01).
       - name: narrow build links only its extractor
         run: |
           tree="$(cargo tree -p rb-cli --no-default-features --features extract-python -e normal)"
-          for absent in rb-extract-ts rb-extract-dotnet oxc_parser oxc_resolver; do
+          for absent in rb-extract-ts rb-extract-dotnet rb-extract-java oxc_parser oxc_resolver; do
             if grep -q "$absent" <<<"$tree"; then echo "::error::$absent linked into a Python-only build"; exit 1; fi
           done
           grep -q rb-extract-python <<<"$tree"
@@ -361,6 +366,32 @@ jobs:
         env:
           RULEBEARING_BIN: ${{ github.workspace }}/target/release/rulebearing
 
+  # The Java packages (plan 0006, Step 10, 6F): the launcher, the Maven plugin and the JUnit adapter,
+  # each at its own 70% line floor (docs/adr/0018), the adapter against the built binary; then the
+  # packed files alone in a small project, and publish.sh against a stand-in for Maven Central.
+  java-packages:
+    name: java-packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      RULEBEARING_BINARY: ${{ github.workspace }}/target/release/rulebearing
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # The runner image's own JDK; its variable ends in the architecture.
+      - name: JDK 21
+        shell: bash
+        run: echo "JAVA_HOME=$(printenv | sed -n 's/^JAVA_HOME_21_[A-Za-z0-9]*=//p' | head -n 1)" >> "$GITHUB_ENV"
+      - run: cargo build --release --locked -p rb-cli
+      - run: wrappers/maven/mvnw -B -ntp -f wrappers/maven/pom.xml verify
+      - run: wrappers/maven/smoke.sh
+      - run: python -m pip install --quiet pytest pytest-cov
+      - run: python -m pytest wrappers/maven -p no:cacheprovider
+
   # Mutation testing runs in sixteen shards so the rule engine's mutants fit the time limit: the
   # whole scope on main is about 2,300 mutants, and at eight shards the slowest ones ran past the
   # 45 minutes (2026-11-22). The `mutants` job below is the required check and passes only when
@@ -514,7 +545,34 @@ jobs:
           fetch-depth: 0
       # Each suite's unported.json may only shrink, and holds no not-yet entry once plan 0002 is
       # implemented.
-      - run: scripts/gate2-ratchet.sh
+      - run: scripts/conformance-ratchet.sh 2
+
+  conformance-archunit:
+    name: conformance-gate-3
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # ArchUnit's fixture classes, their hashes and notice; ported.json and unported.json.
+      - run: scripts/gate3-check.sh
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      # Every ported case over the committed graphs, the graphs current with the fixtures, and
+      # ArchUnit's example rules against its integration tests' expected violations.
+      - run: cargo test -p rb-rules --test gate3 -- --nocapture
+      - run: cargo test -p rb-extract-java --test gate3_graphs
+      - run: cargo test -p rb-cli --test gate3_examples
+
+  gate3-ratchet:
+    name: gate3-ratchet
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # unported.json may only shrink, and holds no not-yet entry once plan 0006 is implemented.
+      - run: scripts/conformance-ratchet.sh 3
 
   ratchets:
     name: ratchets
@@ -566,7 +624,7 @@ jobs:
 
   # The guard catalogue: each recipe under cookbook/guards/ run with the public commands a user
   # runs, its violations byte-compared with the fixture's expected.json
-  # (docs/plans/pending/0005-guard-catalogue.md, Step 1).
+  # (docs/plans/implemented/0005-guard-catalogue.md, Step 1).
   guards:
     name: guards
     runs-on: ubuntu-latest
@@ -590,6 +648,8 @@ jobs:
             ./target/release/rulebearing test --config "$preset" --require-comment-token
           done
           ./target/release/rulebearing test --config presets/rulebearing/recommended.yaml
+          # Not in the library, but bundled in the binary (docs/adr/0086).
+          ./target/release/rulebearing test --config presets/rulebearing/quality.yaml --require-comment-token
 
   # The playground's wasm module (plan 0004, Step 2): rb-wasm built for wasm32-unknown-unknown,
   # bound for Node with wasm-bindgen, and run against every guard fixture's CLI output; the size

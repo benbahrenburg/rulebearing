@@ -345,6 +345,7 @@ impl Builder<'_, '_, '_> {
                 });
             }
             self.layer.attributes.push(AttributeElement {
+                meta: false,
                 target: target.to_owned(),
                 attribute_type: name,
                 arguments,

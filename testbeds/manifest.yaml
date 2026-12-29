@@ -3,7 +3,7 @@
 # Plan: docs/plans/implemented/0000-wave-0-spike.md, Step 7 and § 1.5. Runner: testbeds/run.sh.
 #
 # Fields: repo, sha (pinned by testbeds/pin.sh), role (oracle | greenfield | scale | own), languages,
-# tool (the incumbent: dependency-cruiser | netarchtest | archunitnet | import-linter | none), and per
+# tool (the incumbent: dependency-cruiser | netarchtest | archunitnet | import-linter | archunit | none), and per
 # tool: config (dependency-cruiser config, repository-relative), solution and test (.NET: the solution
 # Spike B builds and the architecture-test project the incumbent runs), dir (import-linter: the package
 # folder holding the contracts, default the root). For the oracle harness (testbeds/oracles/, plan
@@ -14,6 +14,10 @@
 # translation (import-linter: a hand translation under testbeds/oracles/configs/ used instead of
 # the import). A row whose tool is none has
 # nothing to run until the Rulebearing column exists (wave 1), so the runner records it without cloning.
+# jdk: the JDK release a Java row's build and tests run on, whatever the row's role.
+# test, tests, dir (archunit): the command that runs the architecture tests at
+# the checkout root, the folder of tests `import archunit` reads (default src/test/java) and the
+# module it is in (default the root); a row without `test` is only built (plan 0006, Steps 3 and 9).
 # build: the command, run at the checkout root, that builds a greenfield or scale row before
 # Rulebearing reads it (testbeds/greenfield.sh, testbeds/scale.sh; plan 0002, Step 15). NuGet audit
 # and warnings-as-errors are off there: an advisory published after the pinned SHA, or a newer SDK's
@@ -60,6 +64,13 @@ rows:
   - { repo: HKUDS/DeepTutor, sha: 11f9c15f6d2727ce07ff8d66e511b1e7ae2f8463, role: oracle, languages: [python], tool: import-linter }
   - { repo: langgenius/dify, sha: 3a017e8cccb316f23f601af65d2e8ce92e68f788, role: oracle, languages: [typescript, python], tool: import-linter, dir: api, note: "mixed-language oracle; the contracts are on the Python half" }
   - { repo: open-metadata/OpenMetadata, sha: 325c3ee7af5176f615f48b89747f027018d6d61a, role: oracle, languages: [typescript, python], tool: import-linter, dir: ingestion, pip: ["datamodel-code-generator==0.64.0", black, isort], prepare: "python -m pip install --quiet -e ./ingestion && mkdir -p ingestion/src/metadata/generated && python scripts/datamodel_generation.py && curl -fsSL -o \"$VIRTUAL_ENV/antlr-4.9.2-complete.jar\" https://www.antlr.org/download/antlr-4.9.2-complete.jar && echo \"bb117b1476691dc2915a318efd36f8957c0ad93447fb1dac01107eb15fe137cd  $VIRTUAL_ENV/antlr-4.9.2-complete.jar\" | shasum -a 256 -c - && java -jar \"$VIRTUAL_ENV/antlr-4.9.2-complete.jar\" -Dlanguage=Python3 -o ingestion/src/metadata/generated/antlr \"$PWD\"/openmetadata-spec/src/main/antlr4/org/openmetadata/schema/*.g4", note: "mixed-language oracle; the contracts are on the Python half. import-linter imports `metadata` to find it, and its `__init__.py` needs the generated code and the packages in `pip`: `prepare` is `make generate` at the pinned SHA without its JavaScript and install steps (the pydantic models, then the Python FQN parser with the antlr 4.9.2 tool, checksum pinned, which needs Java)" }
+  # The Java oracles (plan 0006, Steps 3 and 9). `build` compiles main and test classes with the
+  # repository's own wrapper on the JDK `jdk` names; what is read is the compiled output.
+  - { repo: TNG/ArchUnit, sha: 6c2d659e5681b50541930d236a8c46aed5e44a5c, role: oracle, languages: [java], tool: archunit, jdk: "25", build: "./gradlew --no-daemon --quiet classes testClasses", note: "v1.5.1, the Java conformance suite, so gate 3 compares it and not the oracle harness: of the 14 tests on its own code 11 are its own Java or not importable, and the other three read what an import option written in Java and another module's classes leave them" }
+  - { repo: jhipster/jhipster-lite, sha: 88cba4a609adc47b47aeec914e7ec4723768d854, role: oracle, languages: [java, typescript], tool: archunit, jdk: "21", build: "./mvnw --batch-mode --quiet -DskipTests test-compile", test: "./mvnw --batch-mode --quiet -Dtest='*ArchTest' test", note: "HexagonalArchTest, the shape every JHipster application carries" }
+  - { repo: thombergs/buckpal, sha: dc819c66640be4f42100a622b9e97b1e82ad75a7, role: oracle, languages: [java], tool: archunit, jdk: "17", build: "./gradlew --no-daemon --quiet classes testClasses", test: "./gradlew --no-daemon --quiet test --tests '*DependencyRuleTests'", note: "DependencyRuleTests with a custom HexagonalArchitecture helper" }
+  # ddd-by-examples/library was considered: its Spring Boot milestone plugin is no longer served anonymously, so it cannot be built.
+  - { repo: TNG/ArchUnit-Examples, sha: 67b4d63ae2d2d4c6109fbe3970853da12fc2dc44, role: oracle, languages: [java], tool: archunit, jdk: "21", build: "./gradlew --no-daemon --quiet classes testClasses", test: "./gradlew --no-daemon --quiet --continue :example-junit5:test", dir: example-junit5, note: "ArchUnit's own examples; its tests fail on purpose" }
   - { repo: microsoft/semantic-kernel, sha: ca40aa7226531d28a721d0ca0e451d0aaf86dafc, role: greenfield, languages: [dotnet, python, typescript], tool: none, build: "dotnet build dotnet/SK-dotnet.slnx -p:DebugType=portable -p:EnableWindowsTargeting=true -p:NuGetAudit=false -p:TreatWarningsAsErrors=false" }
   - { repo: microsoft/autogen, sha: 027ecf0a379bcc1d09956d46d12d44a3ad9cee14, role: greenfield, languages: [python, dotnet, typescript], tool: none, build: "dotnet build dotnet/AutoGen.sln -p:DebugType=portable -p:EnableWindowsTargeting=true -p:NuGetAudit=false -p:TreatWarningsAsErrors=false", note: "the integration-test project runs `uv sync` of the locked Python workspace during the build; the nightly installs uv 0.12.5 for it (a property set inside that target, so `-p:CreateVenv=False` cannot skip it)" }
   - { repo: jasontaylordev/CleanArchitecture, sha: 1d71eefc5ccf9a5e9b2db86e4cf08070148c7bb4, role: greenfield, languages: [dotnet, typescript], tool: none, build: "dotnet build CleanArchitecture.slnx -p:DebugType=portable -p:NuGetAudit=false -p:TreatWarningsAsErrors=false" }
@@ -72,11 +83,18 @@ rows:
   - { repo: getsentry/sentry, sha: 813bab919d13177e71d444b187473ee3cd881ae4, role: greenfield, languages: [python, typescript], tool: none }
   - { repo: zulip/zulip, sha: 370f7b66fca175e66f9545330f4534290cc9f9db, role: greenfield, languages: [python, typescript], tool: none }
   - { repo: PostHog/posthog, sha: 3ad9f699e53d824e424514f521a9432b27faa347, role: greenfield, languages: [python, typescript], tool: none }
+  # The Java greenfield beds (plan 0006, Step 9): two generated applications, one on each build tool.
+  # The web client is left out of the build, so its npm packages are findings init baselines.
+  - { repo: jhipster/jhipster-sample-app, sha: cd6f935f6733d51b7051d1f50d418263ebc0dcd2, role: greenfield, languages: [java, typescript], tool: none, jdk: "21", build: "./mvnw --batch-mode --quiet -DskipTests -P-webapp test-compile", note: "Maven" }
+  - { repo: jhipster/jhipster-sample-app-gradle, sha: 650643167588690d116e4c5dbc74f18cae7c2ff3, role: greenfield, languages: [java, typescript], tool: none, jdk: "21", build: "./gradlew --no-daemon --quiet classes testClasses -x webapp", note: "Gradle" }
   - { repo: n8n-io/n8n, sha: f89687fd8751970cdf8b9cb76761a1258728ca62, role: scale, languages: [typescript], tool: none, note: "Vue single-file components" }
   - { repo: grafana/grafana, sha: 423f85091b0a63a21fb571122a933133da1652cd, role: scale, languages: [typescript], tool: none }
   - { repo: elastic/kibana, sha: b502e688526bca862855361abf0081d84e65c547, role: scale, languages: [typescript], tool: none }
   - { repo: dotnet/aspnetcore, sha: b4be275a3b4fd83c304e7377403561a73eb4249e, role: scale, languages: [dotnet], tool: none, build: "./restore.sh && ./eng/build.sh --build-managed --no-build-nodejs --no-build-java --no-build-installers", submodules: [src/submodules/MessagePack-CSharp], note: "hundreds of projects, source-link PDB paths; Components.Server compiles MessagePack-CSharp from its submodule" }
   - { repo: jellyfin/jellyfin, sha: fd75964da853765d63101b4889f23a4161e2758b, role: scale, languages: [dotnet], tool: none, build: "dotnet build Jellyfin.sln -p:DebugType=portable -p:NuGetAudit=false -p:TreatWarningsAsErrors=false" }
   - { repo: home-assistant/core, sha: f50d777440e878554ef6872062341d24c6da0289, role: scale, languages: [python], tool: none, note: "namespace packages, dynamic imports" }
+  # Flink's `fast` profile leaves its checks out and `skip-webui-build` its Angular client. It is
+  # packaged, not only compiled: some modules read classes from the jars others shade.
+  - { repo: apache/flink, sha: f8125e1ea085a43ad1c9ee0c3b02a98a9aa870d8, role: scale, languages: [java, python], tool: none, jdk: "17", build: "./mvnw --batch-mode --quiet -T1C -DskipTests -Dfast -Pskip-webui-build package", note: "release-2.4.0" }
   - { repo: benbahrenburg/ai-sdk-otel-logger, sha: b3072ce0cb125ccd3b184c05cda6bbf9de1cdca6, role: own, languages: [typescript], tool: none, note: "the maintainer's TypeScript library, the first user" }
   - { repo: benbahrenburg/rulebearing, sha: 06768cbcbf80b2efc25585a21cea56b2abcc6fbb, role: own, languages: [rust, typescript, python, csharp], tool: none, note: "this repository; the nightly reads its own checkout" }

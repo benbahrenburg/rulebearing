@@ -28,6 +28,7 @@ const LINES: &[(&str, &str)] = &[
     ("rulebearing:typescript", "typescript"),
     ("rulebearing:dotnet", "dotnet"),
     ("rulebearing:python", "python"),
+    ("rulebearing:java", "java"),
     (
         "[rulebearing:typescript, rulebearing:recommended]",
         "typescript-only",
@@ -40,6 +41,9 @@ const LINES: &[(&str, &str)] = &[
         "[rulebearing:python, rulebearing:recommended]",
         "python-only",
     ),
+    ("[rulebearing:java, rulebearing:recommended]", "java-only"),
+    ("rulebearing:quality", "quality"),
+    ("rulebearing:java-coding-rules", "java-coding-rules"),
     ("rulebearing:nextjs", "nextjs"),
     ("rulebearing:clean-architecture", "clean-architecture"),
     ("rulebearing:django", "django"),
@@ -139,7 +143,8 @@ fn recommended_is_the_union_of_the_language_presets() -> Result<(), Box<dyn Erro
         [
             "rulebearing:typescript",
             "rulebearing:dotnet",
-            "rulebearing:python"
+            "rulebearing:python",
+            "rulebearing:java"
         ]
     );
     let mut orphans = Vec::new();
@@ -157,7 +162,7 @@ fn recommended_is_the_union_of_the_language_presets() -> Result<(), Box<dyn Erro
 
 #[test]
 fn the_language_presets_carry_their_exclusions_and_nothing_else() -> Result<(), Box<dyn Error>> {
-    for name in ["dotnet", "python"] {
+    for name in ["dotnet", "python", "java"] {
         let preset = written(name)?;
         let mut keys: Vec<&str> = preset
             .as_object()
@@ -211,6 +216,11 @@ fn a_single_language_repository_carries_no_other_language_s_exclusions()
             &["dist", "coverage"][..],
             &["obj", "venv"][..],
         ),
+        (
+            "[rulebearing:java, rulebearing:recommended]",
+            &["gradle", "generated"][..],
+            &["obj", "venv", "dist"][..],
+        ),
     ] {
         let config: Value = serde_json::from_str(&resolved(line)?)?;
         let exclude = config["options"]["exclude"].to_string();
@@ -225,7 +235,7 @@ fn a_single_language_repository_carries_no_other_language_s_exclusions()
         for part in foreign {
             assert!(!exclude.contains(part), "{line}: {part} not in {exclude}");
         }
-        let foreign_orphans = ["Program", "__main__", "tsconfig"]
+        let foreign_orphans = ["Program", "__main__", "tsconfig", "package"]
             .iter()
             .filter(|p| orphans.contains(*p))
             .count();
@@ -233,6 +243,46 @@ fn a_single_language_repository_carries_no_other_language_s_exclusions()
             foreign_orphans, 1,
             "{line}: its own orphan exclusions only: {orphans}"
         );
+    }
+    Ok(())
+}
+
+/// `recommended` alone is what a repository of several languages extends: no language's
+/// exclusion may drop another's files.
+#[test]
+fn a_java_package_named_after_an_output_folder_is_kept() -> Result<(), Box<dyn Error>> {
+    let recommended = written("recommended")?;
+    let excluded = |path: &str| -> Result<bool, Box<dyn Error>> {
+        for pattern in strings(&recommended, "/options/exclude/path") {
+            if regex::Regex::new(&pattern)?.is_match(path) {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    };
+    for kept in [
+        "src/main/java/com/shop/adapter/out/persistence/Orders.java",
+        "src/main/java/com/shop/build/A.java",
+        "src/main/java/com/shop/target/B.java",
+        "src/main/java/com/shop/dist/a.java",
+        "about/lib.ts",
+    ] {
+        assert!(!excluded(kept)?, "{kept}");
+    }
+    for left_out in [
+        "dist/a.js",
+        "dist/a",
+        "web/out/main.js",
+        "web/out/java",
+        "build/lib/nova",
+        ".next/server/a.lava",
+        "coverage/",
+        "target/generated-sources/annotations/com/A.java",
+        "build/generated/sources/annotationProcessor/java/main/com/A.java",
+        "src/main/generated/com/shop/Tables.java",
+        ".mvn/wrapper/MavenWrapperDownloader.java",
+    ] {
+        assert!(excluded(left_out)?, "{left_out}");
     }
     Ok(())
 }
@@ -255,7 +305,7 @@ fn every_native_preset_is_snapshotted() {
 #[test]
 fn framework_presets_are_documented_opinions() -> Result<(), Box<dyn Error>> {
     let mut seen: Vec<String> = Vec::new();
-    for language in ["recommended", "typescript", "dotnet", "python"] {
+    for language in ["recommended", "typescript", "dotnet", "python", "java"] {
         seen.extend(rule_names(&written(language)?));
     }
     for name in FRAMEWORK_PRESETS {
@@ -310,6 +360,57 @@ fn framework_presets_are_documented_opinions() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+/// `rulebearing:quality` is opt-in and composes after the language presets
+/// ([ADR-0086](../../../docs/adr/0086-rulebearing-quality-is-an-opt-in-preset.md)): rules only, no
+/// name another preset declares, no path a repository would have to change, and no preset extends it.
+#[test]
+fn quality_is_opt_in_and_needs_no_layout() -> Result<(), Box<dyn Error>> {
+    let preset = written("quality")?;
+    let top: Vec<&str> = preset
+        .as_object()
+        .map(|o| o.keys().map(String::as_str).collect())
+        .unwrap_or_default();
+    assert_eq!(top, ["rules"], "rules only");
+    let names = rule_names(&preset);
+    assert_eq!(
+        names,
+        [
+            "no-folder-cycles",
+            "no-hub-modules",
+            "no-copyleft-dependencies"
+        ]
+    );
+    for (other, text) in NATIVE_PRESETS.iter().filter(|(n, _)| *n != "quality") {
+        assert!(!text.contains("rulebearing:quality"), "{other} extends it");
+        for name in rule_names(&written(other)?) {
+            assert!(!names.contains(&name), "{other} declares {name} too");
+        }
+    }
+    for rule in preset
+        .pointer("/rules/dependencies/forbidden")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let name = rule["name"].as_str().unwrap_or_default();
+        let comment = rule["comment"].as_str().unwrap_or_default();
+        assert_eq!(
+            rb_config::decision_token(comment),
+            Some("adr:0086".to_owned()),
+            "{name}"
+        );
+        assert!(
+            rule["fix"].as_str().is_some_and(|f| f.len() > 20),
+            "{name}: fix"
+        );
+        assert!(
+            rule.pointer("/from/path").is_none(),
+            "{name} selects by a path"
+        );
+    }
+    Ok(())
+}
+
 fn rule_names(preset: &Value) -> Vec<String> {
     preset
         .pointer("/rules/dependencies/forbidden")
@@ -343,12 +444,62 @@ fn every_framework_preset_has_its_readme_section() -> Result<(), Box<dyn Error>>
     Ok(())
 }
 
-/// No framework preset carries a warning into the run of a repository that extends it: no pattern
+/// `rulebearing:java-coding-rules` is opt-in
+/// ([plan 0006, Step 6](../../../docs/plans/pending/0006-java-archunit.md#step-6-layered-onion-modules-plantuml-considering-the-coding-rules-preset-6c)):
+/// element rules only, each over Java alone, with a fix, a reason and the decision, and no preset
+/// extends it. None selects with a `where`, so none is vacuous on a build that has classes.
+#[test]
+fn java_coding_rules_are_opt_in_and_select_every_class() -> Result<(), Box<dyn Error>> {
+    let preset = written("java-coding-rules")?;
+    let top: Vec<&str> = preset
+        .as_object()
+        .map(|o| o.keys().map(String::as_str).collect())
+        .unwrap_or_default();
+    assert_eq!(top, ["rules"], "rules only");
+    for (other, text) in NATIVE_PRESETS
+        .iter()
+        .filter(|(n, _)| *n != "java-coding-rules")
+    {
+        assert!(
+            !text.contains("rulebearing:java-coding-rules"),
+            "{other} extends it"
+        );
+    }
+    let rules = preset
+        .pointer("/rules/elements")
+        .and_then(Value::as_array)
+        .ok_or("no element rules")?;
+    assert_eq!(rules.len(), 10);
+    for rule in rules {
+        let name = rule["name"].as_str().unwrap_or_default();
+        let comment = rule["comment"].as_str().unwrap_or_default();
+        assert_eq!(
+            rb_config::decision_token(comment),
+            Some("adr:0041".to_owned()),
+            "{name}"
+        );
+        for key in ["fix", "because"] {
+            assert!(
+                rule[key].as_str().is_some_and(|t| !t.is_empty()),
+                "{name}: {key}"
+            );
+        }
+        assert_eq!(rule["severity"], "error", "{name}");
+        assert_eq!(rule["select"]["language"], "java", "{name}");
+        assert!(rule["select"].get("where").is_none(), "{name}");
+    }
+    Ok(())
+}
+
+/// No opt-in preset carries a warning into the run of a repository that extends it: no pattern
 /// nests a quantifier, which dependency-cruiser's safe-regex would refuse and the loader would
 /// report on every run.
 #[test]
-fn framework_presets_load_without_warnings() -> Result<(), Box<dyn Error>> {
-    for name in FRAMEWORK_PRESETS {
+fn opt_in_presets_load_without_warnings() -> Result<(), Box<dyn Error>> {
+    for name in FRAMEWORK_PRESETS
+        .iter()
+        .chain(&["quality", "java-coding-rules"])
+    {
         let config = load_text(
             &format!("extends: rulebearing:{name}\n"),
             Syntax::Yaml,

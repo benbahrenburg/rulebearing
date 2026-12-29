@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "src/orders/old-total.ts",
+      "to": "src/orders/old-total.ts",
+      "type": "module",
+      "rule": {
+        "name": "no-orphans",
+        "severity": "warn"
+      },
+      "id": "RB-be2042be",
+      "fix": "Delete the module, import it from where it belongs, or add its path to this rule's from.pathNot if it is an entry point.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

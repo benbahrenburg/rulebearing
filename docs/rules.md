@@ -62,10 +62,60 @@ rules:
 ```
 
 - **Element rules.** `select.kind` is `type`, `class`, `interface`, `attribute`, `member`, `field`, `method`, `property`, `function` or `module`; `where` holds predicates (`arePublic`, `doNotHaveName`) and `should` conditions (`bePublic`, `notHaveName`); `all`, `any` and `not` combine them, and ArchUnitNET's `And` / `Or` chains are their left-to-right fold. A `...That` key (`dependOnAnyTypesThat`) takes a nested selector. `exist` and `notExist` may sit anywhere in a condition. An empty selection is vacuous unless `allowEmpty` is set or the conditions mention `exist`. `select.includeReferenced` also selects the types the code references but does not define ([ADR-0035](adr/0035-referenced-types-in-the-code-layer.md)).
-- **Every language.** Each key's answer in .NET, TypeScript, JavaScript and Python is in the [generated reference](reference/element-rules.md). A key a language cannot answer (`beSealed` in Python) is exit 3 naming the rule, unless `select.language` leaves that language out ([ADR-0014](adr/0014-no-invented-cross-language-edges.md)).
+- **Every language.** Each key's answer in .NET, TypeScript, JavaScript, Python and Java is in the [generated reference](reference/element-rules.md). A key a language cannot answer (`beSealed` in Python) is exit 3 naming the rule, unless `select.language` leaves that language out ([ADR-0014](adr/0014-no-invented-cross-language-edges.md)).
 - **Every kind.** The reference's Kinds column says which `select.kind`s each key means something for: `beSealed` for types, `beVirtual` for methods and properties, `adhereToPlantUmlDiagram` (and so a diagram rule) for types and functions. A key used on another kind is exit 3 naming the rule, the key and the kind, rather than a fixed answer; a nested selector's `where` is checked against its own kind and languages. `kind: module` selects the module layer's modules: a name (the file name), a full name (the source), dependencies (the resolved imports; `onlyDependOn` judges those on modules of the run that are neither core nor unresolved) and a namespace (a TypeScript or JavaScript module's path, a Python module's dotted name, any namespace a .NET file declares), and nothing else.
-- **Slices** group .NET types by namespace and TypeScript and Python modules by path or dotted name. `(*)` and `(**)` name a slice as ArchUnitNET does, by everything after the prefix; `Ns.(**)..` names it by the first segment, and `segments: 1` keeps one segment whatever follows, which is import-linter's `acyclic_siblings` ([ADR-0034](adr/0034-slices-group-types-or-modules-and-segments.md)).
-- **Diagrams** read the PlantUML component subset ArchUnitNET reads; a malformed diagram is exit 3 with ArchUnitNET's exception name.
+- **Slices** group .NET and Java types by namespace and TypeScript and Python modules by path or dotted name. `(*)` and `(**)` name a slice as ArchUnitNET does, by everything after the prefix; `Ns.(**)..` names it by the first segment, and `segments: 1` keeps one segment whatever follows, which is import-linter's `acyclic_siblings` ([ADR-0034](adr/0034-slices-group-types-or-modules-and-segments.md)). Over Java, `matching` is an ArchUnit package identifier (`com.shop.(*)..`) and every captured group is part of the name.
+- **Diagrams** read the PlantUML component subset ArchUnitNET reads; a malformed diagram is exit 3 with ArchUnitNET's exception name. `considering: all`, `diagram` or `{ packages: … }` chooses which dependencies are judged, and `ignoreDependencies: [{ from, to }]` leaves some out.
+
+## Layers by name and onions
+
+`rules.layers` also takes named layers, with the constraints of ArchUnit's `layeredArchitecture()` ([ADR-0087](adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)):
+
+```yaml
+rules:
+  layers:
+    - name: shop
+      comment: "adr:0012"
+      considering: layers          # the default; or all, or { packages: [com.shop..] }
+      layers:
+        - { name: web, package: com.shop.web.., mayNotBeAccessedByAnyLayer: true }
+        - { name: service, package: com.shop.service.., mayOnlyBeAccessedByLayers: [web] }
+        - { name: store, package: com.shop.store.., mayNotAccessAnyLayer: true, optional: true }
+      ignoreDependency:
+        - { from: "^com\\.shop\\.store\\.Legacy$", to: "^com\\.shop\\.web\\." }
+  onion:
+    - name: onion
+      comment: "adr:0013"
+      domainModels: { package: com.shop.domain.model.. }
+      domainServices: { package: com.shop.domain.service.. }
+      applicationServices: { package: com.shop.application.. }
+      adapters:
+        rest: { package: com.shop.adapter.rest.. }
+        store: { package: com.shop.adapter.store.. }
+```
+
+- A layer is given by one of `package` (package identifiers: `com.shop.web..` is that package and every one below it), `packages` (regular expressions over the package or namespace) and `path` (regular expressions over the module's path, for any language).
+- `language: java` (or a list) says whose code the entry judges. A repository that also holds TypeScript or JavaScript needs it on layers given by package, because those modules have no package: without it the run is exit 3, as for a hand-written `from.namespace` without `from.language`. `onion` has the same key.
+- The constraints are `mayOnlyBeAccessedByLayers`, `mayNotBeAccessedByAnyLayer`, `mayOnlyAccessLayers` and `mayNotAccessAnyLayer`. Each becomes one `forbidden` rule per pair it closes, named `<entry>:<layer>-accessed-by-<other>` or `<entry>:<layer>-accesses-<other>`; `rulebearing config expand` prints them.
+- A layer that holds nothing fails the run unless it is `optional`. `complete: true` asks that everything be in a layer, except what `completeIgnoring` names.
+- In an onion the domain models depend on nothing, the domain services on the models, the application services on both, and an adapter on all three but on no other adapter. It judges every dependency unless `considering` says otherwise, so code in no ring may use no ring. A ring that is left out takes no part.
+
+## Slices by annotation, and what a slice may use
+
+A slice rule names its slices by one of `matching` and `definedBy`. `definedBy: { annotation, name }` makes each type with the annotation, a `package-info` included, the root of a slice: its package and those below, named by the annotation's element. `definedBy: { rootClasses: … }` takes a selector for the roots.
+
+```yaml
+rules:
+  slices:
+    - name: modules-use-what-they-declare
+      comment: "adr:0014"
+      definedBy: { annotation: com.shop.Module, name: name }
+      should:
+        - respectAllowedDependencies: { fromAnnotation: allowedDependencies }
+        - onlyDependThrough: { annotation: com.shop.Module, packages: exposedPackages }
+```
+
+`respectAllowedDependencies` also takes a map, `{ orders: [customers], customers: [] }`, and `onlyDependThrough` a selector or `{ packages: … }`. `naming` renames slices with the captured groups (`naming: "Shop $1"`), `considering` says whether dependencies on what is in no slice count, and `ignoreDependency` leaves dependencies out.
 
 ## Keys across languages
 
@@ -73,12 +123,12 @@ A native dependency rule may also narrow `from` and `to` by `language`, `namespa
 
 Not every extractor records every property:
 
-| Property (keys) | .NET | TypeScript, JavaScript | Python |
-| --- | --- | --- | --- |
-| `namespaces` (`namespace`, `namespaceNot`) | the namespaces the file declares | not recorded | the dotted module name |
-| `project` (`project`, `projectNot`) | the `.csproj` (or loaded assembly) path | not recorded | the top-level package |
-| assembly (`assembly`, `assemblyNot`) | the assembly of the file's types | not recorded | not recorded |
-| `dependencyKind` (`dependencyKind`, `dependencyKindNot`) | `inherits`, `implements`, `attribute`, ... | `import` | `import` |
+| Property (keys) | .NET | TypeScript, JavaScript | Python | Java |
+| --- | --- | --- | --- | --- |
+| `namespaces` (`namespace`, `namespaceNot`) | the namespaces the file declares | not recorded | the dotted module name | the package |
+| `project` (`project`, `projectNot`) | the `.csproj` (or loaded assembly) path | not recorded | the top-level package | the build module's folder |
+| assembly (`assembly`, `assemblyNot`) | the assembly of the file's types | not recorded | not recorded | not recorded |
+| `dependencyKind` (`dependencyKind`, `dependencyKindNot`) | `inherits`, `implements`, `attribute`, ... | `import` | `import` | `inherits`, `implements`, `attribute`, ... |
 
 A rule whose `from` or `to` narrows by a property that a language the side can select does not record is exit 3 naming the rule, the side, the key and the language, because the key would be false for every module of that language ([ADR-0014](adr/0014-no-invented-cross-language-edges.md)). Add that side's `language` to leave the language out: `from: { language: dotnet, namespace: "^Shop\\." }`. `to` can select the targets of the edges from what `from` can select, since no edge crosses languages. A core or external module, which no extractor analysed, has none of these properties and matches neither a key nor its `Not` form. The table is data in `rb-config` (`capability::records`).
 

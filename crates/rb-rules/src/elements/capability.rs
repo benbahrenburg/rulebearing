@@ -18,8 +18,8 @@
 //! rule's selection for `select.where` and `should`, a nested selector's own kind and languages
 //! for that selector's `where`.
 
-use rb_config::capability::{Applicability, applicability};
-use rb_config::elements::{ElementRule, Expr, Kind, Objects, Operand, Selector};
+use rb_config::capability::{Applicability, applicability, modifier};
+use rb_config::elements::{Concept, ElementRule, Expr, Kind, Objects, Operand, Selector, Test};
 use rb_model::Language;
 
 use super::{Architecture, ElementError};
@@ -27,15 +27,39 @@ use super::{Architecture, ElementError};
 use Capability::Unanswerable;
 pub use rb_config::capability::{Capability, capability};
 
-/// The selector a test's operand nests, if any (`dependOnAnyTypesThat`, an attribute given by a
-/// selector).
-fn nested(operand: &Operand) -> Option<&Selector> {
-    match operand {
-        Operand::Objects(Objects::Selector(s))
-        | Operand::Attribute {
-            attribute: Some(Objects::Selector(s)),
-            ..
-        } => Some(s.as_ref()),
+/// The selectors a test's operand nests (`dependOnAnyTypesThat`, an attribute given by a
+/// selector, a field and its type).
+fn nested(operand: &Operand) -> Vec<&Selector> {
+    let given = match operand {
+        Operand::Objects(objects) => [Some(objects), None],
+        Operand::Attribute { attribute, .. } => [attribute.as_ref(), None],
+        Operand::Field { owner, field, .. } => [owner.as_ref(), field.as_ref()],
+        _ => [None, None],
+    };
+    given
+        .into_iter()
+        .flatten()
+        .filter_map(|objects| match objects {
+            Objects::Selector(s) => Some(s.as_ref()),
+            Objects::Names(_) => None,
+        })
+        .collect()
+}
+
+/// Why `language` cannot answer a test on objects of `kind`, when it cannot.
+fn refusal(test: &Test, kind: Kind, language: Language) -> Option<String> {
+    if let Unanswerable(why) = capability(test.concept, language) {
+        return Some(why.to_owned());
+    }
+    match (&test.operand, test.concept) {
+        (Operand::Names(names), Concept::HaveModifier) => {
+            names
+                .iter()
+                .find_map(|name| match modifier(language, kind, name) {
+                    Unanswerable(why) => Some(format!("`{name}`: {why}")),
+                    _ => None,
+                })
+        }
         _ => None,
     }
 }
@@ -77,19 +101,18 @@ fn check(
                 });
             }
             for language in languages {
-                if let Unanswerable(why) = capability(test.concept, *language) {
+                if let Some(why) = refusal(test, kind, *language) {
                     return Err(ElementError::Unanswerable {
                         rule: rule.to_owned(),
                         key: test.key.clone(),
                         language: language.as_str().to_owned(),
-                        why: why.to_owned(),
+                        why,
                     });
                 }
             }
-            match nested(&test.operand) {
-                Some(selector) => validate_selector(architecture, rule, selector),
-                None => Ok(()),
-            }
+            nested(&test.operand)
+                .into_iter()
+                .try_for_each(|selector| validate_selector(architecture, rule, selector))
         }
     }
 }

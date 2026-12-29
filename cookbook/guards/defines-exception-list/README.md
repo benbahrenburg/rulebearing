@@ -2,7 +2,7 @@
 
 A named exception list kept out of the regex. The packages still migrating live in `eng/migration.json`, which has its own owner and review, and `${migratingPackages}` substitutes them.
 
-- Plan: [plan 0005, Step 4](../../../docs/plans/pending/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
+- Plan: [plan 0005, Step 4](../../../docs/plans/implemented/0005-guard-catalogue.md#step-4-the-lifecycle-recipes-and-their-negative-cases-5e)
 - Source: the guard cookbook's budgets and exceptions section ([docs/artifacts/guard-cookbook.html](../../../docs/artifacts/guard-cookbook.html))
 - Requirement: [FR-CFG-04](../../../docs/prd.md#fr-cfg-04)
 

@@ -1,0 +1,212 @@
+{
+ "cases": [
+  {
+   "id": "property_predicates_0",
+   "archunit": "methods that are final should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areNoConstructors": true
+       },
+       {
+        "haveModifier": [
+         "final"
+        ]
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodB(boolean)"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_1",
+   "archunit": "methods that are not final should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areNoConstructors": true
+       },
+       {
+        "doNotHaveModifier": [
+         "final"
+        ]
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodC(char)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodD()"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_2",
+   "archunit": "methods that are static should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areNoConstructors": true
+       },
+       {
+        "areStatic": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodB(boolean)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodD()"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_3",
+   "archunit": "methods that are not static should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areNoConstructors": true
+       },
+       {
+        "areNotStatic": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodC(char)"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_4",
+   "archunit": "methods that are final and are static should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areNoConstructors": true
+       },
+       {
+        "all": [
+         {
+          "haveModifier": [
+           "final"
+          ]
+         },
+         {
+          "areStatic": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodB(boolean)"
+    ]
+   }
+  },
+  {
+   "id": "property_predicates_5",
+   "archunit": "methods that are final or are static should condition text",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areNoConstructors": true
+       },
+       {
+        "any": [
+         {
+          "haveModifier": [
+           "final"
+          ]
+         },
+         {
+          "areStatic": true
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "should": {
+     "exist": true
+    }
+   },
+   "expect": {
+    "selected": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodA([I)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodB(boolean)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenMethodsTest$ClassWithVariousMembers.methodD()"
+    ]
+   }
+  }
+ ]
+}

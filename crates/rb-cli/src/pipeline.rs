@@ -10,12 +10,13 @@
 //!   [FR-CLI-05](../../../docs/prd.md#fr-cli-05) (the extraction in parts the cache keeps:
 //!   [Wave 3, Step 2](../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#21-steps-for-sub-wave-3a-cache---affected-diff---exit-code-mode-strict))
 
+use std::collections::BTreeSet;
 #[cfg(any(feature = "extract-ts", feature = "extract-python"))]
 use std::path::PathBuf;
 
 use rb_config::{Config, ConfigError};
 use rb_model::{
-    ExtractError, ExtractRequest, Extraction, GraphDocument, Inspected, Language, Receipt,
+    ExtractError, ExtractRequest, Extraction, GraphDocument, Inspected, Language, Location, Receipt,
 };
 use rb_rules::graph::filters::{Filter, Filters};
 use rb_rules::rewrap::{FormatOptions, rewrap};
@@ -166,6 +167,9 @@ pub struct Parts {
     /// The Python extraction, likewise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub python: Option<Extraction>,
+    /// The Java extraction, likewise.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub java: Option<Extraction>,
 }
 
 /// How one language is extracted in a run.
@@ -191,6 +195,8 @@ pub struct Plans {
     pub dotnet: Plan,
     /// Python.
     pub python: Plan,
+    /// Java: [`Plan::Full`] or [`Plan::Reuse`]; the compiled build is the unit of change.
+    pub java: Plan,
     /// Keep each file's state in [`Extraction::files`].
     pub keep_file_states: bool,
     /// Keep the walk of the inputs in [`Extraction::walk`], for a caller that watches its
@@ -239,6 +245,13 @@ pub fn python_enabled(ctx: &Context<'_>, config: &Config) -> bool {
     config.languages.python.is_some() || has_root_file(&ctx.cwd, project)
 }
 
+/// Whether the Java extractor runs: `languages.java` is set or a `pom.xml` or a Gradle settings
+/// or build script sits in the working directory.
+#[cfg(feature = "extract-java")]
+pub fn java_enabled(ctx: &Context<'_>, config: &Config) -> bool {
+    config.languages.java.is_some() || rb_extract_java::discover::has_build_file(&ctx.cwd)
+}
+
 /// `options.exclude` and `includeOnly` applied to the modules of an extractor that does not apply
 /// them while it walks, with the same filter code the report uses.
 fn filter_paths(config: &Config, modules: Vec<rb_model::Module>) -> Vec<rb_model::Module> {
@@ -266,9 +279,45 @@ fn filter_paths(config: &Config, modules: Vec<rb_model::Module>) -> Vec<rb_model
         .collect()
 }
 
+/// [`filter_paths`], with the same files taken out of what the element rules judge, as they are
+/// for the TypeScript extractor, which never reads them.
+fn filter_part(
+    config: &Config,
+    modules: Vec<rb_model::Module>,
+    code: Option<&mut rb_model::CodeLayer>,
+) -> Vec<rb_model::Module> {
+    let mut dropped: BTreeSet<String> = modules.iter().map(|m| m.source.clone()).collect();
+    let kept = filter_paths(config, modules);
+    for module in &kept {
+        dropped.remove(&module.source);
+    }
+    if let Some(code) = code.filter(|_| !dropped.is_empty()) {
+        drop_files(code, &dropped);
+    }
+    kept
+}
+
+/// Takes what `files` declare out of a code layer. A type declared in them only becomes one the
+/// run references and does not analyse ([`rb_model::code::TypeElement::referenced`]), as a type of
+/// a library is: no rule selects it, and what a rule asks about it as the target of another type
+/// still has an answer. Its members and what their bodies use are gone.
+fn drop_files(code: &mut rb_model::CodeLayer, files: &BTreeSet<String>) {
+    let inside = |location: &Location| location.file.as_ref().is_some_and(|f| files.contains(f));
+    for ty in &mut code.types {
+        if inside(&ty.location) && ty.files.iter().all(|f| files.contains(f)) {
+            ty.referenced = Some(true);
+            ty.dependencies.clear();
+        }
+    }
+    code.members.retain(|m| !inside(&m.location));
+    code.calls.retain(|c| !inside(&c.location));
+    code.accesses.retain(|a| !inside(&a.location));
+}
+
 /// Extracts every language under `paths` and merges the graphs: TypeScript and JavaScript as
 /// wave 1 did; .NET when `languages.dotnet` is set or a solution sits in the working directory;
-/// Python when `languages.python` is set or a `pyproject.toml`, `setup.cfg` or `setup.py` does
+/// Python when `languages.python` is set or a `pyproject.toml`, `setup.cfg` or `setup.py` does;
+/// Java when `languages.java` is set or a `pom.xml` or a Gradle script does
 /// ([FR-CORE-01](../../../docs/prd.md#fr-core-01), [ADR-0014](../../../docs/adr/0014-no-invented-cross-language-edges.md):
 /// the graphs are joined, never linked across languages). An extractor that finds nothing is
 /// skipped; the run fails only when none found anything or one found something it cannot trust.
@@ -307,7 +356,8 @@ pub fn extract_with_warnings(
     not(any(
         feature = "extract-ts",
         feature = "extract-dotnet",
-        feature = "extract-python"
+        feature = "extract-python",
+        feature = "extract-java"
     )),
     expect(
         unused_variables,
@@ -317,12 +367,12 @@ pub fn extract_with_warnings(
 )]
 #[cfg_attr(
     all(
-        feature = "extract-dotnet",
+        any(feature = "extract-dotnet", feature = "extract-java"),
         not(any(feature = "extract-ts", feature = "extract-python"))
     ),
     expect(
         unused_variables,
-        reason = "the .NET extractor reads the solution, not the positional paths"
+        reason = "the .NET and Java extractors read the build, not the positional paths"
     )
 )]
 pub fn extract_parts(
@@ -352,6 +402,13 @@ pub fn extract_parts(
     #[cfg(feature = "extract-python")]
     {
         parts.python = python_part(ctx, config, paths, &mut plans)?;
+    }
+    #[cfg(feature = "extract-java")]
+    {
+        parts.java = match std::mem::take(&mut plans.java) {
+            Plan::Reuse(part) => part,
+            Plan::Full | Plan::Incremental(_) => java_part(ctx, config, &parts)?,
+        };
     }
     Ok(parts)
 }
@@ -404,9 +461,51 @@ pub fn dotnet_project_files(
     rb_extract_dotnet::project_files(cwd, options).unwrap_or_default()
 }
 
+/// The Java part, when Java is asked for or found. A build that is only found, not asked for,
+/// may be uncompiled beside other languages that were read: that is a warning and not an error,
+/// so a rule set for the front end does not start to need a Java build.
+#[cfg(feature = "extract-java")]
+fn java_part(
+    ctx: &Context<'_>,
+    config: &Config,
+    others: &Parts,
+) -> Result<Option<Extraction>, ExtractError> {
+    if !java_enabled(ctx, config) {
+        return Ok(None);
+    }
+    let options = config.languages.java.clone().unwrap_or_default();
+    let result = rb_model::Extractor::extract(
+        &rb_extract_java::JavaExtractor,
+        std::slice::from_ref(&ctx.cwd),
+        &options,
+    );
+    let read = [&others.typescript, &others.dotnet, &others.python]
+        .into_iter()
+        .flatten()
+        .any(|part| !part.modules.is_empty());
+    match result {
+        Err(error @ ExtractError::NoClassOutput { .. })
+            if config.languages.java.is_none() && read =>
+        {
+            Ok(Some(Extraction {
+                warnings: vec![rb_model::Warning {
+                    path: None,
+                    message: format!("Java is not in the graph: {error}"),
+                }],
+                ..Extraction::default()
+            }))
+        }
+        result => found(result),
+    }
+}
+
 /// An extraction, or nothing when the extractor found nothing to read; any other error stops
 /// the run.
-#[cfg(any(feature = "extract-dotnet", feature = "extract-python"))]
+#[cfg(any(
+    feature = "extract-dotnet",
+    feature = "extract-python",
+    feature = "extract-java"
+))]
 fn found(result: Result<Extraction, ExtractError>) -> Result<Option<Extraction>, ExtractError> {
     match result {
         Ok(extraction) => Ok(Some(extraction)),
@@ -522,9 +621,8 @@ fn python_part(
 }
 
 /// Joins the parts into the run's document: the TypeScript modules in dependency-cruiser's
-/// visiting order, then the .NET and the Python modules, each already sorted by source and
-/// passed through the path filters; the code layers merged and normalised; the .NET and Python
-/// receipts and the sidecar's (`summary.sidecar`, [ADR-0017](../../../docs/adr/0017-coffeescript-livescript-sidecar.md));
+/// visiting order, then the .NET, the Python and the Java modules, each already sorted by source
+/// and passed through the path filters; the code layers merged and normalised; their receipts and the sidecar's (`summary.sidecar`, [ADR-0017](../../../docs/adr/0017-coffeescript-livescript-sidecar.md));
 /// the warnings in the same order.
 ///
 /// # Errors
@@ -569,6 +667,7 @@ fn merged_fields(parts: &Parts) -> Parts {
         typescript: copy(&parts.typescript),
         dotnet: copy(&parts.dotnet),
         python: copy(&parts.python),
+        java: copy(&parts.java),
     }
 }
 
@@ -590,6 +689,7 @@ pub fn merge_owned(
         typescript,
         dotnet,
         python,
+        java,
     } = parts;
     let mut sidecar = None;
     if let Some(typescript) = typescript {
@@ -600,15 +700,23 @@ pub fn merge_owned(
         }
         sidecar = typescript.sidecar;
     }
-    for (language, part) in [(Language::Dotnet, dotnet), (Language::Python, python)] {
+    for (language, part) in [
+        (Language::Dotnet, dotnet),
+        (Language::Python, python),
+        (Language::Java, java),
+    ] {
         let Some(extraction) = part else {
             continue;
         };
-        modules.extend(filter_paths(config, extraction.modules));
-        if let Some(layer) = extraction.code {
+        let mut layer = extraction.code;
+        modules.extend(filter_part(config, extraction.modules, layer.as_mut()));
+        if let Some(layer) = layer {
             code.get_or_insert_with(Default::default).merge(layer);
         }
-        inspected.insert(language, extraction.inspected);
+        // An extraction that read nothing has only warnings to give.
+        if extraction.inspected != Receipt::default() {
+            inspected.insert(language, extraction.inspected);
+        }
         warnings.extend(extraction.warnings);
     }
     if modules.is_empty() {
@@ -980,6 +1088,7 @@ mod tests {
             typescript: Some(kept("src/a.ts")),
             dotnet: Some(kept("Lib/A.cs")),
             python: Some(kept("pkg/a.py")),
+            java: Some(kept("src/main/java/A.java")),
         };
         // The per-file states and the walk are what `guard` keeps between checks; copying them
         // on every check made its answer several times slower (NFR-PERF-03).
@@ -988,6 +1097,7 @@ mod tests {
             (&copied.typescript, &parts.typescript),
             (&copied.dotnet, &parts.dotnet),
             (&copied.python, &parts.python),
+            (&copied.java, &parts.java),
         ] {
             let expected = original.clone().map(|extraction| Extraction {
                 files: std::collections::BTreeMap::new(),
@@ -1002,8 +1112,8 @@ mod tests {
         let config = Config::default();
         let borrowed = merge(&config, &parts)?;
         assert_eq!(borrowed, merge_owned(&config, parts.clone())?);
-        assert_eq!(borrowed.0.modules.len(), 3);
-        assert_eq!(borrowed.1.len(), 3);
+        assert_eq!(borrowed.0.modules.len(), 4);
+        assert_eq!(borrowed.1.len(), 4);
         Ok(())
     }
 }

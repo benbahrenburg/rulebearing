@@ -1,0 +1,517 @@
+{
+  "modules": [
+    {
+      "source": "System.Net.Http",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Api/OrderEndpoints.cs",
+        "src/Shop.Api/WarehouseClient.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "System.Runtime",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Api/OrderEndpoints.cs",
+        "src/Shop.Api/WarehouseClient.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "src/Shop.Api/OrderEndpoints.cs",
+      "dependencies": [
+        {
+          "module": "System.Net.Http.HttpResponseMessage",
+          "resolved": "System.Net.Http",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 9,
+          "column": 50,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Net.Http.HttpResponseMessage",
+          "resolved": "System.Net.Http",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 11,
+          "column": 53,
+          "dependencyKind": "body",
+          "member": "System.Net.Http.HttpResponseMessage..ctor"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 36,
+          "dependencyKind": "signature"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Api/bin/Release/net10.0/Shop.Api.dll",
+      "namespaces": [
+        "Shop.Api.Endpoints"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Api/WarehouseClient.cs",
+      "dependencies": [
+        {
+          "module": "System.Net.Http.HttpResponseMessage",
+          "resolved": "System.Net.Http",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 42,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Net.Http.HttpResponseMessage",
+          "resolved": "System.Net.Http",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 42,
+          "dependencyKind": "body",
+          "member": "System.Net.Http.HttpResponseMessage..ctor"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Api/bin/Release/net10.0/Shop.Api.dll",
+      "namespaces": [
+        "Shop.Api.Clients"
+      ],
+      "attribution": "pdb"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 4,
+    "totalDependenciesCruised": 8,
+    "optionsUsed": {}
+  },
+  "code": {
+    "types": [
+      {
+        "fullName": "Shop.Api.Clients.WarehouseClient",
+        "name": "WarehouseClient",
+        "namespace": "Shop.Api.Clients",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Api/WarehouseClient.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Api",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Api.Clients.WarehouseClient, Shop.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Api.Endpoints.OrderEndpoints",
+        "name": "OrderEndpoints",
+        "namespace": "Shop.Api.Endpoints",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Api/OrderEndpoints.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Api",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": true,
+        "static": true,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Api.Endpoints.OrderEndpoints, Shop.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Api.Endpoints.OrderEndpoints",
+            "kind": "body",
+            "member": "Forward",
+            "line": 9
+          },
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 11
+          },
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "signature",
+            "line": 9
+          },
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "signature",
+            "line": 11
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 7
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "System.Net.Http.HttpResponseMessage",
+        "name": "HttpResponseMessage",
+        "namespace": "System.Net.Http",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Object",
+        "name": "Object",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.String",
+        "name": "String",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      }
+    ],
+    "members": [
+      {
+        "declaringType": "Shop.Api.Clients.WarehouseClient",
+        "name": "Ping()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Api/WarehouseClient.cs",
+        "line": 7,
+        "column": 42,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Net.Http.HttpResponseMessage",
+        "fullName": "System.Net.Http.HttpResponseMessage Shop.Api.Clients.WarehouseClient::Ping()",
+        "dependencies": [
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Api.Clients.WarehouseClient",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Api/WarehouseClient.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Api.Clients.WarehouseClient::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Api.Endpoints.OrderEndpoints",
+        "name": "Forward()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Api/OrderEndpoints.cs",
+        "line": 11,
+        "column": 53,
+        "visibility": "private",
+        "static": true,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Net.Http.HttpResponseMessage",
+        "fullName": "System.Net.Http.HttpResponseMessage Shop.Api.Endpoints.OrderEndpoints::Forward()",
+        "dependencies": [
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 11
+          },
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "signature",
+            "line": 11
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Api.Endpoints.OrderEndpoints",
+        "name": "Proxy()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Api/OrderEndpoints.cs",
+        "line": 9,
+        "column": 50,
+        "visibility": "public",
+        "static": true,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Net.Http.HttpResponseMessage",
+        "fullName": "System.Net.Http.HttpResponseMessage Shop.Api.Endpoints.OrderEndpoints::Proxy()",
+        "dependencies": [
+          {
+            "target": "Shop.Api.Endpoints.OrderEndpoints",
+            "kind": "body",
+            "member": "Forward",
+            "line": 9
+          },
+          {
+            "target": "System.Net.Http.HttpResponseMessage",
+            "kind": "signature",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Api.Endpoints.OrderEndpoints",
+        "name": "List()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Api/OrderEndpoints.cs",
+        "line": 7,
+        "column": 36,
+        "visibility": "public",
+        "static": true,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Api.Endpoints.OrderEndpoints::List()",
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      }
+    ],
+    "attributes": [],
+    "calls": [
+      {
+        "from": "System.Net.Http.HttpResponseMessage Shop.Api.Clients.WarehouseClient::Ping()",
+        "to": "System.Void System.Net.Http.HttpResponseMessage::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Api/WarehouseClient.cs",
+        "line": 7,
+        "column": 42
+      },
+      {
+        "from": "System.Net.Http.HttpResponseMessage Shop.Api.Endpoints.OrderEndpoints::Forward()",
+        "to": "System.Void System.Net.Http.HttpResponseMessage::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Api/OrderEndpoints.cs",
+        "line": 11,
+        "column": 53
+      },
+      {
+        "from": "System.Net.Http.HttpResponseMessage Shop.Api.Endpoints.OrderEndpoints::Proxy()",
+        "to": "System.Net.Http.HttpResponseMessage Shop.Api.Endpoints.OrderEndpoints::Forward()",
+        "language": "dotnet",
+        "file": "src/Shop.Api/OrderEndpoints.cs",
+        "line": 9,
+        "column": 50
+      },
+      {
+        "from": "System.Void Shop.Api.Clients.WarehouseClient::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Api/WarehouseClient.cs"
+      }
+    ]
+  }
+}

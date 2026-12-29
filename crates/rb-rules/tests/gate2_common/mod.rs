@@ -1,4 +1,4 @@
-//! What the two halves of conformance gate 2 share: reading a suite's ported cases, joining the
+//! What conformance gate 3 and the two halves of gate 2 share: reading a suite's ported cases, joining the
 //! fixture graphs each case loads, and checking an element rule's verdict against the case.
 //!
 //! - Source: [design § Conformance gate 2](../../../../docs/artifacts/design.md#conformance-gate-2-archunitnets-test-assemblies-validate-the-element-rules)
@@ -7,13 +7,14 @@
 //!
 //! A suite is a directory under `conformance/` holding `ported/<TestClass>.yaml`, `ported.json`
 //! and `graphs/<Assembly>.json`: `conformance/archunitnet` (`tests/gate2.rs`) and
-//! `conformance/netarchtest` (`tests/gate2_netarchtest.rs`).
+//! `conformance/netarchtest` (`tests/gate2_netarchtest.rs`), and `conformance/archunit`
+//! (`tests/gate3.rs`), whose cases name classes where the others name assemblies.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use rb_model::GraphDocument;
-use rb_rules::elements::{Architecture, ElementError, evaluate};
+use rb_rules::elements::{Architecture, ElementError, Outcome};
 use serde_json::Value;
 
 /// The suite's directory: `conformance/<name>`.
@@ -63,16 +64,14 @@ pub fn error_matches(expected: &str, error: &ElementError) -> bool {
     }
 }
 
-/// One element rule's verdict against its expectation: `None` when they agree. The expectation
+/// What evaluating one element rule found against its expectation: `None` when they agree. The expectation
 /// is the passing and failing object sets, an error, a vacuous selection, or `passes`
 /// (`HasNoViolations`).
 pub fn check_element(
-    architecture: &Architecture<'_>,
     id: &str,
-    rule: &rb_config::elements::ElementRule,
+    outcome: Result<Outcome, ElementError>,
     expect: &Value,
 ) -> Option<String> {
-    let outcome = evaluate(architecture, rule);
     if let Some(error) = expect.get("error").and_then(Value::as_str) {
         return match outcome {
             Err(e) if error_matches(error, &e) => None,
@@ -154,10 +153,12 @@ pub struct SuiteRun {
 }
 
 /// Evaluates every case under `<root>/ported/*.yaml` with `check`, over one architecture per
-/// distinct assembly set (its diagram folder `<root>/diagrams`), and asserts that `ported.json`
-/// counts them.
+/// distinct set of names a case loads (its diagram folder `<root>/diagrams`), and asserts that
+/// `ported.json` counts them. `load` gives the graph of such a set: [`architecture_document`]
+/// when they are assemblies.
 pub fn run_suite(
     root: &Path,
+    load: impl Fn(&[String]) -> Result<GraphDocument, Box<dyn std::error::Error>>,
     check: impl Fn(&Architecture<'_>, &str, &Value) -> Option<String>,
 ) -> Result<SuiteRun, Box<dyn std::error::Error>> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(root.join("ported"))
@@ -193,7 +194,7 @@ pub fn run_suite(
         for case in cases(suite) {
             let assemblies = assemblies_of(suite, &case);
             if let std::collections::btree_map::Entry::Vacant(slot) = documents.entry(assemblies) {
-                let document = architecture_document(root, slot.key())?;
+                let document = load(slot.key())?;
                 slot.insert(document);
             }
         }

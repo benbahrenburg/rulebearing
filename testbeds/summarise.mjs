@@ -45,7 +45,12 @@ const rows = readdirSync(out)
     .map((row) => {
         const oracle = oracleRows.get(row.repo);
         return oracle
-            ? { ...row, rulebearing: oracle.rulebearing, zeroDiff: oracle.zeroDiff }
+            ? {
+                  ...row,
+                  rulebearing: oracle.rulebearing,
+                  zeroDiff: oracle.zeroDiff,
+                  qualityPreset: oracle.qualityPreset,
+              }
             : row;
     })
     .sort((a, b) => a.role.localeCompare(b.role) || a.repo.localeCompare(b.repo));
@@ -73,13 +78,13 @@ const lines = [
         .map(([status, n]) => `${status} ${n}`)
         .join(
             ', ',
-        )}. Rulebearing runs on the dependency-cruiser rows (wave 1); its time is the median of three runs, and zero diff compares its result with the incumbent's.`,
+        )}. Rulebearing runs on the dependency-cruiser rows (wave 1); its time is the median of three runs, and zero diff compares its result with the incumbent's. The quality preset column counts what \`extends: rulebearing:quality\` alone finds on the same checkout; a vacuous rule fails the run.`,
     '',
-    '| Repository | Role | What is tested | Incumbent | Status | Incumbent time | Incumbent peak memory | Rulebearing time | Zero diff |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Repository | Role | What is tested | Incumbent | Status | Incumbent time | Incumbent peak memory | Rulebearing time | Zero diff | Quality preset |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...rows.map(
         (row) =>
-            `| [${row.repo}](https://github.com/${row.repo}/tree/${row.sha}) | ${row.role} | ${tested(row)} | ${row.tool} | ${row.status} | ${seconds(row.incumbent)} | ${memory(row.incumbent)} | ${seconds(row.rulebearing)} | ${row.zeroDiff ?? ''} |`,
+            `| [${row.repo}](https://github.com/${row.repo}/tree/${row.sha}) | ${row.role} | ${tested(row)} | ${row.tool} | ${row.status} | ${seconds(row.incumbent)} | ${memory(row.incumbent)} | ${seconds(row.rulebearing)} | ${row.zeroDiff ?? ''} | ${row.qualityPreset ?? ''} |`,
     ),
 ];
 const table = `${lines.join('\n')}\n`;

@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "src/Shop.Api/OrderEndpoints.cs",
+      "to": "System.Net.Http.HttpResponseMessage Shop.Api.Endpoints.OrderEndpoints::Proxy()",
+      "type": "element",
+      "rule": {
+        "name": "endpoints-do-not-return-http-response-message",
+        "severity": "error"
+      },
+      "comment": "HttpResponseMessage bypasses the result filters. plan:0005-guard-catalogue",
+      "id": "RB-c8490393",
+      "fix": "Return IResult or ActionResult and let the filters shape the response."
+    }
+  ],
+  "vacuousRules": []
+}

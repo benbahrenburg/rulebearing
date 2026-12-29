@@ -24,7 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::vocab::{Attribution, Language};
 
-/// `code`: the four element lists.
+/// `code`: the element lists.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CodeLayer {
@@ -40,6 +40,9 @@ pub struct CodeLayer {
     /// Call edges between members.
     #[serde(default)]
     pub calls: Vec<CallElement>,
+    /// Reads and writes of fields from member bodies (Java and .NET).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub accesses: Vec<AccessElement>,
 }
 
 /// Where an element was declared.
@@ -70,18 +73,20 @@ pub struct TypeElement {
     /// The namespace or module path.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub namespace: Option<String>,
-    /// `class`, `interface`, `enum`, `struct`, `record`, `delegate`, `type-alias`, `function`.
+    /// `class`, `interface`, `enum`, `struct`, `record`, `delegate`, `type-alias`, `function`,
+    /// `annotation` (Java).
     pub kind: String,
     /// Where it was declared.
     #[serde(flatten)]
     pub location: Location,
-    /// How the file was found (.NET).
+    /// How the file was found (.NET and Java).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub attribution: Option<Attribution>,
     /// The assembly (.NET) or package that contains it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub assembly: Option<String>,
-    /// `public`, `internal`, `protected`, `private`, `protected-internal`, `private-protected`.
+    /// `public`, `internal`, `protected`, `private`, `protected-internal`, `private-protected`,
+    /// `packagePrivate` (Java).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visibility: Option<String>,
     /// Sealed or final.
@@ -96,6 +101,16 @@ pub struct TypeElement {
     /// A record type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub record: Option<bool>,
+    /// How a nested type is declared: `member`, `local` or `anonymous` (Java). A nested type
+    /// that is not static is an inner class, whichever of the three it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub nesting_kind: Option<String>,
+    /// The subclasses a sealed type permits (Java), in declaration order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub permitted_subclasses: Vec<String>,
+    /// Every modifier the class file records (Java), in the language's spelling, sorted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modifiers: Vec<String>,
     /// Nested inside another type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nested: Option<bool>,
@@ -181,7 +196,8 @@ pub struct MemberElement {
     pub declaring_type: String,
     /// Simple name.
     pub name: String,
-    /// `method`, `constructor`, `property`, `field`, `event`, `getter`, `setter`.
+    /// `method`, `constructor`, `property`, `field`, `event`, `getter`, `setter`,
+    /// `staticInitializer` (Java).
     pub kind: String,
     /// Where it was declared.
     #[serde(flatten)]
@@ -198,6 +214,12 @@ pub struct MemberElement {
     /// Abstract.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub r#abstract: Option<bool>,
+    /// Every modifier the class file records (Java), in the language's spelling, sorted.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modifiers: Vec<String>,
+    /// The exception types a `throws` clause declares (Java), in declaration order.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub throws: Vec<String>,
     /// Read-only (a field) or get-only (a property).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub readonly: Option<bool>,
@@ -208,7 +230,8 @@ pub struct MemberElement {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub parameter_types: Vec<String>,
     /// The member's full name in `ArchUnitNET`'s spelling (`Namespace.Type::Method(System.Int32)`
-    /// for .NET, `module.Class.method` for Python).
+    /// for .NET, `module.Class.method` for Python, `com.x.Foo$Bar.method(java.lang.String)` for
+    /// Java).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub full_name: Option<String>,
     /// The property's getter, when it has one.
@@ -246,6 +269,9 @@ pub struct AttributeElement {
     /// refused, never answered.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub arguments_unknown: bool,
+    /// Additive (Java): the target is itself an annotation type, so this is a meta-annotation.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub meta: bool,
     /// Where it was applied.
     #[serde(flatten)]
     pub location: Location,
@@ -294,6 +320,9 @@ impl TypeElement {
             r#abstract: None,
             r#static: None,
             record: None,
+            nesting_kind: None,
+            permitted_subclasses: Vec::new(),
+            modifiers: Vec::new(),
             nested: None,
             generic: None,
             base_type: None,
@@ -328,6 +357,8 @@ impl MemberElement {
             r#static: None,
             r#virtual: None,
             r#abstract: None,
+            modifiers: Vec::new(),
+            throws: Vec::new(),
             readonly: None,
             return_type: None,
             parameter_types: Vec::new(),
@@ -374,6 +405,15 @@ impl CodeLayer {
             (&a.from, &a.to, a.location.line).cmp(&(&b.from, &b.to, b.location.line))
         });
         self.calls.dedup();
+        self.accesses.sort_by(|a, b| {
+            (&a.from, &a.to, &a.mode, a.location.line).cmp(&(
+                &b.from,
+                &b.to,
+                &b.mode,
+                b.location.line,
+            ))
+        });
+        self.accesses.dedup();
     }
 
     /// Appends another extractor's elements.
@@ -382,6 +422,7 @@ impl CodeLayer {
         self.members.extend(other.members);
         self.attributes.extend(other.attributes);
         self.calls.extend(other.calls);
+        self.accesses.extend(other.accesses);
     }
 }
 
@@ -393,9 +434,47 @@ pub struct CallElement {
     pub from: String,
     /// The called member, `Type.member`.
     pub to: String,
+    /// The member that declares what is called, when `to` names it through a subtype that
+    /// inherits it (Java).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared: Option<String>,
+    /// Whether this is a method or constructor reference (`Foo::bar`) rather than a call (Java).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub reference: bool,
     /// Where the call is.
     #[serde(flatten)]
     pub location: Location,
+}
+
+/// A read or a write of a field from a member's body.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct AccessElement {
+    /// The accessing member's full name.
+    pub from: String,
+    /// The accessed field, `Type.field`.
+    pub to: String,
+    /// `get` or `set`.
+    pub mode: String,
+    /// The field that is declared, when `to` names it through a subtype that inherits it (Java).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub declared: Option<String>,
+    /// Where the access is.
+    #[serde(flatten)]
+    pub location: Location,
+}
+
+impl CallElement {
+    /// A call from one member to another.
+    pub fn new(from: impl Into<String>, to: impl Into<String>, location: Location) -> Self {
+        Self {
+            from: from.into(),
+            to: to.into(),
+            declared: None,
+            reference: false,
+            location,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -405,6 +484,8 @@ mod tests {
     #[test]
     fn location_flattens_into_the_element() {
         let element = CallElement {
+            declared: None,
+            reference: false,
             from: "A.Run".to_owned(),
             to: "B.Save".to_owned(),
             location: Location {
@@ -500,6 +581,7 @@ mod tests {
         let mut stop = MemberElement::new("N.A", "Stop", "method", at("A.cs"));
         stop.full_name = Some("N.A::Stop()".into());
         let attribute = |target: &str| AttributeElement {
+            meta: false,
             target: target.to_owned(),
             attribute_type: "Obsolete".to_owned(),
             arguments: vec![],
@@ -510,6 +592,8 @@ mod tests {
         let call = |from: &str, line: u32| CallElement {
             from: from.to_owned(),
             to: "N.A.Stop".to_owned(),
+            declared: None,
+            reference: false,
             location: Location {
                 line: Some(line),
                 ..at("B.cs")
@@ -520,6 +604,7 @@ mod tests {
             members: vec![run, stop],
             attributes: vec![attribute("N.B"), attribute("N.A")],
             calls: vec![call("N.B.Run", 9), call("N.B.Run", 3), call("N.B.Run", 3)],
+            accesses: Vec::new(),
         };
         layer.normalise();
         let names: Vec<&str> = layer.types.iter().map(|t| t.full_name.as_str()).collect();
@@ -552,6 +637,7 @@ mod tests {
             types: vec![TypeElement::new("B", "B", "class", at("B.cs"))],
             members: vec![MemberElement::new("B", "m", "method", at("B.cs"))],
             attributes: vec![AttributeElement {
+                meta: false,
                 target: "B".into(),
                 attribute_type: "X".into(),
                 arguments: vec!["1".into()],
@@ -563,10 +649,13 @@ mod tests {
                 location: at("B.cs"),
             }],
             calls: vec![CallElement {
+                declared: None,
+                reference: false,
                 from: "B.m".into(),
                 to: "A.n".into(),
                 location: at("B.cs"),
             }],
+            accesses: Vec::new(),
         };
         left.merge(right);
         assert_eq!(left.types.len(), 2);

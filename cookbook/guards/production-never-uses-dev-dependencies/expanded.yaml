@@ -1,0 +1,20 @@
+rules:
+  dependencies:
+    forbidden:
+    - name: production-never-uses-dev-dependencies
+      comment: A devDependency is absent from a production install. plan:0005-guard-catalogue
+      fix: Move the package to dependencies in package.json, or move the import into test or build code.
+      severity: error
+      from:
+        path: ^src/
+        pathNot:
+        - \.(test|spec)\.[jt]sx?$
+        - (^|/)__tests__/
+      to:
+        dependencyTypes:
+        - npm-dev
+        dependencyTypesNot:
+        - type-only
+      examples:
+        allowed:
+        - src/orders/service.ts -> src/orders/total.ts

@@ -925,6 +925,7 @@ impl<'s> Collector<'s> {
                 .unwrap_or_default();
             self.out.attributes.push(PendingAttribute {
                 element: AttributeElement {
+                    meta: false,
                     target: target.to_owned(),
                     attribute_type: attribute.written.clone(),
                     arguments,
@@ -2073,6 +2074,8 @@ pub fn link(files: Vec<FileCode>) -> CodeLayer {
             }?;
             let declaring = declaring_type(&receiver, &call.method, &base_of, &declared_members);
             Some(CallElement {
+                declared: None,
+                reference: false,
                 from: call.from.clone(),
                 to: format!("{declaring}.{}", call.method),
                 location: call.location.clone(),

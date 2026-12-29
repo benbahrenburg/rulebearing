@@ -1,0 +1,22 @@
+{
+  "violations": [
+    {
+      "from": "apps/web/src/form.ts",
+      "to": "packages/ui/src/button/button.ts",
+      "unresolvedTo": "../../../packages/ui/src/button/button",
+      "dependencyTypes": [
+        "local",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "packages-are-entered-through-index",
+        "severity": "error"
+      },
+      "id": "RB-cd82a2f6",
+      "fix": "Export the symbol from the package's src/index.ts and import it from the package name.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

@@ -51,6 +51,7 @@ pub mod pattern;
 pub mod read;
 pub mod schema;
 pub mod shorthands;
+pub mod slices;
 pub mod version;
 pub mod webpack;
 pub mod yaml;

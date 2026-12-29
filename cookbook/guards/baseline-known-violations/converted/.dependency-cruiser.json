@@ -15,15 +15,6 @@
   "options": {
     "knownViolations": [
       {
-        "id": "RB-40dba9c6",
-        "rule": {
-          "name": "ui-never-imports-server",
-          "severity": "error"
-        },
-        "expires": "2099-12-31",
-        "owner": "@orders-team"
-      },
-      {
         "from": "apps/web/src/app/users/page.tsx",
         "to": "apps/web/src/server/auth.ts",
         "type": "dependency",

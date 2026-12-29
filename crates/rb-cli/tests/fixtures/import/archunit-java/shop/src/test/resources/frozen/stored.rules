@@ -1,0 +1,4 @@
+#
+#Sat Dec 26 10:00:00 UTC 2026
+no\ classes\ should\ depend\ on\ classes\ that\ reside\ in\ a\ package\ '..data..'=1f0c
+classes\ should\ be\ tidy=2a0d

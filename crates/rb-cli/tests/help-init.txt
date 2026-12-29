@@ -4,14 +4,15 @@ Usage: rulebearing init [OPTIONS]
 
 Options:
       --preset <PRESET>
-          Presets to use: languages (typescript, dotnet, python) replace the ones found; frameworks
-          (nextjs, clean-architecture, django, fastapi, vertical-slices), opinions that are off
-          unless named, are added (repeat, or separate with commas)
+          Presets to use: languages (typescript, dotnet, python, java) replace the ones found;
+          frameworks (nextjs, clean-architecture, django, fastapi, vertical-slices), opinions that
+          are off unless named, are added (repeat, or separate with commas)
 
           Possible values:
           - typescript:         TypeScript and JavaScript: `rulebearing:typescript`
           - dotnet:             .NET: `rulebearing:dotnet`
           - python:             Python: `rulebearing:python`
+          - java:               Java: `rulebearing:java`
           - nextjs:             Next.js route and server boundaries: `rulebearing:nextjs`
           - clean-architecture: Domain, Application, Infrastructure and Presentation:
             `rulebearing:clean-architecture`

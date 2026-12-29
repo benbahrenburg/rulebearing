@@ -1,0 +1,25 @@
+{
+  "forbidden": [
+    {
+      "name": "production-never-imports-tests",
+      "comment": "A test helper in a production bundle ships mocks and fixtures to users. plan:0005-guard-catalogue",
+      "to": {
+        "path": [
+          "\\.(test|spec)\\.[jt]sx?$",
+          "(^|/)__tests__/",
+          "(^|/)test-utils/",
+          "(^|/)__mocks__/"
+        ]
+      },
+      "severity": "error",
+      "from": {
+        "path": "^src/",
+        "pathNot": [
+          "\\.(test|spec)\\.[jt]sx?$",
+          "(^|/)__tests__/",
+          "(^|/)test-utils/"
+        ]
+      }
+    }
+  ]
+}

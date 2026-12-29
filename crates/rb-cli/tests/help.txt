@@ -1,4 +1,4 @@
-rulebearing: one architecture rule set for TypeScript, .NET and Python
+rulebearing: one architecture rule set for TypeScript, .NET, Python and Java
 
 Usage: rulebearing [OPTIONS]
        rulebearing <COMMAND>

@@ -4,8 +4,8 @@
 Plan: docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md, Step 11 (the oracle
 harness) and section 1.4.5. Requirement: docs/prd.md#nfr-conf-03. Design:
 docs/artifacts/design.md, "Test beds", item 1 (oracle zero-diff). Run by
-testbeds/oracles/python.sh and testbeds/oracles/dotnet.sh; writes testbeds/results/<slug>.json,
-which testbeds/oracles/table.py reads.
+testbeds/oracles/python.sh, dotnet.sh and java.sh; writes testbeds/results/<slug>.json, which
+testbeds/oracles/table.py reads.
 
 `python`: import-linter's verdict on each contract (lint_imports_json.py) beside Rulebearing's
 over the rules `rulebearing import import-linter` wrote from it. A rule belongs to the contract
@@ -39,6 +39,15 @@ that runs no rule at all (it queries the architecture with `GetTypes()` or LINQ 
 C#) is written by the importer as a commented-out entry whose reason begins "stays in", so it is
 `stays` too, as a custom predicate is. A test the importer wrote nothing for is `not-imported`:
 it runs a rule the importer did not find.
+
+`java` (docs/plans/pending/0006-java-archunit.md, Step 9): each architecture test in the JUnit XML
+the repository's own build wrote (Surefire's or Gradle's; a test whose class is declared in a file
+under the imported folder that uses ArchUnit) beside the verdict of the rules imported from it. A
+rule belongs to the field or method whose declaration holds the line its comment names, so the
+join does not depend on how a rule is named. A test ArchUnit runs through `ArchTests.in(Other)`
+is written `Other > member`, and is compared with the rules of that member. The verdicts are the
+ones above; `stays` is a rule of the test's own Java (a custom predicate, condition or
+transformer).
 
 A rule Rulebearing reports as a JUnit `<error>` (vacuous, expired, a ratchet without a budget)
 could not be checked, so a contract or test with one has the verdict `error`, never a pass or a
@@ -776,7 +785,7 @@ def trx_values(display: str) -> list[str]:
 
 
 def imported_rules(text: str) -> list[dict[str, Any]]:
-    """Every rule the importer wrote, active or commented out, with its file, row and reason."""
+    """Every rule the importer wrote, active or commented out, with its source, row and reason."""
     rules: list[dict[str, Any]] = []
     pending: list[str] = []
     name_line = re.compile(r"^\s*(#\s)?\s*- name: (.+?)\s*$")
@@ -798,13 +807,14 @@ def imported_rules(text: str) -> list[dict[str, Any]]:
                     "row": row,
                     "reason": reason,
                     "file": None,
+                    "line": 0,
                 }
             )
             pending = []
             continue
         file_line = re.match(r'^\s*#?\s*comment: "imported from (.+):(\d+)"', line)
         if file_line and rules and rules[-1]["file"] is None:
-            rules[-1]["file"] = file_line.group(1)
+            rules[-1].update(file=file_line.group(1), line=int(file_line.group(2)))
             continue
         if line.lstrip().startswith("#"):
             pending.append(line)
@@ -827,6 +837,21 @@ def junit_verdicts(path: Path) -> dict[str, str]:
         else:
             verdicts[name] = "pass"
     return verdicts
+
+
+def expanded(rules: list[dict[str, Any]], verdicts: dict[str, str]) -> dict[str, str]:
+    """The verdicts, with one for each `layers` or `onion` rule.
+
+    Such a rule is a shorthand: the report has a case for each `<name>:<suffix>` it expands to, and
+    the rule errors, or fails, when one of those does.
+    """
+    out = dict(verdicts)
+    for name in (r["name"] for r in rules if r["name"] not in verdicts):
+        parts = {v for case, v in verdicts.items() if case.startswith(f"{name}:")}
+        for verdict in ("pass", "fail", "error"):
+            if verdict in parts:
+                out[name] = verdict
+    return out
 
 
 def trx_tests(path: Path) -> list[dict[str, str]]:
@@ -906,20 +931,20 @@ def rules_for(
     return named
 
 
-def dotnet_row(
-    test: dict[str, str], rules: list[dict[str, Any]], verdicts: dict[str, str]
+def test_row(
+    runner: str, test: dict[str, str], rules: list[dict[str, Any]], verdicts: dict[str, str]
 ) -> dict[str, Any]:
-    """One test's row."""
+    """One test's row; ``runner`` (`dotnet`, `java`) names the incumbent's side of it."""
     outcome = test["outcome"].lower()
     row: dict[str, Any] = {
         "test": test["test"],
-        "dotnet": outcome,
+        runner: outcome,
         "rules": [r["name"] for r in rules],
     }
     active = [r for r in rules if r["active"]]
     inactive = [r for r in rules if not r["active"]]
     if outcome not in ("passed", "failed"):
-        row.update(rulebearing=None, verdict="not-imported", reason=f"dotnet test: {outcome}")
+        row.update(rulebearing=None, verdict="not-imported", reason=f"{runner} test: {outcome}")
         return row
     if not rules:
         row.update(
@@ -983,21 +1008,35 @@ def dotnet_main(args: argparse.Namespace) -> int:
             continue
         matched = rules_for(test, rules, declared)
         used.update(r["name"] for r in matched)
-        rows.append(dotnet_row(test, matched, verdicts))
+        rows.append(test_row("dotnet", test, matched, verdicts))
+    problem = ""
+    if not tests:
+        problem = "dotnet test ran no tests (see incumbent.log)"
+    elif not rows:
+        problem = (
+            f"no test dotnet test ran is in a file under {args.tests_shown} that uses "
+            "ArchUnitNET or NetArchTest: nothing to compare"
+        )
+    scope = {"rules": rules, "used": used, "outOfScope": out_of_scope}
+    return report("dotnet", args, rows, scope, problem)
+
+
+def report(
+    runner: str,
+    args: argparse.Namespace,
+    rows: list[dict[str, Any]],
+    scope: dict[str, Any],
+    problem: str,
+) -> int:
+    """Write the result file of a row compared test by test, and give the exit code."""
+    rules, used = scope["rules"], scope["used"]
     summary = summarise(rows)
-    unmatched = sorted(r["name"] for r in rules if r["active"] and r["name"] not in used)
     status, agrees, code = outcome(summary)
     detail = ""
     if status == "nothing-compared":
         detail = "every test stays or is not imported: nothing to compare"
-    if not tests:
-        status, detail = "error", "dotnet test ran no tests (see incumbent.log)"
-    elif not rows:
-        status = "error"
-        detail = (
-            f"no test dotnet test ran is in a file under {args.tests_shown} that uses "
-            "ArchUnitNET or NetArchTest: nothing to compare"
-        )
+    if problem:
+        status, detail = "error", problem
     document = {
         "repo": args.repo,
         "sha": args.sha,
@@ -1009,20 +1048,186 @@ def dotnet_main(args: argparse.Namespace) -> int:
         "rules": {
             "imported": sum(1 for r in rules if r["active"]),
             "commentedOut": sum(1 for r in rules if not r["active"]),
-            "withoutTest": unmatched,
+            "withoutTest": sorted(
+                r["name"] for r in rules if r["active"] and r["name"] not in used
+            ),
         },
-        "outOfScope": out_of_scope,
+        "outOfScope": scope["outOfScope"],
         "results": rows,
         "agrees": status == "compared" and agrees,
     }
     write(Path(args.out), document)
     sys.stdout.write(
-        f"dotnet-oracle: {args.repo}: {status}{' (' + detail + ')' if detail else ''}; "
+        f"{runner}-oracle: {args.repo}: {status}{' (' + detail + ')' if detail else ''}; "
         f"{summary['total']} tests, {summary['agree']} agree, {summary['disagree']} disagree, "
         f"{summary['stays']} stay, {summary['not-imported']} not imported, "
         f"{summary['error']} error\n"
     )
     return UNUSABLE if status == "error" else code
+
+
+# Java ---------------------------------------------------------------------------------------
+
+
+def java_code(text: str) -> str:
+    """Java source with comments and the inside of literals blanked, every line kept."""
+    token = re.compile(
+        r'//[^\n]*|/\*.*?\*/|"""(?:\\.|.)*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'',
+        re.DOTALL,
+    )
+    return token.sub(lambda found: re.sub(r"[^\n]", " ", found.group(0)), text)
+
+
+def member_name(head: str) -> str | None:
+    """The field or method a declaration's text up to its `(`, `=`, `;` or `{` declares."""
+    # Annotations first: their arguments hold the parentheses a method's name is found by.
+    annotation = re.compile(r"@[\w.]+\s*(\((?:[^()]|\([^()]*\))*\))?")
+    plain = annotation.sub(" ", head)
+    found = re.search(r"([A-Za-z_$][\w$]*)\s*(?:\(|=|\Z)", plain)
+    return found.group(1) if found else None
+
+
+def java_members(text: str) -> list[tuple[int, str, str]]:
+    """Each field and method in class-body position: its first line, its class and its name."""
+    code = java_code(text)
+    declares = re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)")
+    members: list[tuple[int, str, str]] = []
+    # The open braces: a class's name, or None for any other block.
+    scopes: list[str | None] = [""]
+    start, parentheses = 0, 0
+    for at, c in enumerate(code):
+        if c in "()":
+            parentheses += 1 if c == "(" else -1
+        if parentheses or c not in "{};":
+            continue
+        head = code[start:at]
+        opened = declares.search(head) if c == "{" else None
+        owner = scopes[-1]
+        if owner and not opened and c != "}":
+            name = member_name(head)
+            if name:
+                first = start + len(head) - len(head.lstrip())
+                members.append((code.count("\n", 0, first) + 1, owner, name))
+        if c == "{":
+            scopes.append(opened.group(1) if opened and owner is not None else None)
+        elif c == "}" and len(scopes) > 1:
+            scopes.pop()
+        start = at + 1
+    return members
+
+
+def java_tests(reports: Path) -> list[dict[str, str]]:
+    """Each test in the JUnit XML files of a folder: its class, member, shown name and outcome."""
+    tests = []
+    for path in sorted(reports.rglob("*.xml")):
+        root = ET.parse(path).getroot()  # noqa: S314 (the file is the oracle's build's output)
+        for case in root.iter("testcase"):
+            class_name = case.get("classname", "")
+            # `Other > member` is a member of a class taken in with ArchTests.in(Other.class).
+            segments = case.get("name", "").split(" > ")
+            simple = segments[-2] if len(segments) > 1 else class_name
+            verdict = "passed"
+            problems = [*case.findall("failure"), *case.findall("error")]
+            if case.find("skipped") is not None:
+                verdict = "skipped"
+            elif problems:
+                verdict = "failed"
+            tests.append(
+                {
+                    "class": re.split(r"[.$]", simple)[-1],
+                    "method": re.split(r"[(\[]", segments[-1], maxsplit=1)[0].strip(),
+                    "test": f"{class_name}.{case.get('name', '')}",
+                    "outcome": verdict,
+                    "message": "\n".join(p.text or "" for p in problems),
+                }
+            )
+    return sorted(tests, key=lambda t: t["test"])
+
+
+def excepted(path: Path) -> dict[str, set[str]]:
+    """The classes each rule's known violations are in, from the report's lines about them."""
+    line = re.compile(r"^\S+: RB-\S+ .+ -> (\S+)(?: \(line .*\))? \[known\]$")
+    classes: dict[str, set[str]] = {}
+    root = ET.parse(path).getroot()  # noqa: S314 (the file is Rulebearing's own output)
+    for case in root.iter("testcase"):
+        for text in case.findall("system-out"):
+            for found in filter(None, map(line.match, (text.text or "").splitlines())):
+                classes.setdefault(case.get("name", ""), set()).add(found.group(1))
+    return classes
+
+
+def frozen_whole(
+    test: dict[str, str], rules: list[dict[str, Any]], known: dict[str, set[str]]
+) -> bool:
+    """Whether every violation ArchUnit reports is in a class the imported exceptions name.
+
+    ArchUnit freezes a violation by its line; `options.knownViolations` excepts a class or a
+    member. A new violation in a class with a frozen one is therefore found by ArchUnit only, which
+    the importer says at the top of what it writes.
+    """
+    classes = set().union(*(known.get(r["name"], set()) for r in rules if r["active"]))
+    reported = re.findall(
+        r"^(?:Method|Constructor|Field|Class) <([\w.$]+)", test["message"], re.MULTILINE
+    )
+    # A member is written `a.b.Type.member`.
+    return bool(reported) and all(
+        any(name == c or name.startswith((f"{c}.", f"{c}$")) for c in classes) for name in reported
+    )
+
+
+def java_main(args: argparse.Namespace) -> int:
+    """Compare one ArchUnit oracle."""
+    cwd = Path(args.cwd).resolve()
+    # A layer is named inside its rule, and has no source of its own.
+    rules = [r for r in imported_rules(Path(args.imported).read_text()) if r["file"]]
+    report_path = Path(args.junit)
+    verdicts = expanded(rules, junit_verdicts(report_path)) if report_path.is_file() else {}
+    known = excepted(report_path) if report_path.is_file() else {}
+    tests_dir = Path(args.tests_dir).resolve()
+    declared: set[str] = set()
+    members: dict[str, list[tuple[int, str, str]]] = {}
+    # A rule's own file is read wherever it is: a test may take in a class of another folder.
+    sources = {p.relative_to(cwd).as_posix() for p in tests_dir.rglob("*.java")}
+    sources.update(r["file"] for r in rules)
+    for shown in sorted(sources):
+        text = (cwd / shown).read_text(errors="replace")
+        if "com.tngtech.archunit" in text:
+            members[shown] = java_members(text)
+            declared.update(owner for _, owner, _ in members[shown])
+    by_member: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for rule in rules:
+        before = [m for m in members.get(rule["file"], []) if m[0] <= rule["line"]]
+        if before:
+            by_member.setdefault(before[-1][1:], []).append(rule)
+    tests = java_tests(Path(args.reports))
+    in_scope = [t for t in tests if t["class"] in declared]
+    rows: list[dict[str, Any]] = []
+    used: set[str] = set()
+    for test in in_scope:
+        matched = by_member.get((test["class"], test["method"]), [])
+        used.update(r["name"] for r in matched)
+        row = test_row("java", test, matched, verdicts)
+        if (
+            row["verdict"] == "disagree"
+            and row["java"] == "failed"
+            and frozen_whole(test, matched, known)
+        ):
+            row["verdict"] = "not-imported"
+            row["reason"] = (
+                "every violation ArchUnit reports is new in a class with a frozen one: ArchUnit "
+                "freezes a line, and an imported exception covers the class"
+            )
+        rows.append(row)
+    problem = ""
+    if not tests:
+        problem = "the build ran no tests (see incumbent.log)"
+    elif not rows:
+        problem = (
+            f"no test the build ran is in a file under {args.tests_shown} that uses ArchUnit: "
+            "nothing to compare"
+        )
+    scope = {"rules": rules, "used": used, "outOfScope": len(tests) - len(in_scope)}
+    return report("java", args, rows, scope, problem)
 
 
 def main() -> int:
@@ -1039,10 +1244,15 @@ def main() -> int:
     dotnet = modes.add_parser("dotnet", help="one NetArchTest or ArchUnitNET oracle")
     for flag in ("trx", "imported", "junit", "tests-dir", "tests-shown", "cwd", "repo", "sha"):
         dotnet.add_argument(f"--{flag}", required=True)
-    dotnet.add_argument("--tool", required=True)
-    dotnet.add_argument("--out", required=True)
+    java = modes.add_parser("java", help="one ArchUnit oracle")
+    java.add_argument("--reports", required=True, help="the folder of the build's JUnit XML files")
+    for flag in ("imported", "junit", "tests-dir", "tests-shown", "cwd", "repo", "sha"):
+        java.add_argument(f"--{flag}", required=True)
+    for tests in (dotnet, java):
+        tests.add_argument("--tool", required=True)
+        tests.add_argument("--out", required=True)
     args = parser.parse_args()
-    return python_main(args) if args.mode == "python" else dotnet_main(args)
+    return {"python": python_main, "dotnet": dotnet_main, "java": java_main}[args.mode](args)
 
 
 if __name__ == "__main__":

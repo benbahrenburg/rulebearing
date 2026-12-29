@@ -1,0 +1,6 @@
+{
+  "$comment": "Conformance gate 3 (docs/adr/0009-conformance-suites-as-specification.md): `ported` may only rise. Written by conformance/archunit/tools/port_archunit.py. `total` counts every case and every unported entry; `ported` counts the cases in ported/*.yaml.",
+  "pin": "1.5.1",
+  "total": 1445,
+  "ported": 1365
+}

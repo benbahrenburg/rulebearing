@@ -31,6 +31,8 @@
 #
 # A negative case is a refusal, so the command must leave every file in the copy byte-identical.
 #
+# A folder whose name starts with _ holds sources extract.sh reads, and is not a fixture.
+#
 # expanded.yaml and converted/ are compared when the fixture has them. RB_UPDATE_SNAPSHOTS=1
 # rewrites expanded.yaml, converted/ and expected.json from the binary instead; the diff is what a
 # reviewer reads, and a pull request that regenerates one says which engine change made it.
@@ -40,7 +42,7 @@
 #
 # The binary is $RB, or target/release/rulebearing. Needs jq. Exits 1 on the first fixture that
 # differs, 2 on a usage error.
-# Plan: docs/plans/pending/0005-guard-catalogue.md, Steps 1 and 4. Requirements:
+# Plan: docs/plans/implemented/0005-guard-catalogue.md, Steps 1 and 4. Requirements:
 # docs/prd.md#fr-rule-01, docs/prd.md#fr-rule-06, docs/prd.md#fr-rule-09, docs/prd.md#fr-cfg-07.
 # Decisions: docs/adr/0008-exit-code-contract.md (the exit codes),
 # docs/adr/0021-agent-surface-cli-first.md (public commands only),
@@ -172,7 +174,9 @@ run_fixture() {
             || fail "$slug" "config expand failed"
         same "$slug" "$scratch/expanded.yaml" "$dir/expanded.yaml"
     fi
-    if [ -d "$dir/converted" ] || [ -n "$update" ]; then
+    # Only the dependency layer has a dependency-cruiser form.
+    if [ -d "$dir/converted" ] || { [ -n "$update" ] \
+        && ! grep -qE '^  (elements|slices|diagrams):' "$config"; }; then
         "$rb" config convert "$config" --to dependency-cruiser \
             > "$scratch/converted.json" 2> "$scratch/dropped.txt" \
             || fail "$slug" "config convert --to dependency-cruiser failed"
@@ -211,6 +215,8 @@ fi
 slugs=()
 if [ "$1" = "--all" ]; then
     for dir in "$here"/*/; do
+        # _<name>/ holds the sources a graph is extracted from (extract.sh), not a fixture.
+        case "$(basename "$dir")" in _*) continue ;; esac
         slugs+=("$(basename "$dir")")
     done
 else

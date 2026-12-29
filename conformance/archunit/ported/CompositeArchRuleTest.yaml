@@ -1,0 +1,67 @@
+{
+ "cases": [
+  {
+   "id": "should_allow_empty_should_if_configured_0",
+   "archunit": "classes should be public",
+   "architecture": [
+    "java.lang.Object"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "bePublic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "java.lang.Object"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "priority_is_passed_1",
+   "archunit": "classes should be public",
+   "architecture": [
+    "com.tngtech.archunit.lang.CompositeArchRuleTest"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "bePublic": true
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.CompositeArchRuleTest"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "priority_is_passed_2",
+   "archunit": "classes should be private",
+   "architecture": [
+    "com.tngtech.archunit.lang.CompositeArchRuleTest"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "bePrivate": true
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.CompositeArchRuleTest"
+    ]
+   }
+  }
+ ]
+}

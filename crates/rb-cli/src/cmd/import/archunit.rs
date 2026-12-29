@@ -1775,6 +1775,14 @@ impl Program {
                     .collect::<Result<Vec<_>, _>>()?,
             ),
             ValueKind::NamedArgumentValues => named(&flatten(&args)?)?,
+            // Keys of ArchUnit's that ArchUnitNET has no method for.
+            ValueKind::Packages
+            | ValueKind::Contained(_)
+            | ValueKind::FieldAccess
+            | ValueKind::TypeList
+            | ValueKind::Count => {
+                return Err(format!("`{method}` is not a method of ArchUnitNET"));
+            }
         };
         Ok((Node::Map(vec![(key, value)]), None))
     }
@@ -2754,7 +2762,7 @@ impl Program {
 
 /// `base`, or `base-2`, `base-3` ... the first not in `used`, which it joins. Two methods whose
 /// names kebab alike (`Foo` twice and `Foo_2`) still get two names.
-fn unique_name(base: &str, used: &mut std::collections::BTreeSet<String>) -> String {
+pub fn unique_name(base: &str, used: &mut std::collections::BTreeSet<String>) -> String {
     let mut name = base.to_owned();
     let mut n = 1usize;
     while used.contains(&name) {
@@ -2947,16 +2955,7 @@ pub fn import(request: &Request) -> Result<Document, ImportError> {
         })
     });
     if let Some(graph) = &request.graph {
-        let shown = graph.to_string_lossy().into_owned();
-        let text = std::fs::read_to_string(graph).map_err(|e| ImportError::Read {
-            file: shown.clone(),
-            reason: e.to_string(),
-        })?;
-        let document: rb_model::GraphDocument =
-            serde_json::from_str(&text).map_err(|e| ImportError::Parse {
-                file: shown,
-                reason: e.to_string(),
-            })?;
+        let document = super::graph_document(graph)?;
         for t in document.code.iter().flat_map(|c| c.types.iter()) {
             program.index.add_known(
                 &t.full_name,

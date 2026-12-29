@@ -18,6 +18,12 @@ presets/dependency-cruiser/
 testbeds/checkouts/
 schema/*.json
 conformance/archunitnet/attribution/
+conformance/archunit/attribution/
+# Written by conformance/archunit/scripts/port.sh; the example projects are ArchUnit's, verbatim
+# (plan 0006, Step 7).
+conformance/archunit/ported/
+conformance/archunit/examples/*/
+conformance/archunit/examples/expected.json
 Cargo.lock
 # The err-html template, verbatim from dependency-cruiser 18.2.0 so the page is upstream's byte for byte
 # (plan 0002, 2E).
@@ -59,6 +65,7 @@ crates/rb-cli/tests/config-expand/
 conformance/**/graphs/
 crates/rb-extract-dotnet/tests/fixtures/*.expected.json
 crates/rb-extract-python/tests/fixtures/*.expected.json
+crates/rb-extract-java/tests/fixtures/*.expected.json
 # Written by the oracle harness (testbeds/oracles/).
 testbeds/results/
 # Written by testbeds/scripts/coverage_status.py, byte for byte the same on two runs (plan 0004,

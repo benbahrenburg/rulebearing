@@ -44,6 +44,22 @@ updates:
       - dependency-name: "@babel/*"
         update-types: ["version-update:semver-major"]
 
+  - package-ecosystem: maven
+    directory: /wrappers/maven
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      java:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # JUnit 6 needs Java 17; the packages support 11 (docs/adr/0044-maven-central-coordinates.md).
+      - dependency-name: "org.junit*:*"
+        update-types: ["version-update:semver-major"]
+      # The plugin compiles against the Maven 3 API it runs in.
+      - dependency-name: "org.apache.maven*:*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly, day: monday }

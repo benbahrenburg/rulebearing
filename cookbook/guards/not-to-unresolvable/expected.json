@@ -1,0 +1,21 @@
+{
+  "violations": [
+    {
+      "from": "src/main.ts",
+      "to": "./orders/discount",
+      "unresolvedTo": "./orders/discount",
+      "dependencyTypes": [
+        "unknown"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "not-to-unresolvable",
+        "severity": "error"
+      },
+      "id": "RB-23fbe305",
+      "fix": "Fix the specifier, or add the package to package.json; for a path alias, check tsConfig and enhancedResolveOptions.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

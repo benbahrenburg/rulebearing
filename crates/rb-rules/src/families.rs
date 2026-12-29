@@ -10,7 +10,7 @@
 //!
 //! | Family | One violation per |
 //! | --- | --- |
-//! | element | selected object that fails `should` (`from` its file, `to` the object) |
+//! | element | selected object that fails `should` (`from` its file, `to` the object; for `transitivelyDependOn` the way it found is in `via`) |
 //! | diagram | type that does not adhere to the diagram |
 //! | slice | pair of slices where the first depends on the second (its edges in `via`), or cycle of slices; `from` and `to` are slices |
 
@@ -114,7 +114,7 @@ fn element_violations(
     }
     for failure in outcome.failures() {
         let from = failure.file.as_deref().unwrap_or(&failure.object);
-        found.push(violation(
+        let mut one = violation(
             &rule.name,
             rule.severity,
             comment.as_deref(),
@@ -123,7 +123,15 @@ fn element_violations(
             from,
             &failure.object,
             &key,
-        ));
+        );
+        if !failure.way.is_empty() {
+            one["via"] = failure
+                .way
+                .iter()
+                .map(|name| json!({ "name": name, "dependencyTypes": [] }))
+                .collect();
+        }
+        found.push(one);
     }
     Ok(())
 }
@@ -135,8 +143,12 @@ fn used(
     severity: rb_model::Severity,
     comment: Option<&str>,
     fix: Option<&str>,
+    priority: Option<rb_config::model::Priority>,
 ) -> Value {
     let mut v = json!({ "name": name, "severity": severity.as_str() });
+    if let Some(p) = priority {
+        v["priority"] = json!(p.as_str());
+    }
     if let Some(c) = comment {
         v["comment"] = json!(c);
     }
@@ -162,6 +174,7 @@ pub fn rule_set_used(rules: &rb_config::model::Rules) -> serde_json::Map<String,
                 r.severity,
                 element_comment(r).as_deref(),
                 r.fix.as_deref(),
+                r.priority,
             );
             if let Some(because) = &r.because {
                 entry["because"] = json!(because);
@@ -172,12 +185,28 @@ pub fn rule_set_used(rules: &rb_config::model::Rules) -> serde_json::Map<String,
     let slices: Vec<Value> = rules
         .slices
         .iter()
-        .map(|r| used(&r.name, r.severity, r.comment.as_deref(), r.fix.as_deref()))
+        .map(|r| {
+            used(
+                &r.name,
+                r.severity,
+                r.comment.as_deref(),
+                r.fix.as_deref(),
+                r.priority,
+            )
+        })
         .collect();
     let diagrams: Vec<Value> = rules
         .diagrams
         .iter()
-        .map(|r| used(&r.name, r.severity, r.comment.as_deref(), r.fix.as_deref()))
+        .map(|r| {
+            used(
+                &r.name,
+                r.severity,
+                r.comment.as_deref(),
+                r.fix.as_deref(),
+                r.priority,
+            )
+        })
         .collect();
     for (key, list) in [
         ("elements", elements),
@@ -198,9 +227,8 @@ type SliceFinding<'o> = (String, String, &'static str, Vec<&'o (String, String)>
 /// states: `notDependOnEachOther` gives one per pair of slices with an edge between them, the
 /// pair's member edges in `via`, so an edge into a third slice never changes the pair's id;
 /// `beFreeOfCycles` one per cycle, from its first slice to its second, every edge of the cycle
-/// in `via`.
+/// in `via`; the other conditions one per pair of slices, or of a slice and a type in none.
 fn slice_findings(outcome: &crate::slices::SliceOutcome) -> Vec<SliceFinding<'_>> {
-    use rb_config::elements::SliceCondition;
     let slice_of: std::collections::BTreeMap<&str, &str> = outcome
         .slices
         .iter()
@@ -210,7 +238,7 @@ fn slice_findings(outcome: &crate::slices::SliceOutcome) -> Vec<SliceFinding<'_>
     for failure in &outcome.failures {
         let from = failure.slices.first().cloned().unwrap_or_default();
         match failure.condition {
-            SliceCondition::NotDependOnEachOther => {
+            "notDependOnEachOther" => {
                 let mut by_target: std::collections::BTreeMap<&str, Vec<&(String, String)>> =
                     std::collections::BTreeMap::new();
                 for edge in &failure.edges {
@@ -221,9 +249,9 @@ fn slice_findings(outcome: &crate::slices::SliceOutcome) -> Vec<SliceFinding<'_>
                     out.push((from.clone(), to.to_owned(), "notDependOnEachOther", edges));
                 }
             }
-            SliceCondition::BeFreeOfCycles => {
+            condition => {
                 let to = failure.slices.get(1).cloned().unwrap_or_default();
-                out.push((from, to, "beFreeOfCycles", failure.edges.iter().collect()));
+                out.push((from, to, condition, failure.edges.iter().collect()));
             }
         }
     }
@@ -250,6 +278,14 @@ pub fn evaluate(
     for rule in &config.rules.diagrams {
         let as_element = rule.as_element_rule();
         element_violations(&architecture, &as_element, &mut found, &mut empty)?;
+        if rule.severity != rb_model::Severity::Ignore && !rule.allow_empty {
+            for at in crate::plantuml::unmatched(&architecture, &rule.ignore_dependencies) {
+                empty.push(VacuousRule::new(
+                    rule.name.clone(),
+                    format!("ignoreDependencies[{at}]"),
+                ));
+            }
+        }
     }
     for rule in &config.rules.slices {
         if rule.severity == rb_model::Severity::Ignore {
@@ -264,6 +300,9 @@ pub fn evaluate(
                 rule.name.clone(),
                 format!("graph.ignore[{at}]"),
             ));
+        }
+        for side in &outcome.unmatched {
+            empty.push(VacuousRule::new(rule.name.clone(), side.clone()));
         }
         for (from, to, key, edges) in slice_findings(&outcome) {
             let mut v = violation(

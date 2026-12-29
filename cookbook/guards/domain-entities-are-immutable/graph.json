@@ -1,0 +1,1427 @@
+{
+  "modules": [
+    {
+      "source": "System.Runtime",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Domain/Clock.cs",
+        "src/Shop.Domain/Customer.cs",
+        "src/Shop.Domain/Invoice.cs",
+        "src/Shop.Domain/Order.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "src/Shop.Domain/Clock.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Int32",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        },
+        {
+          "module": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 25,
+          "dependencyKind": "attribute"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Domain/bin/Release/net10.0/Shop.Domain.dll",
+      "namespaces": [
+        "Shop.Domain.Services"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Domain/Customer.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.String",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 40,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        },
+        {
+          "module": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 26,
+          "dependencyKind": "attribute"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Domain/bin/Release/net10.0/Shop.Domain.dll",
+      "namespaces": [
+        "Shop.Domain.Entities"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Domain/Invoice.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Decimal",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Decimal",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 40,
+          "dependencyKind": "body",
+          "member": "System.Decimal.op_Addition"
+        },
+        {
+          "module": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 28,
+          "dependencyKind": "attribute"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Domain/bin/Release/net10.0/Shop.Domain.dll",
+      "namespaces": [
+        "Shop.Domain.Entities"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Domain/Order.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 9,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Int32",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 9,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 5,
+          "column": 5,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        },
+        {
+          "module": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 21,
+          "dependencyKind": "attribute"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Domain/bin/Release/net10.0/Shop.Domain.dll",
+      "namespaces": [
+        "Shop.Domain.Entities"
+      ],
+      "attribution": "pdb"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 5,
+    "totalDependenciesCruised": 16,
+    "optionsUsed": {}
+  },
+  "code": {
+    "types": [
+      {
+        "fullName": "Shop.Domain.Entities.Customer",
+        "name": "Customer",
+        "namespace": "Shop.Domain.Entities",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "attribution": "pdb",
+        "assembly": "Shop.Domain",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Domain.Entities.Customer, Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Customer",
+            "kind": "body",
+            "member": "<Name>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 5
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Domain.Entities.Invoice",
+        "name": "Invoice",
+        "namespace": "Shop.Domain.Entities",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 5,
+        "attribution": "pdb",
+        "assembly": "Shop.Domain",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Domain.Entities.Invoice, Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Invoice",
+            "kind": "body",
+            "member": "<Total>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "Shop.Domain.Entities.Invoice",
+            "kind": "body",
+            "member": "get_Total",
+            "line": 7
+          },
+          {
+            "target": "Shop.Domain.Entities.Invoice",
+            "kind": "body",
+            "member": "set_Total",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "member": "op_Addition",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 5
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Domain.Entities.Order",
+        "name": "Order",
+        "namespace": "Shop.Domain.Entities",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "attribution": "pdb",
+        "assembly": "Shop.Domain",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Domain.Entities.Order, Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Id>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Id>k__BackingField",
+            "line": 7
+          },
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Reference>k__BackingField",
+            "line": 9
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 9
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 5
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 9
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 7
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 9
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 9
+          },
+          {
+            "target": "System.Void",
+            "kind": "signature",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Domain.Services.Clock",
+        "name": "Clock",
+        "namespace": "Shop.Domain.Services",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs",
+        "line": 5,
+        "attribution": "pdb",
+        "assembly": "Shop.Domain",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Domain.Services.Clock, Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Services.Clock",
+            "kind": "body",
+            "member": "<Offset>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 5
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "fullName": "System.Decimal",
+        "name": "Decimal",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Int32",
+        "name": "Int32",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Object",
+        "name": "Object",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "name": "CompilerGeneratedAttribute",
+        "namespace": "System.Runtime.CompilerServices",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.String",
+        "name": "String",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Void",
+        "name": "Void",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      }
+    ],
+    "members": [
+      {
+        "declaringType": "Shop.Domain.Entities.Customer",
+        "name": "Name",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "readonly": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Domain.Entities.Customer::Name()",
+        "getter": {
+          "visibility": "public"
+        },
+        "setter": {
+          "visibility": "public"
+        },
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Customer",
+        "name": "get_Name()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "column": 26,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Domain.Entities.Customer::get_Name()",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Customer",
+            "kind": "body",
+            "member": "<Name>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Customer",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "column": 40,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Domain.Entities.Customer::.ctor()",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Customer",
+            "kind": "body",
+            "member": "<Name>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Customer",
+        "name": "set_Name(System.String)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "column": 31,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "System.String"
+        ],
+        "fullName": "System.Void Shop.Domain.Entities.Customer::set_Name(System.String)",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Customer",
+            "kind": "body",
+            "member": "<Name>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Invoice",
+        "name": "Total",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 5,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "readonly": false,
+        "returnType": "System.Decimal",
+        "fullName": "System.Decimal Shop.Domain.Entities.Invoice::Total()",
+        "getter": {
+          "visibility": "public"
+        },
+        "setter": {
+          "visibility": "private"
+        },
+        "dependencies": [
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Invoice",
+        "name": "get_Total()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 5,
+        "column": 28,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Decimal",
+        "fullName": "System.Decimal Shop.Domain.Entities.Invoice::get_Total()",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Invoice",
+            "kind": "body",
+            "member": "<Total>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Invoice",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Domain.Entities.Invoice::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Invoice",
+        "name": "Add(System.Decimal)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 7,
+        "column": 40,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "System.Decimal"
+        ],
+        "fullName": "System.Void Shop.Domain.Entities.Invoice::Add(System.Decimal)",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Invoice",
+            "kind": "body",
+            "member": "get_Total",
+            "line": 7
+          },
+          {
+            "target": "Shop.Domain.Entities.Invoice",
+            "kind": "body",
+            "member": "set_Total",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "member": "op_Addition",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Invoice",
+        "name": "set_Total(System.Decimal)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 5,
+        "column": 33,
+        "visibility": "private",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "System.Decimal"
+        ],
+        "fullName": "System.Void Shop.Domain.Entities.Invoice::set_Total(System.Decimal)",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Invoice",
+            "kind": "body",
+            "member": "<Total>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Order",
+        "name": "Id",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "readonly": true,
+        "returnType": "System.Int32",
+        "fullName": "System.Int32 Shop.Domain.Entities.Order::Id()",
+        "getter": {
+          "visibility": "public"
+        },
+        "dependencies": [
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Order",
+        "name": "get_Id()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 7,
+        "column": 21,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Int32",
+        "fullName": "System.Int32 Shop.Domain.Entities.Order::get_Id()",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Id>k__BackingField",
+            "line": 7
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Order",
+        "name": "Reference",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "readonly": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Domain.Entities.Order::Reference()",
+        "getter": {
+          "visibility": "public"
+        },
+        "initSetter": {
+          "visibility": "public"
+        },
+        "dependencies": [
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Order",
+        "name": "get_Reference()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "column": 31,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.Domain.Entities.Order::get_Reference()",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Reference>k__BackingField",
+            "line": 9
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 9
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Order",
+        "name": ".ctor(System.Int32)",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "column": 46,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "System.Int32"
+        ],
+        "fullName": "System.Void Shop.Domain.Entities.Order::.ctor(System.Int32)",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Id>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Reference>k__BackingField",
+            "line": 9
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 9
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Entities.Order",
+        "name": "set_Reference(System.String)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "column": 36,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit)",
+        "parameterTypes": [
+          "System.String"
+        ],
+        "fullName": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) Shop.Domain.Entities.Order::set_Reference(System.String)",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Entities.Order",
+            "kind": "body",
+            "member": "<Reference>k__BackingField",
+            "line": 9
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 9
+          },
+          {
+            "target": "System.String",
+            "kind": "signature",
+            "line": 9
+          },
+          {
+            "target": "System.Void",
+            "kind": "signature",
+            "line": 9
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Services.Clock",
+        "name": "Offset",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs",
+        "line": 5,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "readonly": false,
+        "returnType": "System.Int32",
+        "fullName": "System.Int32 Shop.Domain.Services.Clock::Offset()",
+        "getter": {
+          "visibility": "public"
+        },
+        "setter": {
+          "visibility": "public"
+        },
+        "dependencies": [
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Services.Clock",
+        "name": "get_Offset()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs",
+        "line": 5,
+        "column": 25,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Int32",
+        "fullName": "System.Int32 Shop.Domain.Services.Clock::get_Offset()",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Services.Clock",
+            "kind": "body",
+            "member": "<Offset>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Services.Clock",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Domain.Services.Clock::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Domain.Services.Clock",
+        "name": "set_Offset(System.Int32)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs",
+        "line": 5,
+        "column": 30,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "System.Int32"
+        ],
+        "fullName": "System.Void Shop.Domain.Services.Clock::set_Offset(System.Int32)",
+        "dependencies": [
+          {
+            "target": "Shop.Domain.Services.Clock",
+            "kind": "body",
+            "member": "<Offset>k__BackingField",
+            "line": 5
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature",
+            "line": 5
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 5
+          }
+        ]
+      }
+    ],
+    "attributes": [
+      {
+        "target": "System.Decimal Shop.Domain.Entities.Invoice::get_Total()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 5,
+        "column": 28
+      },
+      {
+        "target": "System.Int32 Shop.Domain.Entities.Order::get_Id()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 7,
+        "column": 21
+      },
+      {
+        "target": "System.Int32 Shop.Domain.Services.Clock::get_Offset()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs",
+        "line": 5,
+        "column": 25
+      },
+      {
+        "target": "System.String Shop.Domain.Entities.Customer::get_Name()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "column": 26
+      },
+      {
+        "target": "System.String Shop.Domain.Entities.Order::get_Reference()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "column": 31
+      },
+      {
+        "target": "System.Void Shop.Domain.Entities.Customer::set_Name(System.String)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "column": 31
+      },
+      {
+        "target": "System.Void Shop.Domain.Entities.Invoice::set_Total(System.Decimal)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 5,
+        "column": 33
+      },
+      {
+        "target": "System.Void Shop.Domain.Services.Clock::set_Offset(System.Int32)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs",
+        "line": 5,
+        "column": 30
+      },
+      {
+        "target": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) Shop.Domain.Entities.Order::set_Reference(System.String)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 9,
+        "column": 36
+      }
+    ],
+    "calls": [
+      {
+        "from": "System.Void Shop.Domain.Entities.Customer::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Customer.cs",
+        "line": 5,
+        "column": 40
+      },
+      {
+        "from": "System.Void Shop.Domain.Entities.Invoice::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs"
+      },
+      {
+        "from": "System.Void Shop.Domain.Entities.Invoice::Add(System.Decimal)",
+        "to": "System.Decimal Shop.Domain.Entities.Invoice::get_Total()",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 7,
+        "column": 40
+      },
+      {
+        "from": "System.Void Shop.Domain.Entities.Invoice::Add(System.Decimal)",
+        "to": "System.Decimal System.Decimal::op_Addition(System.Decimal,System.Decimal)",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 7,
+        "column": 40
+      },
+      {
+        "from": "System.Void Shop.Domain.Entities.Invoice::Add(System.Decimal)",
+        "to": "System.Void Shop.Domain.Entities.Invoice::set_Total(System.Decimal)",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Invoice.cs",
+        "line": 7,
+        "column": 40
+      },
+      {
+        "from": "System.Void Shop.Domain.Entities.Order::.ctor(System.Int32)",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Order.cs",
+        "line": 5,
+        "column": 5
+      },
+      {
+        "from": "System.Void Shop.Domain.Services.Clock::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Domain/Clock.cs"
+      }
+    ]
+  }
+}

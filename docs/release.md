@@ -1,6 +1,6 @@
 # Releasing
 
-How Rulebearing reaches its four registries and GitHub releases. Decisions: [ADR-0020](adr/0020-single-name-across-registries.md) (one name everywhere, reserved on one day), [ADR-0019](adr/0019-mit-licence.md) (MIT), [ADR-0025](adr/0025-ci-and-supply-chain-hardening.md) (pinned, least-privileged workflows). Plan: [wave 0, Step 11](plans/implemented/0000-wave-0-spike.md#step-11-name-reservation-and-release-plumbing-0e).
+How Rulebearing reaches its registries and GitHub releases. Decisions: [ADR-0020](adr/0020-single-name-across-registries.md) (one name everywhere, reserved on one day), [ADR-0019](adr/0019-mit-licence.md) (MIT), [ADR-0025](adr/0025-ci-and-supply-chain-hardening.md) (pinned, least-privileged workflows). Plan: [wave 0, Step 11](plans/implemented/0000-wave-0-spike.md#step-11-name-reservation-and-release-plumbing-0e).
 
 ## The 0.0.1 name reservation (wave 0, done once)
 
@@ -35,7 +35,7 @@ Registry tokens stay in the maintainer's keychain in wave 0. None is stored in G
 | --- | --- |
 | Manual run | always a dry run: builds every target, packs and install-checks every registry's packages, uploads them as workflow artefacts, releases and publishes nothing |
 | Tag with any pre-release suffix, `vX.Y.Z-<suffix>` (`-rc.1`, `-beta.1`, ...) | the same dry run, from a tag |
-| Tag `vX.Y.Z` | builds every target and, once the version check and all three registries' install checks have passed, attaches the archives and `SHA256SUMS` to a GitHub release |
+| Tag `vX.Y.Z` | builds every target and, once the version check and every registry's install checks have passed, attaches the archives and `SHA256SUMS` to a GitHub release |
 
 The workspace version in `Cargo.toml` is the release version; tag the commit that carries it. A tag that does not carry it (`vX.Y.Z` or `vX.Y.Z-<suffix>` for the workspace's `X.Y.Z`) fails the `version` job, and with it the release.
 
@@ -48,8 +48,9 @@ The npm wrapper (wave 1) and the NuGet and PyPI wrappers (wave 2) replace the pl
 | npm | `rulebearing` (with the programmatic API, `rulebearing/vitest` and `rulebearing/launcher`), six `rulebearing-cli-<platform>`, each with the binary and the API's addon, `eslint-plugin-rulebearing`, and the rule library `rulebearing-rules` | `npm-pack` | `npm-install-check` | `npm-publish`, with provenance | trusted publishing per package, `NPM_TOKEN` for a package with no trust setting yet; `npm-credentials` and `npm-publish` hold `id-token: write` ([ADR-0069](adr/0069-npm-publishes-by-trusted-publishing.md)) |
 | PyPI | six `rulebearing` wheels, `pytest-rulebearing`, the rule library `rulebearing-rules` (wheel and source distribution) | `pypi-build` | `pypi-install-check` | `pypi-publish`, with twine | `PYPI_TOKEN`; `contents: read` |
 | NuGet | `Rulebearing` (dotnet tool), and what `wrappers/nuget/pack.sh` packs, the rule library `Rulebearing.Rules` among them | `nuget-pack` | `nuget-install-check` | `nuget-publish`, with `dotnet nuget push` | trusted publishing through `NuGet/login` with `NUGET_USER`, and `NUGET_API_KEY` for a new package's first push; the job adds `id-token: write` ([ADR-0068](adr/0068-nuget-publishes-by-trusted-publishing.md), [ADR-0070](adr/0070-a-new-nuget-package-is-first-pushed-with-the-stored-key.md)) |
+| Maven Central | `rulebearing` with six platform jars, `rulebearing-maven-plugin`, `rulebearing-junit5` | `maven-pack` | `maven-install-check` | `maven-publish`, with `wrappers/maven/publish.sh` | `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `MAVEN_GPG_PRIVATE_KEY`, `MAVEN_GPG_PASSPHRASE`; `contents: read`. Not registered yet ([below](#maven-central-from-plan-0006)) |
 
-The GitHub `release` job needs the `version` job and all three install checks, and each publish job needs its install check and the `release` job, so no release exists and nothing is published unless every registry's packages installed and ran, and nothing is published before the release exists. Each install check installs from the packages the run built alone (`npm install` of the tarballs, `pip install --no-index --find-links`, and `dotnet tool install` with a `nuget.config` that clears every other source), so a rerun after a publish still checks what it built, not the registry's copy. A dry run packs and install-checks all three registries and publishes nothing. Each publish step skips a version already on the registry (`npm view`, `twine --skip-existing`, `--skip-duplicate`), so rerunning a partly published release finishes it.
+The GitHub `release` job needs the `version` job and all the install checks, and each publish job needs its install check and the `release` job, so no release exists and nothing is published unless every registry's packages installed and ran, and nothing is published before the release exists. Each install check installs from the packages the run built alone (`npm install` of the tarballs, `pip install --no-index --find-links`, and `dotnet tool install` with a `nuget.config` that clears every other source), so a rerun after a publish still checks what it built, not the registry's copy. The Maven check is the exception: the project it builds takes Maven's own plugins and JUnit from Central, and Rulebearing from the packed directory. A dry run packs and install-checks every registry's packages and publishes nothing. Each publish step skips a version already on the registry (`npm view`, `twine --skip-existing`, `--skip-duplicate`, a look at Central for the version's pom), so rerunning a partly published release finishes it.
 
 ## The npm wrapper (from wave 1)
 
@@ -144,6 +145,24 @@ wrappers/nuget/pack.sh <dist-dir> <version> <out-dir>
 | Check | `dotnet tool install Rulebearing --version <version> --tool-path <dir> --add-source <out-dir>`, then `<dir>/rulebearing --version` prints `rulebearing <version>` on macOS arm64, Linux x64 and Windows x64 |
 
 `nuget-pack` fails with a named error when `pack.sh` is absent or writes no `Rulebearing.<version>.nupkg` or `Rulebearing.Rules.<version>.nupkg`. `nuget-install-check` also builds a class library against the built `Rulebearing.Analyzer` alone, with a rule its one class breaks, and fails unless the build fails with `RB0002`, and restores `Rulebearing.Rules` into an empty global packages folder, where `extends: rulebearing-rules/nextjs` must then resolve. `nuget-publish` pushes every package in the artefact with `--skip-duplicate`. `nuget-publish` uses trusted publishing ([ADR-0068](adr/0068-nuget-publishes-by-trusted-publishing.md)). A policy on nuget.org, created 2026-10-10 under the package owner `bencoding`, trusts `release.yml` in `benbahrenburg/rulebearing` with no environment, with the scope "push new packages and package versions" and the glob `Rulebearing*`. The glob has to cover every id the release packs: only `Rulebearing` exists on nuget.org (the 0.0.1 reservation), so the first release creates the seven `Rulebearing.TestAdapter*` packages and `Rulebearing.Analyzer`, and a policy limited to existing packages would push `Rulebearing` and then fail. The job runs `NuGet/login` with `NUGET_USER`, a repository secret holding the account name `bencoding`, and pushes with the one-hour key it returns; it holds `id-token: write` for that exchange. A manual run of the release workflow proves the policy without publishing: its `nuget-credentials` job makes the same exchange and pushes the `Rulebearing` 0.0.1 package already on nuget.org with `--skip-duplicate`, which fails when no policy matches, `NUGET_USER` names the wrong account, or the key's scope does not cover `Rulebearing`. The policy's key cannot create a package ID that does not exist yet: nuget.org applies a policy only to packages its owner already owns, and refused `Rulebearing.Analyzer` with 403 in the `v0.1.1` release although the glob matched. So a push that fails with 403 is retried with the `NUGET_API_KEY` repository secret (set 2026-09-25; scope "push new packages and package versions", glob `Rulebearing*`), which is read only for a package's first push and is kept for that ([ADR-0070](adr/0070-a-new-nuget-package-is-first-pushed-with-the-stored-key.md)). Renaming `release.yml`, moving the repository or adding an environment to `nuget-publish` needs the policy edited to match.
+
+## Maven Central (from plan 0006)
+
+The Java packages are one Maven build under [`wrappers/maven/`](../wrappers/maven/README.md), with the JUnit adapter of [`adapters/java/`](../adapters/java/README.md) as a module. Coordinates and reasons: [ADR-0044](adr/0044-maven-central-coordinates.md).
+
+| Step | Script | What it does |
+| --- | --- | --- |
+| `maven-pack` | `wrappers/maven/pack.sh <dist-dir> <version> <out-dir>` | builds the packages at the workspace version and writes them, with a jar for each of the six archives, into a Maven repository directory |
+| `maven-install-check` | `wrappers/maven/smoke.sh --repository <dir> --version <version>` | on macOS arm64, Linux x64 and Windows x64, with an empty local repository: the launcher runs, and a small project fails on a broken rule through `rulebearing:check` and through `rulebearing-junit5`, then passes |
+| `maven-publish` | `wrappers/maven/publish.sh <dir> <version>` | signs the same files, uploads them as one deployment and waits until Central has published it; does nothing when Central has the version |
+
+The owner does this once, before the first release that publishes:
+
+1. Sign in at https://central.sonatype.com with the GitHub account `benbahrenburg` and check that the namespace `io.github.benbahrenburg` is verified.
+2. Generate a user token there and store its two halves as the repository secrets `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`.
+3. Create a signing key, send its public half to `keyserver.ubuntu.com`, and store the armoured private key as `MAVEN_GPG_PRIVATE_KEY` and its passphrase as `MAVEN_GPG_PASSPHRASE`.
+
+Until `MAVEN_CENTRAL_USERNAME` exists, `maven-publish` warns and publishes nothing, and the rest of the release goes on. A version on Central can never be changed or removed.
 
 ## The rule library (from wave 3)
 

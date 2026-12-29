@@ -124,12 +124,12 @@ def test_junit_verdicts_let_an_error_win_over_a_failure(tmp_path: Path) -> None:
     assert verdicts == {"both": "error", "fails": "fail", "passes": "pass"}
     test = {"test": "Ns.Arch.Layers", "outcome": "Failed"}
     rules = [{"name": "both", "active": True, "reason": "", "row": None, "file": None}]
-    row = compare.dotnet_row(test, rules, verdicts)
+    row = compare.test_row("dotnet", test, rules, verdicts)
     assert row["verdict"] == "error"
     assert row["rulebearing"] == "error"
     assert "both" in row["reason"]
     rules[0]["name"] = "fails"
-    assert compare.dotnet_row(test, rules, verdicts)["verdict"] == "agree"
+    assert compare.test_row("dotnet", test, rules, verdicts)["verdict"] == "agree"
 
 
 def test_the_outcome_needs_something_compared() -> None:
@@ -231,6 +231,141 @@ def test_a_dotnet_test_that_runs_no_rule_stays(tmp_path: Path) -> None:
     assert counted["reason"].startswith("stays in NetArchTest: the test checks")
     assert rows["Ns.ArchTests.Hidden"]["verdict"] == "not-imported"
     assert "wrote no entry" in rows["Ns.ArchTests.Hidden"]["reason"]
+
+
+RULES_TEST = """package com.shop;
+
+import com.tngtech.archunit.junit.ArchTest;
+
+/* class Commented { */
+@AnalyzeClasses(packages = "com.shop", importOptions = {A.class, B.class})
+class RulesTest {
+  @ArchTest
+  static final ArchRule layered =
+      classes().that().haveName("a; { b") // }
+          .should().bePublic();
+
+  @ArchTest(tags = @Tag("x(y)"))
+  void checked(JavaClasses classes) {
+    ArchRule inner = noClasses().should().bePublic();
+    inner.check(classes);
+  }
+
+  @ArchTest static final ArchTests taken = ArchTests.in(OtherTest.class);
+
+  @Nested
+  class Domain {
+    @Test
+    void alone() { classes().should(own()).check(all); }
+  }
+}
+"""
+
+
+def test_a_java_member_is_found_by_the_line_a_rule_starts_at() -> None:
+    assert compare.java_members(RULES_TEST) == [
+        (8, "RulesTest", "layered"),
+        (13, "RulesTest", "checked"),
+        (19, "RulesTest", "taken"),
+        (23, "Domain", "alone"),
+    ]
+
+
+def java_oracle(root: Path, cases: str, imported: str, report: str) -> argparse.Namespace:
+    """An ArchUnit oracle: the build's report, the imported rules and Rulebearing's report."""
+    tests = root / "src/test/java"
+    tests.mkdir(parents=True)
+    (tests / "RulesTest.java").write_text(RULES_TEST)
+    (tests / "UnitTest.java").write_text("class UnitTest { void adds() {} }\n")
+    reports = root / "reports"
+    reports.mkdir()
+    (reports / "TEST-one.xml").write_text(f"<testsuite>{cases}</testsuite>")
+    (root / "imported.yaml").write_text(imported)
+    (root / "rulebearing.xml").write_text(
+        f"<testsuites><testsuite>{report}</testsuite></testsuites>"
+    )
+    return argparse.Namespace(
+        reports=str(reports),
+        imported=str(root / "imported.yaml"),
+        junit=str(root / "rulebearing.xml"),
+        tests_dir=str(tests),
+        tests_shown="src/test/java",
+        cwd=str(root),
+        repo="owner/name",
+        sha="0" * 40,
+        tool="archunit",
+        out=str(root / "result.json"),
+    )
+
+
+def java_rule(name: str, line: int, note: str = "") -> str:
+    """One rule as the importer writes it, commented out when there is a ``note``."""
+    mark = "# " if note else ""
+    said = f"    # {note}\n" if note else ""
+    return (
+        f"{said}    {mark}- name: {name}\n"
+        f'    {mark}  comment: "imported from src/test/java/RulesTest.java:{line}"\n'
+    )
+
+
+def test_a_java_test_is_joined_with_the_rules_of_its_member(tmp_path: Path) -> None:
+    imported = (
+        "rules:\n  elements:\n"
+        + java_rule("checked", 15)
+        + java_rule("alone", 24, "stays in ArchUnit: the test's own Java, `own()`")
+        + "  layers:\n"
+        + java_rule("named-otherwise", 9)
+        + "      layers:\n        - name: Web\n"
+    )
+    cases = (
+        '<testcase classname="com.shop.RulesTest" name="layered"><failure>x</failure></testcase>'
+        '<testcase classname="com.shop.RulesTest" name="checked()" />'
+        '<testcase classname="com.shop.AllTest" name="RulesTest &gt; checked" />'
+        '<testcase classname="com.shop.RulesTest$Domain" name="alone" />'
+        '<testcase classname="com.shop.UnitTest" name="adds" />'
+    )
+    report = (
+        '<testcase name="checked" /><testcase name="named-otherwise:Web-accessed-by-App">'
+        '<failure>x</failure></testcase><testcase name="named-otherwise:Web-is-not-empty" />'
+    )
+    args = java_oracle(tmp_path.resolve(), cases, imported, report)
+    assert compare.java_main(args) == 0
+    document = json.loads((tmp_path / "result.json").read_text())
+    assert {r["test"]: (r["rules"], r["verdict"]) for r in document["results"]} == {
+        "com.shop.AllTest.RulesTest > checked": (["checked"], "agree"),
+        "com.shop.RulesTest$Domain.alone": (["alone"], "stays"),
+        "com.shop.RulesTest.checked()": (["checked"], "agree"),
+        "com.shop.RulesTest.layered": (["named-otherwise"], "agree"),
+    }
+    assert document["outOfScope"] == 1
+    assert document["rules"] == {"imported": 2, "commentedOut": 1, "withoutTest": []}
+
+
+def test_a_new_violation_in_a_class_with_a_frozen_one_is_not_a_disagreement(
+    tmp_path: Path,
+) -> None:
+    def verdict(root: Path, reported: str) -> tuple[int, str]:
+        root.mkdir()
+        cases = (
+            '<testcase classname="com.shop.RulesTest" name="checked"><failure>violated (1 times):\n'
+            f"{reported}</failure></testcase>"
+        )
+        report = (
+            '<testcase name="checked"><system-out>ignore: RB-1a2b3c4d src/A.java -&gt; com.shop.A '
+            "(line 3, column 1) [known]</system-out></testcase>"
+        )
+        imported = "rules:\n  elements:\n" + java_rule("checked", 15)
+        code = compare.java_main(java_oracle(root.resolve(), cases, imported, report))
+        document = json.loads((root / "result.json").read_text())
+        return code, document["results"][0]["verdict"]
+
+    in_it = "Method &lt;com.shop.A.run()&gt; calls method &lt;x.Y.z()&gt; in (A.java:9)"
+    beside = "Method &lt;com.shop.About.run()&gt; calls method &lt;x.Y.z()&gt; in (About.java:9)"
+    assert verdict(tmp_path / "in", in_it) == (compare.NOTHING_COMPARED, "not-imported")
+    assert verdict(tmp_path / "beside", beside) == (compare.DISAGREES, "disagree")
+    both = f"{in_it}\n{beside}"
+    assert verdict(tmp_path / "both", both) == (compare.DISAGREES, "disagree")
+    assert verdict(tmp_path / "unread", "a rule of its own") == (compare.DISAGREES, "disagree")
 
 
 def test_the_table_never_shows_nothing_compared_as_agreement() -> None:

@@ -1,0 +1,10 @@
+rules:
+  layers:
+    - name: clean
+      comment: "Clean architecture: web calls application, application calls domain, never the reverse. plan:0005-guard-catalogue"
+      fix: "Depend inward. Put the interface in the lower layer and the implementation in the higher one."
+      severity: error
+      layers:
+        - "^src/web/"
+        - "^src/application/"
+        - "^src/domain/"

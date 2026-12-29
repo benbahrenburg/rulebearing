@@ -1,0 +1,191 @@
+{
+  "modules": [
+    {
+      "source": "svc/__init__.py",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": true,
+      "language": "python",
+      "project": "svc",
+      "namespaces": [
+        "svc"
+      ]
+    },
+    {
+      "source": "svc/api/__init__.py",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": true,
+      "language": "python",
+      "project": "svc",
+      "namespaces": [
+        "svc.api"
+      ]
+    },
+    {
+      "source": "svc/api/models.py",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "orphan": true,
+      "language": "python",
+      "project": "svc",
+      "namespaces": [
+        "svc.api.models"
+      ]
+    },
+    {
+      "source": "svc/api/orders.py",
+      "dependencies": [
+        {
+          "module": "svc.store",
+          "resolved": "svc/store.py",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "py",
+          "valid": true,
+          "line": 3,
+          "column": 23,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "python",
+      "project": "svc",
+      "namespaces": [
+        "svc.api.orders"
+      ]
+    },
+    {
+      "source": "svc/store.py",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "svc/api/orders.py"
+      ],
+      "orphan": false,
+      "language": "python",
+      "project": "svc",
+      "namespaces": [
+        "svc.store"
+      ]
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 5,
+    "totalDependenciesCruised": 1,
+    "optionsUsed": {}
+  },
+  "code": {
+    "types": [
+      {
+        "fullName": "svc.api.models.Order",
+        "name": "Order",
+        "namespace": "svc.api.models",
+        "kind": "class",
+        "language": "python",
+        "file": "svc/api/models.py",
+        "line": 4,
+        "column": 7,
+        "assembly": "svc",
+        "visibility": "public",
+        "abstract": false,
+        "nested": false,
+        "immutable": false
+      },
+      {
+        "fullName": "svc.api.orders._parseNumber",
+        "name": "_parseNumber",
+        "namespace": "svc.api.orders",
+        "kind": "function",
+        "language": "python",
+        "file": "svc/api/orders.py",
+        "line": 16,
+        "column": 5,
+        "assembly": "svc",
+        "visibility": "private"
+      },
+      {
+        "fullName": "svc.api.orders.getOrder",
+        "name": "getOrder",
+        "namespace": "svc.api.orders",
+        "kind": "function",
+        "language": "python",
+        "file": "svc/api/orders.py",
+        "line": 11,
+        "column": 5,
+        "assembly": "svc",
+        "visibility": "public"
+      },
+      {
+        "fullName": "svc.api.orders.list_orders",
+        "name": "list_orders",
+        "namespace": "svc.api.orders",
+        "kind": "function",
+        "language": "python",
+        "file": "svc/api/orders.py",
+        "line": 6,
+        "column": 5,
+        "assembly": "svc",
+        "visibility": "public"
+      },
+      {
+        "fullName": "svc.store.load",
+        "name": "load",
+        "namespace": "svc.store",
+        "kind": "function",
+        "language": "python",
+        "file": "svc/store.py",
+        "line": 4,
+        "column": 5,
+        "assembly": "svc",
+        "visibility": "public"
+      },
+      {
+        "fullName": "svc.store.loadArchive",
+        "name": "loadArchive",
+        "namespace": "svc.store",
+        "kind": "function",
+        "language": "python",
+        "file": "svc/store.py",
+        "line": 9,
+        "column": 5,
+        "assembly": "svc",
+        "visibility": "public"
+      }
+    ],
+    "members": [
+      {
+        "declaringType": "svc.api.models.Order",
+        "name": "__init__",
+        "kind": "constructor",
+        "language": "python",
+        "file": "svc/api/models.py",
+        "line": 7,
+        "column": 9,
+        "visibility": "public",
+        "static": false,
+        "abstract": false,
+        "fullName": "svc.api.models.Order.__init__"
+      }
+    ],
+    "attributes": [],
+    "calls": []
+  }
+}

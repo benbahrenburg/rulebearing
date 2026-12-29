@@ -41,6 +41,8 @@ The Stop hook (`cruise --from-hook`) serves the guard's answer when the findings
 
 A check of one saved file takes under 100 ms on the fixture the integration test uses (`crates/rb-cli/tests/guard.rs`). On the 5,500-module synthetic tree of [perf.md](perf.md) it took about 470 ms; it now takes a p50 of 74 to 81 ms and a p95 of 88 to 98 ms on an idle laptop (about 18 ms extracting, about 55 ms evaluating and reporting), under the 100 ms [NFR-PERF-03](prd.md#nfr-perf-03) asks for. On a 4-vCPU Linux runner the same check took a p95 of 255 ms, so the 100 ms is set for a developer machine ([ADR-0060](adr/0060-the-guards-latency-target-is-set-for-a-developer-machine.md)). A save that leaves the graph as it was (no import changed) gets the earlier answer again without evaluating, in about 45 ms; one that changes the graph evaluates every rule again. [`testbeds/synth/guard.sh`](../testbeds/synth/guard.sh) measures both kinds, and the nightly `bench` workflow fails when either p95 reaches 100 ms ([perf.md](perf.md)) ([Wave 3, Step 16](plans/implemented/0003-wave-3-operations-surface-inner-loop.md#24-steps-for-sub-wave-3d---mode-source-guard---watch-the-2-s-proof)).
 
+**Java is read from the last build.** There is no source mode for it, so an edit to a `.java` file changes the answer only after it is compiled. Have the agent run `mvn test-compile` or `gradle classes testClasses` before its turn ends, or put that command before `rulebearing cruise --from-hook` in the Stop hook ([config § Java](config.md#java)).
+
 ## Questions before the import is written
 
 | Command | Answers |

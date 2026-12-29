@@ -1,0 +1,63 @@
+{
+  "violations": [
+    {
+      "from": "Billing",
+      "to": "Orders",
+      "type": "slice",
+      "rule": {
+        "name": "bounded-contexts-do-not-know-each-other",
+        "severity": "error"
+      },
+      "via": [
+        {
+          "name": "Shop.Billing.Refund -> Shop.Orders.PlaceOrder",
+          "dependencyTypes": []
+        }
+      ],
+      "comment": "Modular monolith: each context owns its data and talks through the shared kernel. plan:0005-guard-catalogue",
+      "id": "RB-07040473",
+      "fix": "Publish an event or a shared-kernel interface instead of referencing the other context."
+    },
+    {
+      "from": "Billing",
+      "to": "Orders",
+      "type": "slice",
+      "rule": {
+        "name": "bounded-contexts-do-not-know-each-other",
+        "severity": "error"
+      },
+      "via": [
+        {
+          "name": "Shop.Billing.Refund -> Shop.Orders.PlaceOrder",
+          "dependencyTypes": []
+        },
+        {
+          "name": "Shop.Orders.PlaceOrder -> Shop.Billing.Tariff",
+          "dependencyTypes": []
+        }
+      ],
+      "comment": "Modular monolith: each context owns its data and talks through the shared kernel. plan:0005-guard-catalogue",
+      "id": "RB-1e8d223d",
+      "fix": "Publish an event or a shared-kernel interface instead of referencing the other context."
+    },
+    {
+      "from": "Orders",
+      "to": "Billing",
+      "type": "slice",
+      "rule": {
+        "name": "bounded-contexts-do-not-know-each-other",
+        "severity": "error"
+      },
+      "via": [
+        {
+          "name": "Shop.Orders.PlaceOrder -> Shop.Billing.Tariff",
+          "dependencyTypes": []
+        }
+      ],
+      "comment": "Modular monolith: each context owns its data and talks through the shared kernel. plan:0005-guard-catalogue",
+      "id": "RB-000db431",
+      "fix": "Publish an event or a shared-kernel interface instead of referencing the other context."
+    }
+  ],
+  "vacuousRules": []
+}

@@ -17,8 +17,10 @@
 //! means, [`capability`] which language can answer it. The engine reads strings the document
 //! carries and never asks which extractor wrote them.
 
+mod archunit;
 pub mod capability;
 pub mod concepts;
+pub mod uses;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -133,10 +135,18 @@ pub enum ElementError {
         /// The pattern as `ArchUnitNET` rewrites it.
         pattern: String,
     },
-    /// A slice rule with `graph` slices .NET types, whose dependencies are not the module
+    /// The slices of a rule cannot be told apart or named as it is written.
+    #[error("rule `{rule}`: {message}")]
+    SliceDefinition {
+        /// The rule.
+        rule: String,
+        /// What is wrong, and what to change.
+        message: String,
+    },
+    /// A slice rule with `graph` slices .NET or Java types, whose dependencies are not the module
     /// imports `graph` names ([ADR-0038](../../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md)).
     #[error(
-        "rule `{rule}`: `graph` narrows module imports, but the rule slices .NET types (\"{object}\"), which are joined by type dependencies; remove `graph`, or match only TypeScript, JavaScript or Python modules"
+        "rule `{rule}`: `graph` narrows module imports, but the rule slices .NET or Java types (\"{object}\"), which are joined by type dependencies; remove `graph`, or match only TypeScript, JavaScript or Python modules"
     )]
     SliceGraph {
         /// The rule.
@@ -155,6 +165,9 @@ pub enum Object<'a> {
     Member(&'a MemberElement),
     /// A module of the module layer.
     Module(&'a Module),
+    /// A member the code uses and the run does not define, known by its name alone. Only a
+    /// nested selector reaches one.
+    Outside(uses::Outside<'a>),
 }
 
 impl<'a> Object<'a> {
@@ -169,6 +182,7 @@ impl<'a> Object<'a> {
             Self::Type(t) => &t.full_name,
             Self::Member(m) => m.full_name.as_deref().unwrap_or(&m.name),
             Self::Module(m) => &m.source,
+            Self::Outside(o) => o.key,
         }
     }
 
@@ -178,6 +192,7 @@ impl<'a> Object<'a> {
             Self::Type(t) => &t.name,
             Self::Member(m) => &m.name,
             Self::Module(m) => m.source.rsplit('/').next().unwrap_or(&m.source),
+            Self::Outside(o) => o.name,
         }
     }
 
@@ -187,6 +202,7 @@ impl<'a> Object<'a> {
             Self::Type(t) => t.location.file.as_deref(),
             Self::Member(m) => m.location.file.as_deref(),
             Self::Module(m) => Some(&m.source),
+            Self::Outside(_) => None,
         }
     }
 
@@ -196,6 +212,7 @@ impl<'a> Object<'a> {
             Self::Type(t) => Some(t.location.language),
             Self::Member(m) => Some(m.location.language),
             Self::Module(m) => m.language,
+            Self::Outside(o) => Some(o.language),
         }
     }
 }
@@ -211,8 +228,8 @@ pub struct Architecture<'a> {
     pub members_of: BTreeMap<&'a str, Vec<&'a MemberElement>>,
     /// Attributes by the full name of what they are applied to.
     pub attributes_of: BTreeMap<&'a str, Vec<&'a AttributeElement>>,
-    /// Called member full names by calling member.
-    pub calls_from: BTreeMap<&'a str, BTreeSet<&'a str>>,
+    /// Calls, references, field accesses and dependents, from both ends.
+    pub uses: uses::Uses<'a>,
     /// Calling type full names by called member.
     pub callers_of: BTreeMap<&'a str, BTreeSet<&'a str>>,
     /// Every full name a dependency points at, loaded or not.
@@ -223,6 +240,8 @@ pub struct Architecture<'a> {
     pub module_sources: BTreeSet<&'a str>,
     /// The module layer.
     pub modules: &'a [Module],
+    /// The module layer by source.
+    pub module_rows: BTreeMap<&'a str, &'a Module>,
     /// Every language present in the code layer and the module layer.
     pub languages: BTreeSet<Language>,
     /// The folder a diagram path is relative to: the configuration's.
@@ -246,7 +265,7 @@ impl<'a> Architecture<'a> {
             members: code.members.iter().collect(),
             members_of: BTreeMap::new(),
             attributes_of: BTreeMap::new(),
-            calls_from: BTreeMap::new(),
+            uses: uses::Uses::new(code, &document.modules),
             callers_of: BTreeMap::new(),
             referenced: BTreeSet::new(),
             member_names: code
@@ -256,6 +275,11 @@ impl<'a> Architecture<'a> {
                 .collect(),
             module_sources: document.modules.iter().map(|m| m.source.as_str()).collect(),
             modules: &document.modules,
+            module_rows: document
+                .modules
+                .iter()
+                .map(|m| (m.source.as_str(), m))
+                .collect(),
             languages: BTreeSet::new(),
             base: std::path::PathBuf::from("."),
         };
@@ -295,12 +319,7 @@ impl<'a> Architecture<'a> {
                     .map(|f| (f, m.declaring_type.as_str()))
             })
             .collect();
-        for call in &code.calls {
-            architecture
-                .calls_from
-                .entry(call.from.as_str())
-                .or_default()
-                .insert(call.to.as_str());
+        for call in code.calls.iter().filter(|c| !c.reference) {
             if let Some(caller_type) = declaring.get(call.from.as_str()) {
                 architecture
                     .callers_of
@@ -315,15 +334,16 @@ impl<'a> Architecture<'a> {
     /// Every object of `kind`, before any filter.
     pub fn of_kind(&self, kind: Kind) -> Vec<Object<'a>> {
         let member_kind = |m: &&&MemberElement| match kind {
-            Kind::Member => true,
+            Kind::Member => m.kind != "staticInitializer",
             Kind::Field => m.kind == "field",
             Kind::Method => m.kind == "method" || m.kind == "constructor",
             Kind::Property => m.kind == "property",
+            Kind::CodeUnit => archunit::is_code_unit(m),
             _ => false,
         };
         match kind {
             Kind::Module => self.modules.iter().map(Object::Module).collect(),
-            Kind::Member | Kind::Field | Kind::Method | Kind::Property => self
+            Kind::Member | Kind::Field | Kind::Method | Kind::Property | Kind::CodeUnit => self
                 .members
                 .iter()
                 .filter(member_kind)
@@ -336,7 +356,7 @@ impl<'a> Architecture<'a> {
                     Kind::Type => t.kind != "function",
                     Kind::Class => matches!(t.kind.as_str(), "class" | "attribute"),
                     Kind::Interface => t.kind == "interface",
-                    Kind::Attribute => t.kind == "attribute",
+                    Kind::Attribute => matches!(t.kind.as_str(), "attribute" | "annotation"),
                     Kind::Function => t.kind == "function",
                     _ => false,
                 })
@@ -345,13 +365,35 @@ impl<'a> Architecture<'a> {
         }
     }
 
+    /// The members of `kind` that the code uses and the run does not define.
+    fn outside_of_kind(&self, kind: Kind) -> impl Iterator<Item = Object<'a>> {
+        self.uses
+            .outside()
+            .filter(move |o| match kind {
+                Kind::Member => true,
+                Kind::Field => o.field,
+                Kind::Method | Kind::CodeUnit => !o.field,
+                _ => false,
+            })
+            .map(Object::Outside)
+    }
+
+    /// The type or module called `name`.
+    fn find(&self, name: &str) -> Option<Object<'a>> {
+        self.types
+            .get(name)
+            .map(|t| Object::Type(t))
+            .or_else(|| self.module_rows.get(name).map(|m| Object::Module(m)))
+    }
+
     /// Whether a name is an object of the analysed code or something its dependencies name:
-    /// four set lookups, none a scan.
+    /// five set lookups, none a scan.
     fn knows(&self, name: &str) -> bool {
         self.types.contains_key(name)
             || self.referenced.contains(name)
             || self.member_names.contains(name)
             || self.module_sources.contains(name)
+            || self.uses.is_named(name)
     }
 }
 
@@ -364,6 +406,9 @@ pub struct ObjectResult {
     pub file: Option<String>,
     /// Whether it satisfied `should`.
     pub passed: bool,
+    /// The way `transitivelyDependOn` found from the object to what it reaches, both included;
+    /// empty for any other condition.
+    pub way: Vec<String>,
 }
 
 /// What evaluating one element rule found.
@@ -405,9 +450,17 @@ pub struct Evaluator<'r, 'a> {
     /// Name operands already checked to exist, by the names: each test checks its names once,
     /// not once per object.
     names: std::cell::RefCell<BTreeMap<Vec<String>, Keys>>,
-    /// Diagrams already read, by path.
-    pub(crate) diagrams:
-        std::cell::RefCell<BTreeMap<String, std::rc::Rc<crate::plantuml::Association>>>,
+    /// The keys of what the rule selected, once it is known.
+    selected: std::cell::RefCell<Keys>,
+    /// The way `transitivelyDependOn` found, by object.
+    ways: std::cell::RefCell<BTreeMap<String, Vec<String>>>,
+    /// Diagrams already read, by path and how their stereotypes are read.
+    pub(crate) diagrams: std::cell::RefCell<
+        BTreeMap<
+            (String, rb_config::capability::NamespacePattern),
+            std::rc::Rc<crate::plantuml::Association>,
+        >,
+    >,
 }
 
 impl<'r, 'a> Evaluator<'r, 'a> {
@@ -418,8 +471,23 @@ impl<'r, 'a> Evaluator<'r, 'a> {
             rule,
             cache: std::cell::RefCell::new(BTreeMap::new()),
             names: std::cell::RefCell::new(BTreeMap::new()),
+            selected: std::cell::RefCell::default(),
+            ways: std::cell::RefCell::default(),
             diagrams: std::cell::RefCell::new(BTreeMap::new()),
         }
+    }
+
+    /// What the rule selected: empty while `select.where` is being tested.
+    pub(crate) fn selected(&self) -> Keys {
+        std::rc::Rc::clone(&self.selected.borrow())
+    }
+
+    /// Keeps the way `transitivelyDependOn` found from `object`.
+    pub(crate) fn note_way(&self, object: &str, way: &[&str]) {
+        self.ways.borrow_mut().insert(
+            object.to_owned(),
+            way.iter().map(|s| (*s).to_owned()).collect(),
+        );
     }
 
     /// The architecture evaluated against.
@@ -432,17 +500,28 @@ impl<'r, 'a> Evaluator<'r, 'a> {
     /// # Errors
     /// [`ElementError`] from a test in `where`.
     pub fn select(&self, selector: &Selector) -> Result<Vec<Object<'a>>, ElementError> {
-        self.select_among(selector, selector.include_referenced)
+        self.select_among(selector, selector.include_referenced, false)
     }
 
-    /// The objects a selector selects, referenced types among them when `referenced`.
+    /// The objects a selector selects, referenced types among them when `referenced`, members
+    /// outside the run when `outside`.
     fn select_among(
         &self,
         selector: &Selector,
         referenced: bool,
+        outside: bool,
     ) -> Result<Vec<Object<'a>>, ElementError> {
         let mut selected = Vec::new();
-        for object in self.architecture.of_kind(selector.kind) {
+        let outside = self
+            .architecture
+            .outside_of_kind(selector.kind)
+            .filter(|_| outside);
+        for object in self
+            .architecture
+            .of_kind(selector.kind)
+            .into_iter()
+            .chain(outside)
+        {
             if !referenced && object.is_referenced() {
                 continue;
             }
@@ -494,7 +573,7 @@ impl<'r, 'a> Evaluator<'r, 'a> {
                 // A nested selector filters what the object relates to, as `ArchUnitNET`'s
                 // `ComplexCondition` filters dependency targets: referenced types count.
                 let keys: Keys = std::rc::Rc::new(
-                    self.select_among(selector, true)?
+                    self.select_among(selector, true, true)?
                         .iter()
                         .map(|o| o.key().to_owned())
                         .collect(),
@@ -519,6 +598,9 @@ impl<'r, 'a> Evaluator<'r, 'a> {
     /// # Errors
     /// [`ElementError`] from a test.
     pub fn holds(&self, object: &Object<'a>, expr: &Expr) -> Result<bool, ElementError> {
+        if matches!(object, Object::Outside(_)) {
+            return self.holds_outside(object, expr, false);
+        }
         Ok(match expr {
             Expr::All(items) => {
                 for item in items {
@@ -538,6 +620,34 @@ impl<'r, 'a> Evaluator<'r, 'a> {
             }
             Expr::Not(inner) => !self.holds(object, inner)?,
             Expr::Test(test) => concepts::test(self, object, test)?,
+        })
+    }
+
+    /// [`Self::holds`] for a member outside the run, of which only the name is known: neither a
+    /// test on anything else nor its negation holds, so `not` is carried down to the tests
+    /// ([ADR-0043](../../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md) item 11).
+    fn holds_outside(
+        &self,
+        object: &Object<'a>,
+        expr: &Expr,
+        negated: bool,
+    ) -> Result<bool, ElementError> {
+        Ok(match expr {
+            Expr::Not(inner) => self.holds_outside(object, inner, !negated)?,
+            Expr::Test(test) => {
+                concepts::is_known_outside(test.concept)
+                    && concepts::test(self, object, test)? != negated
+            }
+            Expr::All(items) | Expr::Any(items) => {
+                // `not: { all }` holds when some item does not, and the other way round.
+                let every = matches!(expr, Expr::All(_)) != negated;
+                for item in items {
+                    if self.holds_outside(object, item, negated)? != every {
+                        return Ok(!every);
+                    }
+                }
+                every
+            }
         })
     }
 
@@ -589,9 +699,9 @@ fn diagram_paths<'x>(expr: &'x Expr, out: &mut Vec<&'x str>) {
         }
         Expr::Not(inner) => diagram_paths(inner, out),
         Expr::Test(Test {
-            operand: Operand::Diagram(path),
+            operand: Operand::Diagram(diagram),
             ..
-        }) => out.push(path),
+        }) => out.push(&diagram.path),
         Expr::Test(_) => {}
     }
 }
@@ -632,16 +742,25 @@ pub fn evaluate(
     let mut diagrams = Vec::new();
     diagram_paths(&rule.should, &mut diagrams);
     for path in diagrams {
-        crate::plantuml::load(&evaluator, path)?;
+        crate::plantuml::load(&evaluator, path, crate::plantuml::reading(architecture))?;
     }
     let selected = evaluator.select(&rule.select)?;
+    *evaluator.selected.borrow_mut() =
+        std::rc::Rc::new(selected.iter().map(|o| o.key().to_owned()).collect());
     let existence = mentions_existence(&rule.should);
     let mut results = Vec::with_capacity(selected.len());
     for object in &selected {
+        let passed = evaluator.holds(object, &rule.should)?;
         results.push(ObjectResult {
             object: object.key().to_owned(),
             file: object.file().map(str::to_owned),
-            passed: evaluator.holds(object, &rule.should)?,
+            passed,
+            way: evaluator
+                .ways
+                .borrow_mut()
+                .remove(object.key())
+                .filter(|_| !passed)
+                .unwrap_or_default(),
         });
     }
     results.sort_by(|a, b| a.object.cmp(&b.object));
@@ -711,6 +830,37 @@ mod tests {
             }),
             ..GraphDocument::default()
         }
+    }
+
+    #[test]
+    fn a_path_is_the_file_an_object_is_declared_in() -> Result<(), Box<dyn std::error::Error>> {
+        let mut document = document();
+        let code = document.code.as_mut().ok_or("no code layer")?;
+        code.types[1].location.file = Some("test/b.cs".to_owned());
+        let selected = |predicate: serde_json::Value| {
+            let rules = parse_elements(&json!([{
+                "name": "r", "select": { "kind": "type", "where": predicate },
+                "should": { "haveName": "nothing" }, "allowEmpty": true
+            }]))?;
+            let names: Vec<String> = evaluate(&Architecture::new(&document), &rules[0])?
+                .results
+                .iter()
+                .map(|r| r.object.clone())
+                .collect();
+            Ok::<_, Box<dyn std::error::Error>>(names)
+        };
+        let tests = json!({ "resideInPathMatching": "(^|/)test/" });
+        assert_eq!(selected(tests.clone())?, ["App.Repository"]);
+        assert_eq!(selected(json!({ "not": tests }))?, ["App.Service"]);
+        assert_eq!(
+            selected(json!({ "doNotResideInPathMatching": "^a[.]cs$" }))?,
+            ["App.Repository"]
+        );
+        // What the run only references has no file, so no path matches it.
+        let on = |path: &str| json!({ "dependOnAnyTypesThat": { "kind": "type", "where": { "resideInPathMatching": path } } });
+        assert_eq!(selected(on("^test/"))?, ["App.Service"]);
+        assert!(selected(on("Lib"))?.is_empty());
+        Ok(())
     }
 
     #[test]

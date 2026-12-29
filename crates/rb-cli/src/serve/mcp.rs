@@ -123,7 +123,7 @@ const TOOLS: [Tool; 8] = [
         description: "The folders where a new module with these imports and importers would be legal (rulebearing place --json)",
         schema: || {
             json!({ "type": "object", "required": ["language"], "properties": {
-                "language": string_property("The new module's language: ts, js, python or dotnet (--language)"),
+                "language": string_property("The new module's language: ts, js, python, dotnet or java (--language)"),
                 "imports": { "type": "array", "items": { "type": "string" }, "description": "Files the new module would import (--imports)" },
                 "importedBy": { "type": "array", "items": { "type": "string" }, "description": "Files that would import the new module (--imported-by)" },
                 "name": string_property("The new module's file name (--name)"),

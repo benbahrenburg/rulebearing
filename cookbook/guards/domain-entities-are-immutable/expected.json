@@ -1,0 +1,29 @@
+{
+  "violations": [
+    {
+      "from": "src/Shop.Domain/Customer.cs",
+      "to": "Shop.Domain.Entities.Customer",
+      "type": "element",
+      "rule": {
+        "name": "domain-entities-are-immutable",
+        "severity": "error"
+      },
+      "comment": "An entity mutated from outside the aggregate skips its invariants. plan:0005-guard-catalogue",
+      "id": "RB-8a622e53",
+      "fix": "Make each property get-only or init-only and each field readonly, and return a new entity from a method that changes one."
+    },
+    {
+      "from": "src/Shop.Domain/Invoice.cs",
+      "to": "Shop.Domain.Entities.Invoice",
+      "type": "element",
+      "rule": {
+        "name": "domain-entities-are-immutable",
+        "severity": "error"
+      },
+      "comment": "An entity mutated from outside the aggregate skips its invariants. plan:0005-guard-catalogue",
+      "id": "RB-70637b75",
+      "fix": "Make each property get-only or init-only and each field readonly, and return a new entity from a method that changes one."
+    }
+  ],
+  "vacuousRules": []
+}

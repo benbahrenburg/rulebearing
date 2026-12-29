@@ -4,6 +4,8 @@
 * text=auto eol=lf
 
 *.sh            text eol=lf
+mvnw            text eol=lf
+mvnw.cmd        text eol=crlf
 *.rs            text eol=lf
 *.md            text eol=lf
 *.toml          text eol=lf
@@ -14,6 +16,8 @@
 # Binary fixtures: never normalised, never diffed as text.
 *.dll           binary
 *.pdb           binary
+*.class         binary
+*.jar           binary
 *.png           binary
 *.ico           binary
 
@@ -23,6 +27,7 @@ Cargo.lock          linguist-generated=true
 schema/*.json       linguist-generated=true
 docs/artifacts/**   linguist-documentation=true
 conformance/**/fixtures/**  linguist-vendored=true
+conformance/archunit/examples/**  linguist-vendored=true
 
 # Left out of the source archives GitHub serves, which is what a workflow's
 # `uses: benbahrenburg/rulebearing@<ref>` downloads and unpacks: the vendored upstream fixtures

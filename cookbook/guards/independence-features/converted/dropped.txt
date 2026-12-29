@@ -1,0 +1,6 @@
+dropped 5 item(s) dependency-cruiser cannot hold:
+  defines: substituted into the patterns; dependency-cruiser has no defines
+  rules.layers, rules.onion, rules.independence: expanded into forbidden rules
+  forbidden[no-app-to-app].fix: a Rulebearing rule field
+  forbidden[no-app-to-app].examples: a Rulebearing rule field
+  forbidden[features-are-independent].fix: a Rulebearing rule field

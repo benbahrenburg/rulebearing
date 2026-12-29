@@ -1,0 +1,3 @@
+dropped 2 item(s) dependency-cruiser cannot hold:
+  forbidden[packages-are-entered-through-index].fix: a Rulebearing rule field
+  forbidden[packages-are-entered-through-index].examples: a Rulebearing rule field

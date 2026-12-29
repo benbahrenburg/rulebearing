@@ -1,0 +1,22 @@
+{
+  "violations": [
+    {
+      "from": "src/orders/service.ts",
+      "to": "node_modules/fast-check/index.js",
+      "unresolvedTo": "fast-check",
+      "dependencyTypes": [
+        "npm-dev",
+        "import"
+      ],
+      "type": "dependency",
+      "rule": {
+        "name": "production-never-uses-dev-dependencies",
+        "severity": "error"
+      },
+      "id": "RB-70c332f2",
+      "fix": "Move the package to dependencies in package.json, or move the import into test or build code.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

@@ -1,0 +1,4 @@
+{
+  "owner": "@web-platform",
+  "apps": [{ "name": "intranet" }, { "name": "kiosk" }]
+}

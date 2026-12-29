@@ -9,13 +9,13 @@
 //! Internally every configuration is *canonical*: a dependency-cruiser-shaped object
 //! (`forbidden`, `allowed`, `allowedSeverity`, `required`, `options`, `extends`) plus the native
 //! additions at the top level (`$schema`, `defines`, `languages` for .NET and Python, `ratchets`,
-//! `layers`, `independence`). [`to_canonical`] and [`from_canonical`] are the two directions;
+//! `layers`, `onion`, `independence`). [`to_canonical`] and [`from_canonical`] are the two directions;
 //! a dependency-cruiser file is already canonical.
 //!
 //! | Native | Canonical |
 //! | --- | --- |
 //! | `rules.dependencies.{forbidden, allowed, allowedSeverity, required}` | the same keys at the top level |
-//! | `rules.ratchets`, `rules.layers`, `rules.independence` | `ratchets`, `layers`, `independence` |
+//! | `rules.ratchets`, `rules.layers`, `rules.onion`, `rules.independence` | `ratchets`, `layers`, `onion`, `independence` |
 //! | `languages.typescript.*` and the flat names at the top level | `options.*` |
 //! | `languages.dotnet`, `languages.python` | `languages.dotnet`, `languages.python` |
 //! | `options`, `extends`, `defines`, `$schema`, `allowEmpty`, `telemetry` | unchanged |
@@ -109,12 +109,12 @@ pub fn to_canonical(native: &Map<String, Value>) -> Result<Map<String, Value>, C
                         options.insert(key.clone(), value.clone());
                     }
                 }
-                ("dotnet" | "python", _) => {
+                ("dotnet" | "python" | "java", _) => {
                     others.insert(language.clone(), block.clone());
                 }
                 (other, _) => {
                     return Err(ConfigError::Invalid(format!(
-                        "`languages.{other}` is not a language; use typescript, dotnet or python"
+                        "`languages.{other}` is not a language; use typescript, dotnet, python or java"
                     )));
                 }
             }
@@ -145,12 +145,13 @@ pub fn to_canonical(native: &Map<String, Value>) -> Result<Map<String, Value>, C
                         append(&mut out, key, list.clone());
                     }
                 }
-                "ratchets" | "layers" | "independence" | "elements" | "slices" | "diagrams" => {
+                "ratchets" | "layers" | "onion" | "independence" | "elements" | "slices"
+                | "diagrams" => {
                     out.insert(family.clone(), value.clone());
                 }
                 other => {
                     return Err(ConfigError::Invalid(format!(
-                        "`rules.{other}` is not a rule family; use dependencies, ratchets, layers, independence, elements, slices or diagrams"
+                        "`rules.{other}` is not a rule family; use dependencies, ratchets, layers, onion, independence, elements, slices or diagrams"
                     )));
                 }
             }
@@ -183,7 +184,8 @@ pub fn from_canonical(canonical: &Map<String, Value>) -> Map<String, Value> {
             k if RULE_SET_KEYS.contains(&k) => {
                 dependencies.insert(key.clone(), value.clone());
             }
-            "ratchets" | "layers" | "independence" | "elements" | "slices" | "diagrams" => {
+            "ratchets" | "layers" | "onion" | "independence" | "elements" | "slices"
+            | "diagrams" => {
                 rules.insert(key.clone(), value.clone());
             }
             _ => {

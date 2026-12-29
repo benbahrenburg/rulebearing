@@ -1,0 +1,39 @@
+# testbeds/init: `rulebearing init --dry-run` on jhipster/jhipster-sample-app at cd6f935f6733d51b7051d1f50d418263ebc0dcd2
+# (a cruise of src with this configuration exits 0 (936 findings baselined)). Regenerate with testbeds/init/run.sh.
+# rulebearing.yaml, written by `rulebearing init` on 2026-09-21.
+# Found: TypeScript, Java.
+# Every rule says why it exists (comment) and what to do when it fires (fix);
+# `rulebearing explain <rule>` prints both. The rules of rulebearing:recommended apply too.
+extends: rulebearing:recommended
+languages:
+  typescript:
+    tsConfig: { fileName: tsconfig.json }
+    tsPreCompilationDeps: true
+rules:
+  dependencies:
+    forbidden:
+      - name: no-orphans
+        from:
+          orphan: true
+          pathNot:
+            - "(^|/)\\.[^/]+\\.(js|cjs|mjs|ts|cts|mts|json)$"
+            - "\\.d\\.(c|m)?ts$"
+            - "(^|/)tsconfig\\.json$"
+            - "(^|/)(babel|webpack|vite|vitest|jest|eslint|prettier|next|rollup|tsup)\\.config\\.(js|cjs|mjs|ts|cts|mts|json)$"
+            - "(^|/)(Program|Startup|AssemblyInfo)\\.cs$"
+            - "(^|/)Migrations/"
+            - "(^|/)__main__\\.py$"
+            - "(^|/)conftest\\.py$"
+            - "(^|/)(module|package)-info\\.java$"
+            - "(^|/)(src/)?(main|index|cli|server|app)\\.[cm]?[jt]sx?$"
+            - "(^|/)(scripts|tools|bin)/"
+      - name: domain-not-to-outer-layers
+        comment: "The domain package is an inner layer: web may depend on it, never the other way round."
+        fix: "Declare what domain needs as an interface in domain and implement it in the outer layer."
+        severity: error
+        from: { language: java, namespace: "^io\\.github\\.jhipster\\.sample\\.domain(\\.|$)", pathNot: "(^|/)src/[^/]*[tT]est[^/]*/" }
+        to: { namespace: "^io\\.github\\.jhipster\\.sample\\.web(\\.|$)" }
+options:
+  # Findings present when this file was written. Each expires; fix it before then.
+  knownViolations:
+    # no-circular: 2, no-orphans: 3, not-to-unresolvable: 931 (entries elided)

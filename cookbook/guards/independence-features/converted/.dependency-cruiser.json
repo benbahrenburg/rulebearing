@@ -1,0 +1,29 @@
+{
+  "forbidden": [
+    {
+      "name": "no-app-to-app",
+      "comment": "Apps share only packages/ and HTTP; the legacy apps are exempt until their split lands. plan:0005-guard-catalogue",
+      "to": {
+        "path": "^apps/([^/]+)/",
+        "pathNot": "^apps/$1/"
+      },
+      "severity": "error",
+      "from": {
+        "path": "^apps/([^/]+)/",
+        "pathNot": "^apps/(intranet|kiosk)/"
+      }
+    },
+    {
+      "name": "features-are-independent",
+      "comment": "A feature talks to another feature through packages/, never by import. plan:0005-guard-catalogue",
+      "to": {
+        "path": "^apps/web/src/features/([^/]+)/",
+        "pathNot": "^apps/web/src/features/$1/"
+      },
+      "severity": "error",
+      "from": {
+        "path": "^apps/web/src/features/([^/]+)/"
+      }
+    }
+  ]
+}

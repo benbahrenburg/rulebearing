@@ -21,8 +21,8 @@ use serde_json::{Map, Value};
 
 use crate::ConfigError;
 
-/// Rulebearing's own presets, `rulebearing:<name>`: the language defaults and their composition
-/// (`presets/rulebearing/`), then the framework presets (`presets/frameworks/`).
+/// Rulebearing's own presets, `rulebearing:<name>`: the language defaults, their composition
+/// and the opt-in quality guards (`presets/rulebearing/`), then the framework presets (`presets/frameworks/`).
 pub const NATIVE_PRESETS: &[(&str, &str)] = &[
     (
         "recommended",
@@ -39,6 +39,18 @@ pub const NATIVE_PRESETS: &[(&str, &str)] = &[
     (
         "python",
         include_str!("../../../presets/rulebearing/python.yaml"),
+    ),
+    (
+        "java",
+        include_str!("../../../presets/rulebearing/java.yaml"),
+    ),
+    (
+        "quality",
+        include_str!("../../../presets/rulebearing/quality.yaml"),
+    ),
+    (
+        "java-coding-rules",
+        include_str!("../../../presets/rulebearing/java-coding-rules.yaml"),
     ),
     (
         "nextjs",
@@ -241,7 +253,7 @@ fn list<'a>(config: &'a Map<String, Value>, key: &str) -> Result<Vec<&'a Value>,
 /// Where a canonical key is written in a native file, for messages.
 fn display_key(key: &str) -> String {
     match key {
-        "ratchets" | "layers" | "independence" | "elements" | "slices" | "diagrams" => {
+        "ratchets" | "layers" | "onion" | "independence" | "elements" | "slices" | "diagrams" => {
             format!("rules.{key}")
         }
         other => other.to_owned(),
@@ -364,6 +376,7 @@ pub fn merge(
     for key in [
         "ratchets",
         "layers",
+        "onion",
         "independence",
         "elements",
         "slices",
@@ -551,7 +564,15 @@ mod tests {
             assert!(matches!(target, Target::NativePreset(n, _) if n == *name));
             assert!(is_framework_preset(name));
         }
-        for language in ["recommended", "typescript", "dotnet", "python", "nope"] {
+        for language in [
+            "recommended",
+            "typescript",
+            "dotnet",
+            "python",
+            "java",
+            "quality",
+            "nope",
+        ] {
             assert!(!is_framework_preset(language), "{language}");
         }
         assert!(resolve("rulebearing:nope", here).is_err());
@@ -560,8 +581,9 @@ mod tests {
             .map(|e| e.to_string())
             .unwrap_or_default();
         assert!(
-            listed
-                .contains("rulebearing:python, rulebearing:nextjs, rulebearing:clean-architecture"),
+            listed.contains(
+                "rulebearing:python, rulebearing:java, rulebearing:quality, rulebearing:java-coding-rules, rulebearing:nextjs"
+            ),
             "{listed}"
         );
         assert!(resolve("dependency-cruiser/configs/nope", here).is_err());

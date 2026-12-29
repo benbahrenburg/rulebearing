@@ -1,0 +1,460 @@
+{
+ "cases": [
+  {
+   "id": "diagram_with_multiple_dependencies_that_considers_only_certain_packages_0",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies outside of packages ['..origin', '..intermediary', '..target']",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_multiple_dependencies_that_considers_only_certain_packages_95c94b88.puml",
+    "considering": {
+     "packages": [
+      "..origin",
+      "..intermediary",
+      "..target"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+    ]
+   }
+  },
+  {
+   "id": "diagram_with_multiple_dependencies_that_considers_only_certain_packages_1",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies outside of packages ['..origin', '..intermediary']",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_multiple_dependencies_that_considers_only_certain_packages_95c94b88.puml",
+    "considering": {
+     "packages": [
+      "..origin",
+      "..intermediary"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+    ]
+   }
+  },
+  {
+   "id": "diagram_with_multiple_dependencies_that_considers_only_certain_packages_2",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies outside of packages ['..origin']",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_multiple_dependencies_that_considers_only_certain_packages_95c94b88.puml",
+    "considering": {
+     "packages": [
+      "..origin"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary"
+    ]
+   }
+  },
+  {
+   "id": "can_handle_all_possible_user_inputs_without_violations_3",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass",
+    "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "can_handle_all_possible_user_inputs_without_violations_b24404c4.puml",
+    "considering": "diagram"
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass",
+     "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "diagram_with_multiple_dependencies_that_ignores_violations_4",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_multiple_dependencies_that_ignores_violations_95c94b88.puml",
+    "considering": "diagram"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+    ]
+   }
+  },
+  {
+   "id": "diagram_with_multiple_dependencies_that_ignores_violations_5",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram, ignoring dependencies with origin equivalent to com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_multiple_dependencies_that_ignores_violations_95c94b88.puml",
+    "considering": "diagram",
+    "ignoreDependencies": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.diagramtests\\.multipledependencies\\.target\\.SomeTarget$"
+     }
+    ]
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin"
+    ]
+   }
+  },
+  {
+   "id": "diagram_with_multiple_dependencies_that_ignores_violations_6",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram, ignoring dependencies with origin equivalent to com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget, ignoring dependencies with target equivalent to com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_multiple_dependencies_that_ignores_violations_95c94b88.puml",
+    "considering": "diagram",
+    "ignoreDependencies": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.diagramtests\\.multipledependencies\\.target\\.SomeTarget$"
+     },
+     {
+      "to": "^com\\.tngtech\\.archunit\\.library\\.diagramtests\\.multipledependencies\\.origin\\.SomeOrigin$"
+     }
+    ]
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin"
+    ]
+   }
+  },
+  {
+   "id": "diagram_with_multiple_dependencies_that_ignores_violations_7",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram, ignoring dependencies with origin equivalent to com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget, ignoring dependencies with target equivalent to com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin, ignoring dependencies from com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin to com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+    "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_multiple_dependencies_that_ignores_violations_95c94b88.puml",
+    "considering": "diagram",
+    "ignoreDependencies": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.diagramtests\\.multipledependencies\\.target\\.SomeTarget$"
+     },
+     {
+      "to": "^com\\.tngtech\\.archunit\\.library\\.diagramtests\\.multipledependencies\\.origin\\.SomeOrigin$"
+     },
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.diagramtests\\.multipledependencies\\.origin\\.SomeOrigin$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.diagramtests\\.multipledependencies\\.target\\.SomeTarget$"
+     }
+    ]
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.intermediary.SomeIntermediary",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.origin.SomeOrigin",
+     "com.tngtech.archunit.library.diagramtests.multipledependencies.target.SomeTarget"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "class_must_be_contained_within_the_diagram_if_it_has_relevant_dependencies_8",
+   "archunit": "classes should adhere to PlantUML diagram",
+   "architecture": [
+    "java.lang.Object"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "class_must_be_contained_within_the_diagram_if_it_has_relevant_dependencies_93b715eb.puml",
+    "considering": "all"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "java.lang.Object"
+    ]
+   }
+  },
+  {
+   "id": "class_must_be_contained_within_the_diagram_if_it_has_relevant_dependencies_9",
+   "archunit": "classes should adhere to PlantUML diagram, ignoring dependencies with origin equivalent to java.lang.Object",
+   "architecture": [
+    "java.lang.Object"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "class_must_be_contained_within_the_diagram_if_it_has_relevant_dependencies_93b715eb.puml",
+    "considering": "all",
+    "ignoreDependencies": [
+     {
+      "from": "^java\\.lang\\.Object$"
+     }
+    ]
+   },
+   "expect": {
+    "pass": [
+     "java.lang.Object"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "can_handle_all_possible_user_inputs_with_violations_10",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass",
+    "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "can_handle_all_possible_user_inputs_with_violations_06ae937b.puml",
+    "considering": "diagram"
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+    ],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass"
+    ]
+   }
+  },
+  {
+   "id": "defined_but_unused_dependency_is_allowed_11",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.nodependencies.independent.IndependentClass",
+    "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.DependencyWithinPackage",
+    "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.IndependentOrigin"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "defined_but_unused_dependency_is_allowed_71adb8d9.puml",
+    "considering": "diagram"
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.nodependencies.independent.IndependentClass",
+     "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.DependencyWithinPackage",
+     "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.IndependentOrigin"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "diagram_with_dependencies_to_java_lang_12",
+   "archunit": "classes should adhere to PlantUML diagram",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass",
+    "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_dependencies_to_java_lang_b24404c4.puml",
+    "considering": "all"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass",
+     "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+    ]
+   }
+  },
+  {
+   "id": "diagram_with_dependencies_to_java_lang_13",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass",
+    "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_dependencies_to_java_lang_b24404c4.puml",
+    "considering": "diagram"
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.simpledependency.origin.SomeOriginClass",
+     "com.tngtech.archunit.library.diagramtests.simpledependency.target.SomeTargetClass"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "class_must_not_be_contained_in_multiple_components_if_it_has_relevant_dependencies_14",
+   "archunit": "classes should adhere to PlantUML diagram",
+   "architecture": [
+    "java.lang.Object"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "class_must_not_be_contained_in_multiple_components_if_it_has_relevant_dependencies_35ba41ce.puml",
+    "considering": "all"
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "java.lang.Object"
+    ]
+   }
+  },
+  {
+   "id": "class_must_not_be_contained_in_multiple_components_if_it_has_relevant_dependencies_15",
+   "archunit": "classes should adhere to PlantUML diagram, ignoring dependencies with origin equivalent to java.lang.Object",
+   "architecture": [
+    "java.lang.Object"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "class_must_not_be_contained_in_multiple_components_if_it_has_relevant_dependencies_35ba41ce.puml",
+    "considering": "all",
+    "ignoreDependencies": [
+     {
+      "from": "^java\\.lang\\.Object$"
+     }
+    ]
+   },
+   "expect": {
+    "pass": [
+     "java.lang.Object"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "diagram_with_no_dependencies_16",
+   "archunit": "classes should adhere to PlantUML diagram while ignoring dependencies not contained in the diagram",
+   "architecture": [
+    "com.tngtech.archunit.library.diagramtests.nodependencies.independent.IndependentClass",
+    "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.DependencyWithinPackage",
+    "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.IndependentOrigin"
+   ],
+   "family": "diagrams",
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "adhereTo": "diagram_with_no_dependencies_17bcbc17.puml",
+    "considering": "diagram"
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.library.diagramtests.nodependencies.independent.IndependentClass",
+     "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.DependencyWithinPackage",
+     "com.tngtech.archunit.library.diagramtests.nodependencies.somepackage.IndependentOrigin"
+    ],
+    "fail": []
+   }
+  }
+ ]
+}

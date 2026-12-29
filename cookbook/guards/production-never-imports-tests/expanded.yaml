@@ -1,0 +1,24 @@
+rules:
+  dependencies:
+    forbidden:
+    - name: production-never-imports-tests
+      comment: A test helper in a production bundle ships mocks and fixtures to users. plan:0005-guard-catalogue
+      fix: Move the shared helper into src/ as ordinary code, or keep the import inside the test tree.
+      severity: error
+      from:
+        path: ^src/
+        pathNot:
+        - \.(test|spec)\.[jt]sx?$
+        - (^|/)__tests__/
+        - (^|/)test-utils/
+      to:
+        path:
+        - \.(test|spec)\.[jt]sx?$
+        - (^|/)__tests__/
+        - (^|/)test-utils/
+        - (^|/)__mocks__/
+      examples:
+        forbidden:
+        - src/orders/service.ts -> src/orders/__tests__/fixtures.ts
+        allowed:
+        - src/orders/service.test.ts -> src/orders/__tests__/fixtures.ts

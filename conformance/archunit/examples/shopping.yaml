@@ -1,0 +1,24 @@
+# ArchUnit 1.5.1's own example rules (archunit-example/example-plain) over example.shopping (PlantUmlArchitectureTest),
+# as rules of this repository. Each rule has the name of the upstream test method; expected.json
+# holds what ArchUnit finds with it, and crates/rb-cli/tests/gate3_examples.rs compares.
+# Plan: docs/plans/pending/0006-java-archunit.md, Step 7.
+languages:
+  java: { classes: [shopping/classes], sourceRoots: [shopping/src], mavenRepository: none, gradleCache: none }
+rules:
+  diagrams:
+    - name: classes_should_adhere_to_shopping_example_considering_only_dependencies_in_diagram
+      select: { kind: type }
+      adhereTo: shopping_example.puml
+      considering: diagram
+    - name: classes_should_adhere_to_shopping_example_considering_all_dependencies_and_ignoring_some_dependencies
+      select: { kind: type }
+      adhereTo: shopping_example.puml
+      considering: all
+      ignoreDependencies:
+        - { from: '\.ProductCatalog$' }
+        - { to: '^java\.|^[^.]+$' }
+        - { from: '\.Product$', to: '\.Order$' }
+    - name: classes_should_adhere_to_shopping_example_considering_only_dependencies_in_any_package
+      select: { kind: type }
+      adhereTo: shopping_example.puml
+      considering: { packages: [..catalog] }

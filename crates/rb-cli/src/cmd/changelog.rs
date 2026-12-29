@@ -39,6 +39,7 @@ use std::path::Path;
 
 use clap::Args;
 use rb_config::Config;
+use rb_config::model::LayerEntry;
 use rb_config::pattern;
 use rb_model::GraphDocument;
 use serde::Serialize;
@@ -161,11 +162,21 @@ pub struct Changelog {
     pub ratchets_fell: Vec<Fell>,
 }
 
-/// The index of the first of `patterns` that matches `path`.
-fn layer(patterns: &[String], path: &str) -> Option<usize> {
-    patterns
+/// The first of `layers` that `path` is in: its name, or its place from one when it has none. A
+/// layer given by package is none a path can be in, as a slice of packages is not.
+fn layer(layers: &[LayerEntry], path: &str) -> Option<String> {
+    let holds = |p: &str| pattern::matcher(p).is_ok_and(|m| m.is_match(path));
+    layers
         .iter()
-        .position(|p| pattern::matcher(p).is_ok_and(|m| m.is_match(path)))
+        .enumerate()
+        .find_map(|(at, layer)| match layer {
+            LayerEntry::Path(pattern) => holds(pattern).then(|| (at + 1).to_string()),
+            LayerEntry::Named(named) => named
+                .path
+                .as_ref()
+                .is_some_and(|p| holds(&p.joined()))
+                .then(|| named.name.clone()),
+        })
 }
 
 /// Every boundary of `config` the edge `from -> to` crosses: the `layers` entries in order, then
@@ -179,8 +190,8 @@ pub fn boundaries(config: &Config, from: &str, to: &str) -> Vec<Boundary> {
             out.push(Boundary {
                 kind: "layers",
                 rule: entry.name.clone(),
-                from: (a + 1).to_string(),
-                to: (b + 1).to_string(),
+                from: a,
+                to: b,
             });
         }
     }
@@ -663,6 +674,25 @@ rules:
             "a namespace slicing is not applied to files"
         );
         Ok(())
+    }
+
+    #[test]
+    fn a_boundary_between_named_layers_has_their_names() {
+        let named = |name: &str, path: Option<&str>| {
+            LayerEntry::Named(Box::new(rb_config::model::NamedLayer {
+                name: name.to_owned(),
+                path: path.map(|p| rb_model::options::Patterns::One(p.to_owned())),
+                ..rb_config::model::NamedLayer::default()
+            }))
+        };
+        let layers = [
+            named("by-package", None),
+            named("ui", Some("^src/ui/")),
+            named("core", Some("^src/core/")),
+        ];
+        assert_eq!(layer(&layers, "src/core/a.ts").as_deref(), Some("core"));
+        assert_eq!(layer(&layers, "src/ui/a.ts").as_deref(), Some("ui"));
+        assert_eq!(layer(&layers, "lib/a.ts"), None);
     }
 
     #[test]

@@ -1,0 +1,17 @@
+{
+  "violations": [
+    {
+      "from": "src/shared/format-money.ts",
+      "to": "src/shared/format-money.ts",
+      "type": "module",
+      "rule": {
+        "name": "shared-means-shared",
+        "severity": "warn"
+      },
+      "id": "RB-6037ffa0",
+      "fix": "Move the module into the folder of its only importer, or delete it.",
+      "decision": "plan:0005-guard-catalogue"
+    }
+  ],
+  "vacuousRules": []
+}

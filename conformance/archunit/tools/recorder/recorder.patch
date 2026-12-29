@@ -1,0 +1,70 @@
+diff --color -u -r a/archunit/src/main/java/com/tngtech/archunit/lang/ArchRule.java b/archunit/src/main/java/com/tngtech/archunit/lang/ArchRule.java
+--- a/archunit/src/main/java/com/tngtech/archunit/lang/ArchRule.java	2026-12-28 12:24:43
++++ b/archunit/src/main/java/com/tngtech/archunit/lang/ArchRule.java	2026-12-28 12:24:43
+@@ -182,10 +182,18 @@
+ 
+                 condition.init(allObjects);
+                 ConditionEvents events = ConditionEvents.Factory.create();
++                java.util.List<Object> failed = new java.util.ArrayList<>();
+                 for (T object : allObjects) {
++                    int before = events.getViolating().size();
+                     condition.check(object, events);
++                    if (events.getViolating().size() > before) {
++                        failed.add(object);
++                    }
+                 }
++                int before = events.getViolating().size();
+                 condition.finish(events);
++                Recorder.record(classesTransformer.getDescription(), condition.getDescription(), getDescription(), priority,
++                        classes, allObjects, failed, events, events.getViolating().size() > before);
+                 return new EvaluationResult(this, events, priority);
+             }
+ 
+diff --color -u -r a/archunit/src/main/java/com/tngtech/archunit/library/Architectures.java b/archunit/src/main/java/com/tngtech/archunit/library/Architectures.java
+--- a/archunit/src/main/java/com/tngtech/archunit/library/Architectures.java	2026-12-28 12:24:43
++++ b/archunit/src/main/java/com/tngtech/archunit/library/Architectures.java	2026-12-28 12:24:43
+@@ -237,6 +237,20 @@
+             for (LayerDependencySpecification specification : dependencySpecifications) {
+                 result.add(evaluateDependenciesShouldBeSatisfied(classes, specification));
+             }
++            java.util.List<String> optional = new java.util.ArrayList<>();
++            for (LayerDefinition layer : layerDefinitions) {
++                if (optionalLayers || layer.isOptional()) {
++                    optional.add(layer.name);
++                }
++            }
++            com.tngtech.archunit.lang.Recorder.architecture("layers",
++                    overriddenDescription.isPresent()
++                            ? new LayeredArchitecture(layerDefinitions, dependencySpecifications, dependencySettings,
++                                    irrelevantDependenciesPredicate, Optional.empty(), optionalLayers,
++                                    allClassesAreContainedInArchitectureCheck).getDescription()
++                            : getDescription(),
++                    optional, irrelevantDependenciesPredicate.isPresent() ? irrelevantDependenciesPredicate.get().getDescription() : null,
++                    allClassesAreContainedInArchitectureCheck.described(), classes, result);
+             return result;
+         }
+ 
+@@ -435,6 +449,10 @@
+         private abstract static class AllClassesAreContainedInArchitectureCheck {
+             abstract Optional<EvaluationResult> evaluate(JavaClasses classes, LayerDefinitions layerDefinitions);
+ 
++            String described() {
++                return this instanceof Enabled ? ((Enabled) this).ignorePredicate.getDescription() : null;
++            }
++
+             static class Enabled extends AllClassesAreContainedInArchitectureCheck {
+                 private final DescribedPredicate<? super JavaClass> ignorePredicate;
+ 
+@@ -1068,7 +1086,11 @@
+ 
+         @Override
+         public EvaluationResult evaluate(JavaClasses classes) {
+-            return layeredArchitectureDelegate().evaluate(classes);
++            EvaluationResult result = layeredArchitectureDelegate().evaluate(classes);
++            String was = getDescription();
++            com.tngtech.archunit.lang.Recorder.architecture("onion", was, java.util.Collections.emptyList(),
++                    String.valueOf(optionalLayers), null, classes, result);
++            return result;
+         }
+ 
+         @Override

@@ -1,0 +1,125 @@
+{
+  "modules": [
+    {
+      "source": "apps/web/src/chart.ts",
+      "dependencies": [
+        {
+          "module": "copyleft-chart",
+          "resolved": "node_modules/copyleft-chart/index.js",
+          "coreModule": false,
+          "dependencyTypes": [
+            "npm",
+            "import"
+          ],
+          "license": "GPL-3.0",
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": true,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 2,
+          "column": 1,
+          "dependencyKind": "import"
+        },
+        {
+          "module": "permissive-chart",
+          "resolved": "node_modules/permissive-chart/index.js",
+          "coreModule": false,
+          "dependencyTypes": [
+            "npm",
+            "import"
+          ],
+          "license": "MIT",
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": true,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    },
+    {
+      "source": "node_modules/copyleft-chart/index.js",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "followable": false,
+      "matchesDoNotFollow": true,
+      "coreModule": false,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "npm",
+        "import"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "node_modules/permissive-chart/index.js",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [],
+      "followable": false,
+      "matchesDoNotFollow": true,
+      "coreModule": false,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "npm",
+        "import"
+      ],
+      "orphan": false
+    },
+    {
+      "source": "packages/tooling/src/report.ts",
+      "dependencies": [
+        {
+          "module": "copyleft-chart",
+          "resolved": "node_modules/copyleft-chart/index.js",
+          "coreModule": false,
+          "dependencyTypes": [
+            "npm",
+            "import"
+          ],
+          "license": "GPL-3.0",
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "matchesDoNotFollow": true,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "es6",
+          "valid": true,
+          "line": 1,
+          "column": 1,
+          "dependencyKind": "import"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "orphan": false,
+      "language": "typescript"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 4,
+    "totalDependenciesCruised": 3,
+    "optionsUsed": {}
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "forbidden": [
+    {
+      "name": "ui-never-imports-server",
+      "comment": "Client components must not bundle server code or secrets. plan:0005-guard-catalogue",
+      "to": {
+        "path": "^apps/$1/src/server/",
+        "dependencyTypesNot": [
+          "type-only"
+        ]
+      },
+      "severity": "error",
+      "from": {
+        "path": "^apps/([^/]+)/src/(components|app/.*/client)/"
+      }
+    }
+  ]
+}

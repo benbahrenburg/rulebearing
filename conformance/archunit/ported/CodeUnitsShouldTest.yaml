@@ -1,0 +1,1714 @@
+{
+ "cases": [
+  {
+   "id": "parameter_types_predicates_0",
+   "archunit": "code units should have raw parameter types [java.lang.String]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "haveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_1",
+   "archunit": "code units should have raw parameter types one parameter of type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "haveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_2",
+   "archunit": "code units should not have raw parameter types [java.lang.String]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "notHaveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_3",
+   "archunit": "code units should not have raw parameter types one parameter of type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "notHaveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_4",
+   "archunit": "methods should have raw parameter types [java.lang.String]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "haveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_5",
+   "archunit": "methods should have raw parameter types one parameter of type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "haveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_6",
+   "archunit": "methods should not have raw parameter types [java.lang.String]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notHaveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_7",
+   "archunit": "methods should not have raw parameter types one parameter of type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notHaveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_8",
+   "archunit": "constructors should have raw parameter types [java.lang.String]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "haveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_9",
+   "archunit": "constructors should have raw parameter types one parameter of type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "haveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_10",
+   "archunit": "constructors should not have raw parameter types [java.lang.String]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "notHaveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "parameter_types_predicates_11",
+   "archunit": "constructors should not have raw parameter types one parameter of type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "notHaveParameterTypes": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "types_match_for_constructors_12",
+   "archunit": "constructors that are private should exist and should not exist",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areConstructors": true
+       },
+       {
+        "arePrivate": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "all": [
+      {
+       "exist": true
+      },
+      {
+       "notExist": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_method_calls_by_classes_predicate_13",
+   "archunit": "methods should only be called by classes that belong to any of [com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "type",
+      "where": {
+       "belongToAnyOf": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_constructors_calls_by_constructors_predicate_14",
+   "archunit": "constructors should only be called by constructors that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "method",
+      "where": {
+       "all": [
+        {
+         "areConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_15",
+   "archunit": "code units should declare throwable of type com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "declareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_16",
+   "archunit": "code units should declare throwable of type equivalent to com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "declareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_17",
+   "archunit": "code units should not declare throwable of type com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "notDeclareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_18",
+   "archunit": "code units should not declare throwable of type equivalent to com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "notDeclareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_19",
+   "archunit": "methods should declare throwable of type com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "declareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_20",
+   "archunit": "methods should declare throwable of type equivalent to com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "declareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_21",
+   "archunit": "methods should not declare throwable of type com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notDeclareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_22",
+   "archunit": "methods should not declare throwable of type equivalent to com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notDeclareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_23",
+   "archunit": "constructors should declare throwable of type com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "declareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_24",
+   "archunit": "constructors should declare throwable of type equivalent to com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "declareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_25",
+   "archunit": "constructors should not declare throwable of type com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "notDeclareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "throwable_type_predicates_26",
+   "archunit": "constructors should not declare throwable of type equivalent to com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "notDeclareThrows": {
+      "kind": "type",
+      "where": {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$FirstException"
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_code_units_calls_by_constructors_predicate_27",
+   "archunit": "code units should only be called by constructors that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "method",
+      "where": {
+       "all": [
+        {
+         "areConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_code_units_calls_by_code_units_predicate_28",
+   "archunit": "code units should only be called by code units that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "codeUnit",
+      "where": {
+       "areDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_constructor_calls_by_classes_predicate_29",
+   "archunit": "constructors should only be called by classes that belong to any of [com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "type",
+      "where": {
+       "belongToAnyOf": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_constructors_calls_by_methods_predicate_30",
+   "archunit": "constructors should only be called by methods that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "method",
+      "where": {
+       "all": [
+        {
+         "areNoConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "types_match_for_methods_31",
+   "archunit": "methods that are private should exist and should not exist",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "all": [
+       {
+        "areNoConstructors": true
+       },
+       {
+        "arePrivate": true
+       }
+      ]
+     }
+    },
+    "should": {
+     "all": [
+      {
+       "exist": true
+      },
+      {
+       "notExist": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_32",
+   "archunit": "code units should have raw return type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "haveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_33",
+   "archunit": "code units should have raw return type equivalent to java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "haveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_34",
+   "archunit": "code units should not have raw return type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "notHaveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_35",
+   "archunit": "code units should not have raw return type equivalent to java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "notHaveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_36",
+   "archunit": "methods should have raw return type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "haveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_37",
+   "archunit": "methods should have raw return type equivalent to java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "haveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_38",
+   "archunit": "methods should not have raw return type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notHaveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_39",
+   "archunit": "methods should not have raw return type equivalent to java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "notHaveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.method(java.lang.String, java.lang.Object, java.util.List)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_40",
+   "archunit": "constructors should have raw return type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "haveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_41",
+   "archunit": "constructors should have raw return type equivalent to java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "haveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ]
+   }
+  },
+  {
+   "id": "return_type_predicates_42",
+   "archunit": "constructors should not have raw return type java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "notHaveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "return_type_predicates_43",
+   "archunit": "constructors should not have raw return type equivalent to java.lang.String",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "notHaveReturnType": [
+      "java.lang.String"
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List)",
+     "com.tngtech.archunit.lang.syntax.elements.GivenCodeUnitsTest$ClassWithVariousMembers.<init>(java.lang.String, java.lang.Object, java.util.List, int)"
+    ],
+    "fail": []
+   }
+  },
+  {
+   "id": "restricted_code_units_calls_by_classes_predicate_44",
+   "archunit": "code units should only be called by classes that belong to any of [com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor]",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "type",
+      "where": {
+       "belongToAnyOf": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_methods_calls_by_methods_predicate_45",
+   "archunit": "methods should only be called by methods that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "method",
+      "where": {
+       "all": [
+        {
+         "areNoConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_constructors_calls_by_code_units_predicate_46",
+   "archunit": "constructors should only be called by code units that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "codeUnit",
+      "where": {
+       "areDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_code_units_calls_by_methods_predicate_47",
+   "archunit": "code units should only be called by methods that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "codeUnit"
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "method",
+      "where": {
+       "all": [
+        {
+         "areNoConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.<init>(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_methods_calls_by_code_units_predicate_48",
+   "archunit": "methods should only be called by code units that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "codeUnit",
+      "where": {
+       "areDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  },
+  {
+   "id": "restricted_methods_calls_by_constructors_predicate_49",
+   "archunit": "methods should only be called by constructors that declared in com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor",
+    "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor"
+   ],
+   "rule": {
+    "select": {
+     "kind": "method",
+     "where": {
+      "areNoConstructors": true
+     }
+    },
+    "should": {
+     "onlyBeCalledBy": {
+      "kind": "method",
+      "where": {
+       "all": [
+        {
+         "areConstructors": true
+        },
+        {
+         "areDeclaredIn": {
+          "kind": "type",
+          "where": {
+           "haveFullName": "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor"
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassCorrectlyCallingMethodAndConstructor.method(java.lang.String)",
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWronglyCallingMethodAndConstructor.callWrongly()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.CodeUnitsShouldTest$ClassWithMethodAndConstructor.method(java.lang.String)"
+    ]
+   }
+  }
+ ]
+}

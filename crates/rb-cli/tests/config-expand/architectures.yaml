@@ -1,0 +1,48 @@
+# A second input of crates/rb-cli/tests/config_expand.rs: every form of the layered shorthands.
+rules:
+  layers:
+    - name: by-path
+      comment: "The list form. adr:0005"
+      priority: high
+      layers: ["^src/web/", "^src/domain/"]
+    - name: closed
+      comment: "Named layers by package identifier. adr:0087"
+      fix: "Call the service layer instead."
+      severity: error
+      layers:
+        - { name: web, package: com.shop.web.., mayNotBeAccessedByAnyLayer: true }
+        - { name: service, package: [com.shop.service.., com.shop.api..], mayOnlyBeAccessedByLayers: [web], mayOnlyAccessLayers: [store] }
+        - { name: store, package: com.shop.store.., mayNotAccessAnyLayer: true, optional: true }
+      ignoreDependency:
+        - { from: "^com\\.shop\\.store\\.Legacy$", to: "^com\\.shop\\.web\\." }
+    - name: every-type
+      comment: "Judged against everything, and complete. adr:0087"
+      considering: all
+      complete: true
+      completeIgnoring: com.shop.boot..
+      layers:
+        - { name: web, packages: "^com\\.shop\\.web(\\.|$)", mayOnlyAccessLayers: [service] }
+        - { name: service, packages: "^com\\.shop\\.service(\\.|$)" }
+    - name: some-packages
+      comment: "Judged against two package trees. adr:0087"
+      considering: { packages: [com.shop.., com.vendor..] }
+      layers:
+        - { name: web, package: com.shop.web.., mayOnlyAccessLayers: [service] }
+        - { name: service, package: com.shop.service.. }
+    - name: folders
+      comment: "Named layers by path. adr:0087"
+      layers:
+        - { name: ui, path: "^src/ui/", mayNotBeAccessedByAnyLayer: true }
+        - { name: core, path: "^src/core/" }
+      ignoreDependency:
+        - { from: "^src/core/boot\\.ts$" }
+  onion:
+    - name: onion
+      comment: "Domain innermost, adapters apart. adr:0087"
+      priority: low
+      domainModels: { package: com.shop.domain.model.. }
+      domainServices: "^com\\.shop\\.domain\\.service(\\.|$)"
+      applicationServices: { package: com.shop.application.. }
+      adapters:
+        rest: { package: com.shop.adapter.rest.. }
+        store: { package: com.shop.adapter.store.. }

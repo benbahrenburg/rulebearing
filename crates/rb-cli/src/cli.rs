@@ -30,12 +30,12 @@ A run with exactly 2 or 3 error violations also exits 2 or 3; the report says wh
 --exit-code-mode strict exits 10 + n for n error violations instead (capped at 255), so 2 and 3
 only ever mean an untrustworthy run and an invalid configuration.";
 
-/// `rulebearing`: one architecture rule set for TypeScript, .NET and Python.
+/// `rulebearing`: one architecture rule set for TypeScript, .NET, Python and Java.
 #[derive(Debug, Parser)]
 #[command(
     name = "rulebearing",
     version,
-    about = "rulebearing: one architecture rule set for TypeScript, .NET and Python",
+    about = "rulebearing: one architecture rule set for TypeScript, .NET, Python and Java",
     disable_help_subcommand = true,
     args_conflicts_with_subcommands = true,
     after_help = EXIT_CODES

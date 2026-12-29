@@ -8,9 +8,11 @@
       "severity": "error",
       "to": {
         "circular": true,
-        "dependencyTypesNot": [
-          "type-only"
-        ]
+        "viaOnly": {
+          "dependencyTypesNot": [
+            "type-only"
+          ]
+        }
       }
     },
     {
@@ -36,7 +38,8 @@
           "(^|/)(Program|Startup|AssemblyInfo)\\.cs$",
           "(^|/)Migrations/",
           "(^|/)__main__\\.py$",
-          "(^|/)conftest\\.py$"
+          "(^|/)conftest\\.py$",
+          "(^|/)(module|package)-info\\.java$"
         ]
       },
       "name": "no-orphans",
@@ -112,13 +115,14 @@
     },
     "exclude": {
       "path": [
-        "(^|/)(dist|build|coverage|\\.next|out)/",
+        "(^|/)(dist|build|coverage|\\.next|out)/(.*([^a]|[^v]a|[^a]va|[^j]ava)|a|va|ava|java)?$",
         "(^|/)obj/",
         "(^|/)bin/.+\\.cs$",
         "\\.g\\.cs$",
         "\\.Designer\\.cs$",
         "(^|/)GlobalUsings\\.g\\.cs$",
-        "(^|/)(\\.venv|venv|site-packages|__pycache__)/"
+        "(^|/)(\\.venv|venv|site-packages|__pycache__)/",
+        "(^|/)(\\.gradle|\\.mvn|generated(-[a-z]+)*)/.*\\.java$"
       ]
     },
     "tsPreCompilationDeps": true

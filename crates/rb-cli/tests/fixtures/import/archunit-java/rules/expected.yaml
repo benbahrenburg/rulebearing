@@ -1,0 +1,44 @@
+# Imported from src/main/java by `rulebearing import archunit`.
+# Each rule is preceded by the Java it came from; a rule that cannot be translated is kept, commented out, with the reason.
+# 3 rules read: 2 imported, 1 commented out (0 for the test's own Java, 0 ignored upstream).
+$schema: https://benbahrenburg.github.io/rulebearing/schema/config-v1.json
+rules:
+  elements:
+    # noClasses()
+    #   .should().callMethod("java.util.stream.Collectors", "toList").because(shouldUse("Stream.toList()"))
+    #   no test here runs it   [ArchitectureRules.java:17]
+    - name: no-collectors
+      comment: "imported from src/main/java/com/rules/ArchitectureRules.java:17"
+      because: "Stream.toList() should be used instead"
+      select:
+        kind: type
+        language: java
+      should:
+        not:
+          callAny:
+            kind: method
+            language: java
+            where:
+              haveFullName: "java.util.stream.Collectors.toList()"
+    # noClasses()
+    #   .should().callMethod(Objects.class, "requireNonNull", Object.class).because(shouldUse("Assert.notNull()"))
+    #   no test here runs it   [ArchitectureRules.java:22]
+    - name: no-require-non-null
+      comment: "imported from src/main/java/com/rules/ArchitectureRules.java:22"
+      because: "Assert.notNull() should be used instead"
+      select:
+        kind: type
+        language: java
+      should:
+        not:
+          callAny:
+            kind: method
+            language: java
+            where:
+              haveFullName: "java.util.Objects.requireNonNull(java.lang.Object)"
+    # noClasses()
+    #   .should().beAnnotatedWith(annotation)
+    #   no test here runs it   [ArchitectureRules.java:27]
+    # not imported: the tests that call it give it its values
+    # - name: not-annotated-with
+    #   comment: "imported from src/main/java/com/rules/ArchitectureRules.java:27"

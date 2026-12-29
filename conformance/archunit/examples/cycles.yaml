@@ -1,0 +1,24 @@
+# ArchUnit 1.5.1's own example rules (archunit-example/example-plain) over example.cycles (CyclicDependencyRulesTest),
+# as rules of this repository. Each rule has the name of the upstream test method; expected.json
+# holds what ArchUnit finds with it, and crates/rb-cli/tests/gate3_examples.rs compares.
+# Plan: docs/plans/pending/0006-java-archunit.md, Step 7.
+languages:
+  java: { classes: [cycles/classes], sourceRoots: [cycles/src], mavenRepository: none, gradleCache: none }
+rules:
+  slices:
+    - { name: no_cycles_by_method_calls_between_slices, matching: ..(simplecycle).(*).., naming: $2 of $1, should: beFreeOfCycles }
+    - { name: no_cycles_by_constructor_calls_between_slices, matching: ..(constructorcycle).(*).., naming: $2 of $1, should: beFreeOfCycles }
+    - { name: no_cycles_by_inheritance_between_slices, matching: ..(inheritancecycle).(*).., naming: $2 of $1, should: beFreeOfCycles }
+    - { name: no_cycles_by_field_access_between_slices, matching: ..(fieldaccesscycle).(*).., naming: $2 of $1, should: beFreeOfCycles }
+    - { name: no_cycles_by_member_dependencies_between_slices, matching: ..(membercycle).(*).., naming: $2 of $1, should: beFreeOfCycles }
+    - { name: no_cycles_in_simple_scenario, matching: ..simplescenario.(*).., naming: $1, should: beFreeOfCycles }
+    - { name: no_cycles_in_complex_scenario, matching: ..(complexcycles).(*).., naming: $2 of $1, should: beFreeOfCycles }
+    - name: no_cycles_in_complex_scenario_with_custom_ignore
+      matching: ..(complexcycles).(*)..
+      naming: $2 of $1
+      should: beFreeOfCycles
+      ignoreDependency:
+        - { from: '\.SliceOneCallingConstructorInSliceTwoAndMethodInSliceThree$', to: '\.ClassCallingConstructorInSliceFive$' }
+        - { from: '\.slice4\.' }
+    # Upstream assigns the two packages to slices in Java.
+    - { name: no_cycles_in_freely_customized_slices, matching: ..complexcycles.(slice1|slice2).., should: beFreeOfCycles }

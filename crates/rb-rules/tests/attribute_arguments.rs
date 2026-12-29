@@ -19,6 +19,7 @@ fn at() -> Location {
 
 fn attribute(kind: &str, arguments: &[&str], unknown: bool) -> AttributeElement {
     AttributeElement {
+        meta: false,
         target: "N.A".into(),
         attribute_type: kind.into(),
         arguments: arguments.iter().map(|a| (*a).to_owned()).collect(),

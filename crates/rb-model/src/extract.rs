@@ -177,6 +177,14 @@ pub enum ExtractError {
         /// The assembly.
         assembly: PathBuf,
     },
+    /// A Java build was found, or class directories were named, but nothing was compiled.
+    #[error(
+        "no compiled classes under {path}; run `mvn compile` or `gradle classes` first, or set languages.java.classes", path = path.display()
+    )]
+    NoClassOutput {
+        /// The folder searched.
+        path: PathBuf,
+    },
     /// A file the extractor must read is malformed.
     #[error("{path}: {reason}", path = path.display())]
     UnsupportedFile {
@@ -255,6 +263,13 @@ mod tests {
                 }
                 .to_string(),
                 "DebugType=portable",
+            ),
+            (
+                ExtractError::NoClassOutput {
+                    path: PathBuf::from("shop"),
+                }
+                .to_string(),
+                "under shop; run `mvn compile` or `gradle classes`",
             ),
             (
                 ExtractError::UnsupportedFile {

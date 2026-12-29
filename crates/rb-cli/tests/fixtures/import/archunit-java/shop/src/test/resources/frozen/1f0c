@@ -1,0 +1,4 @@
+Field <com.shop.domain.Order.repository> has type <com.shop.data.OrderRepository> in (Order.java:0)
+Method <com.shop.domain.Order$Line.save()> calls method <com.shop.data.OrderRepository.store()> in (Order.java:12)
+Method <com.shop.domain.Order$Line.save()> calls method <com.shop.data.OrderRepository.flush()> in (Order.java:13)
+the data is used by something the test worked out itself

@@ -11,9 +11,9 @@
 
 ## Problem statement and vision
 
-Rulebearing is one open-source command-line tool and one rule language that does what dependency-cruiser does for TypeScript and JavaScript, what ArchUnitNET does for .NET, and what import-linter does for Python, over a single graph. A repository with more than one language keeps one set of architecture rules, one gate, and one answer to "may this file import that one" ([design § Why](artifacts/design.md#why)). It is a personal project under the MIT licence at `benbahrenburg/rulebearing`.
+Rulebearing is one open-source command-line tool and one rule language that does what dependency-cruiser does for TypeScript and JavaScript, what ArchUnitNET does for .NET, what import-linter does for Python, and (from plan 0006) what ArchUnit does for Java, over a single graph. A repository with more than one language keeps one set of architecture rules, one gate, and one answer to "may this file import that one" ([design § Why](artifacts/design.md#why)). It is a personal project under the MIT licence at `benbahrenburg/rulebearing`.
 
-The three incumbent tools each have a real user base, and none of them reads the others' repositories, none of the .NET or Python ones emits a graph another script can consume, and none was designed for a coding agent as the reader of its findings. What has to carry over is not a tool but the practice around it, learned from running dependency-cruiser daily in a private 5,500-module monorepo: a rule is a named, commented fence with a severity whose name a decision record can cite; matchers hit the resolved target so a boundary cannot be evaded by import style; the graph is a first-class artefact that other guards read; and liveness is checked, because a rule whose from-side matches zero files is a fence that is not standing ([design § Why](artifacts/design.md#why)).
+The incumbent tools each have a real user base, and none of them reads the others' repositories, none of the .NET or Python ones emits a graph another script can consume, and none was designed for a coding agent as the reader of its findings. What has to carry over is not a tool but the practice around it, learned from running dependency-cruiser daily in a private 5,500-module monorepo: a rule is a named, commented fence with a severity whose name a decision record can cite; matchers hit the resolved target so a boundary cannot be evaded by import style; the graph is a first-class artefact that other guards read; and liveness is checked, because a rule whose from-side matches zero files is a fence that is not standing ([design § Why](artifacts/design.md#why)).
 
 The name states the product's most distinctive check. A load-bearing wall is the one you cannot take out; a rule-bearing codebase is one whose rules carry real weight, and the tool asks of every rule: is it bearing anything? A rule that matches nothing bears nothing, and the tool fails it by default ([design § The name](artifacts/design.md#the-name)). The name `rulebearing` was verified free on npm, PyPI, crates.io and NuGet on 2026-09-20 ([ADR-0020](adr/0020-single-name-across-registries.md)).
 
@@ -25,7 +25,7 @@ The first repository to switch will be a heavy dependency-cruiser user, and it w
 
 1. **Superset, precisely.** Every rule attribute, option, command-line flag, reporter and result field in dependency-cruiser 18.2.0, and every selector, predicate, condition, slice rule, loader option and PlantUML feature in ArchUnitNET 0.13.4, has a coverage-tab row with a status; nothing is dropped ([design § Specification coverage](artifacts/design.md#specification-coverage)).
 2. **Drop-in.** Every one of the 112 `.dependency-cruiser.*` files the search found is a valid Rulebearing configuration on day one, and the JSON field names, `fmt`, the `err` reporter and the exit code are identical ([ADR-0005](adr/0005-native-config-superset-and-compat.md)).
-3. **One graph, three languages.** One `cruise`, one graph, one rule pass, one exit code and one JSON for a repository with TypeScript apps, a .NET service and a Python pipeline ([design § One engine, three languages, one monorepo](artifacts/design.md#one-engine-three-languages-one-monorepo)).
+3. **One graph, four languages.** One `cruise`, one graph, one rule pass, one exit code and one JSON for a repository with TypeScript apps, a .NET service, a Python pipeline and a Java service ([design § One engine, three languages, one monorepo](artifacts/design.md#one-engine-three-languages-one-monorepo)).
 4. **Agent-shaped.** Line-precise findings, `fix` text, stable ids, a receipt, a token-budgeted reporter, and a sub-two-second affected run so the check lives inside the loops agents already run ([design § Rules an agent can implement and follow](artifacts/design.md#rules-an-agent-can-implement-and-follow)).
 5. **Migration is a command.** `import archunit`, `import import-linter` and `import eslint` make the 88 .NET and 109 Python repositories found by the search possible adopters ([design § The five to fund first](artifacts/design.md#the-five-to-fund-first)).
 6. **Conformance is measured, not claimed.** dependency-cruiser's and ArchUnitNET's own test suites are the specification and run as required, ratcheting checks ([ADR-0009](adr/0009-conformance-suites-as-specification.md)).
@@ -87,7 +87,7 @@ Source: [design § Test beds](artifacts/design.md#test-beds-open-source-reposito
 | **Drop-in** | The config file, the JSON field names, `fmt`, the `err` reporter and the exit code are identical on day one | Both formats load into one model ([ADR-0005](adr/0005-native-config-superset-and-compat.md)); JavaScript configs run in a sandbox ([ADR-0006](adr/0006-embedded-quickjs-config-evaluator.md)) |
 | **The graph is a first-class artefact** | Other guards read it; a tool that only prints violations covers a third of the use | One extraction feeds the gate, every ratchet, the MCP server and `fmt` ([ADR-0004](adr/0004-graph-document-is-cruise-result-superset.md)) |
 | **Liveness is checked** | A rule matching nothing fails | Vacuous rules exit 2 by default in a native configuration and warn in a dependency-cruiser one ([ADR-0007](adr/0007-vacuous-rules-fail-by-default.md), [ADR-0032](adr/0032-liveness-follows-the-configuration-format.md)) |
-| **One binary, no runtime** | Must run in a TypeScript, a .NET and a Python pipeline | Rust, thin wrappers ([ADR-0002](adr/0002-rust-as-implementation-language.md), [ADR-0020](adr/0020-single-name-across-registries.md)) |
+| **One binary, no runtime** | Must run in a TypeScript, a .NET, a Python and a Java pipeline | Rust, thin wrappers ([ADR-0002](adr/0002-rust-as-implementation-language.md), [ADR-0020](adr/0020-single-name-across-registries.md)) |
 | **Agent-shaped** | Line-precise findings, `fix` text, a token-budgeted reporter, sub-two-second affected runs; the CLI is the primary surface | Stable ids ([ADR-0015](adr/0015-stable-violation-id.md)); CLI first ([ADR-0021](adr/0021-agent-surface-cli-first.md)) |
 | **Hermetic** | No network, no code execution outside the sandbox, deterministic ordering | A local run and CI agree byte for byte; `attest` can hash the run ([architecture § Security posture](architecture.md#security-posture)) |
 
@@ -99,14 +99,14 @@ Each requirement is stated once here; the [catalogue](plans/README.md) and every
 
 #### FR-CORE-01
 
-**One static binary, three extractors, one graph.** Rulebearing MUST ship as one static binary with a TypeScript, a .NET and a Python extractor, each a Cargo feature behind the extractor boundary, feeding one graph document with a module layer (dependency-cruiser's model: files and the edges between them) and a code layer (ArchUnitNET's model: types, members, attributes, calls, inheritance). Every language MUST fill both layers as far as it can, and the rule engine MUST NOT know which language a node came from. The extractors MUST be the only crates that read files other than the config.
+**One static binary, four extractors, one graph.** Rulebearing MUST ship as one static binary with a TypeScript, a .NET, a Python and a Java extractor, each a Cargo feature behind the extractor boundary, feeding one graph document with a module layer (dependency-cruiser's model: files and the edges between them) and a code layer (ArchUnitNET's model: types, members, attributes, calls, inheritance). Every language MUST fill both layers as far as it can, and the rule engine MUST NOT know which language a node came from. The extractors MUST be the only crates that read files other than the config.
 
 Acceptance:
 - A Python-only build (`--no-default-features --features extract-python`) links no metadata reader; verified by a CI build matrix.
 - `rb-rules` contains no `match language`; enforced by this repository's own `rulebearing.yaml` self-check from wave 1.
 - One `cruise` over a repo with all three languages (semantic-kernel) yields one document, one exit code.
 
-Source: [design § Architecture](artifacts/design.md#architecture), [§ Crate layout](artifacts/design.md#crate-layout) | Wave: 0-2 | ADRs: [0002](adr/0002-rust-as-implementation-language.md), [0010](adr/0010-crate-layout-and-extractor-boundary.md)
+Source: [design § Architecture](artifacts/design.md#architecture), [§ Crate layout](artifacts/design.md#crate-layout) | Wave: 0-2; Java in plan 0006 | ADRs: [0002](adr/0002-rust-as-implementation-language.md), [0010](adr/0010-crate-layout-and-extractor-boundary.md), [0041](adr/0041-java-is-the-fourth-language.md)
 
 #### FR-CORE-02
 
@@ -229,7 +229,7 @@ Source: [design § The native format](artifacts/design.md#the-native-format), [�
 
 #### FR-CFG-06
 
-**`languages` block and per-language presets.** `languages.typescript`, `languages.dotnet` and `languages.python` MUST hold per-language settings; dependency-cruiser's flat option names (`tsConfig`, `tsPreCompilationDeps`, `babelConfig`, `webpackConfig`, `enhancedResolveOptions`, `moduleSystems`, `parser`) MUST be accepted at the top level as aliases into `languages.typescript`. Per-language defaults (excludes, orphan exclusions) MUST be presets `rulebearing:typescript`, `rulebearing:dotnet`, `rulebearing:python`, composed by `rulebearing:recommended`, so a single-language repo does not carry the others' excludes.
+**`languages` block and per-language presets.** `languages.typescript`, `languages.dotnet` and `languages.python` MUST hold per-language settings; dependency-cruiser's flat option names (`tsConfig`, `tsPreCompilationDeps`, `babelConfig`, `webpackConfig`, `enhancedResolveOptions`, `moduleSystems`, `parser`) MUST be accepted at the top level as aliases into `languages.typescript`. Per-language defaults (excludes, orphan exclusions) MUST be presets `rulebearing:typescript`, `rulebearing:dotnet`, `rulebearing:python`, composed by `rulebearing:recommended`, so a single-language repo does not carry the others' excludes. Quality guards beyond `rulebearing:recommended` that need no path of the repository's MUST be the preset `rulebearing:quality`, off by default ([ADR-0086](adr/0086-rulebearing-quality-is-an-opt-in-preset.md)).
 
 Acceptance:
 - A config with `tsConfig` at the top level and one with `languages.typescript.tsConfig` produce the same `optionsUsed`.
@@ -272,7 +272,7 @@ Source: [design § Dependency rules](artifacts/design.md#dependency-rules-the-wh
 
 #### FR-RULE-03
 
-**Element rules with the full ArchUnitNET vocabulary.** `select: { kind, where } ... should` MUST support ArchUnitNET's eight selectors plus `function` and `module`; every predicate and condition in the coverage tab as a camelCase key; `all`, `any`, `not` as `And`, `Or` and the negated forms; a value that is a name, a regex, a list or a nested selector (`...TypesThat`); `because`; and `allowEmpty` (default false). A predicate the language cannot answer MUST be a validation error (exit 3), never a silent false; where the concept exists it MUST answer cross-language (decorators for `haveAnyAttributes`, `export` or a leading underscore for `arePublic`).
+**Element rules with the full ArchUnitNET vocabulary, for four languages.** `select: { kind, where } ... should` MUST support ArchUnitNET's eight selectors plus `function` and `module`; every predicate and condition in the coverage tab as a camelCase key; `all`, `any`, `not` as `And`, `Or` and the negated forms; a value that is a name, a regex, a list or a nested selector (`...TypesThat`); `because`; and `allowEmpty` (default false). A predicate the language cannot answer MUST be a validation error (exit 3), never a silent false; where the concept exists it MUST answer cross-language (decorators for `haveAnyAttributes`, `export` or a leading underscore for `arePublic`).
 
 Acceptance:
 - Conformance gate 2: every test under `ArchUnitNETTests/Fluent/Syntax/Elements/**` and NetArchTest's test project is ported as a data-driven case; the unported count is zero except custom predicates.
@@ -349,6 +349,26 @@ Acceptance:
 - A nested-quantifier pattern runs under compat mode with a warning and exits 3 under `--strict-compat`.
 
 Source: [design § The dependency-cruiser format](artifacts/design.md#the-dependency-cruiser-format), [§ The rule file](artifacts/design.md#the-rule-file) | Wave: 1 | ADRs: [0016](adr/0016-linear-time-regex-and-strict-compat.md)
+
+#### FR-RULE-11
+
+**ArchUnit's additions to the element vocabulary.** Every predicate and condition of ArchUnit 1.5.1 that ArchUnitNET lacks MUST be a key, with a stated answer for Java, .NET, TypeScript and Python. A language that cannot answer a key MUST be a validation error (exit 3). `priority` MUST order output and MUST NOT change the exit code.
+
+Acceptance:
+- Every row marked Addition in the coverage tab has a ported test in conformance gate 3.
+- `every_concept_has_a_row_for_every_language` covers four languages.
+
+Source: [ArchUnit coverage](artifacts/archunit-1.5.1-coverage.md) | Plan: 0006 | ADRs: [0014](adr/0014-no-invented-cross-language-edges.md), [0041](adr/0041-java-is-the-fourth-language.md)
+
+#### FR-RULE-12
+
+**Layered, onion and module shorthands.** `rules.layers` MUST accept ArchUnit's named layers beside the list form, `rules.onion` MUST express ArchUnit's onion architecture, and `rules.slices` MUST accept `definedBy`, `naming`, `respectAllowedDependencies` and `onlyDependThrough`. `config expand` MUST print what each layered and onion shorthand stands for. The list form of `layers` MUST keep its meaning.
+
+Acceptance:
+- ArchUnit's layered, onion, slice and module tests are ported in conformance gate 3.
+- An expansion fixture exists for each form.
+
+Source: [ArchUnit coverage § Layered and onion architecture](artifacts/archunit-1.5.1-coverage.md#layered-and-onion-architecture-architectures) | Plan: 0006 | ADRs: [0005](adr/0005-native-config-superset-and-compat.md), [0041](adr/0041-java-is-the-fourth-language.md)
 
 ### TypeScript extraction
 
@@ -466,6 +486,37 @@ Acceptance:
 
 Source: [design § One engine, three languages](artifacts/design.md#one-engine-three-languages-one-monorepo) | Wave: 2 | ADRs: [0013](adr/0013-ruff-parser-for-python.md), [0014](adr/0014-no-invented-cross-language-edges.md)
 
+### Java extraction
+
+#### FR-EXT-JV-01
+
+**Maven and Gradle discovery, and the loader options.** Discovery MUST read `pom.xml` (modules, parents, properties, source and output directories, dependencies) and the literal `include` forms of `settings.gradle` and `settings.gradle.kts`, and MUST find `target/classes` and `build/classes/` directories without running Maven or Gradle. `languages.java` MUST accept `version`, `sourceRoots`, `classes`, `jars`, `packages`, `includeTests`, `includeJars`, `excludeModules`, `mavenRepository` and `gradleCache`, covering every `ClassFileImporter` and `ImportOption` row of the coverage tab.
+
+Acceptance:
+- Each loader row of the coverage tab has a fixture.
+- A build with no compiled classes exits 2 and names `mvn compile` or `gradle classes`.
+
+Source: [ArchUnit coverage § Importer](artifacts/archunit-1.5.1-coverage.md#importer-classfileimporter-importoption-analyzeclasses) | Plan: 0006 | ADRs: [0041](adr/0041-java-is-the-fourth-language.md)
+
+#### FR-EXT-JV-02
+
+**Class-file, jar and JDK reading, and attribution.** The extractor MUST read class files and jars without starting a JVM, and MUST map every class to a source file through `SourceFile` and its package, and every access to a line through `LineNumberTable`. A class without `SourceFile` MUST be attributed by its name and flagged `attribution: inferred`; one that no single file fits is `attribution: none`, with a warning. A class the build does not hold MUST be classified from its jar, or from a bundled package list for the configured JDK version, else `unresolved`. A malformed class file or an oversized archive MUST exit 2, never panic.
+
+Acceptance:
+- At least 99% of the classes in the Java oracle repositories are attributed to a source file.
+- Fuzz targets for the class-file and jar readers run nightly.
+
+Source: [design § What each extractor has to get right](artifacts/design.md#what-each-extractor-has-to-get-right) | Plan: 0006 | ADRs: [0041](adr/0041-java-is-the-fourth-language.md)
+
+#### FR-EXT-JV-03
+
+**Java code layer.** The code layer for Java MUST carry what ArchUnit reads: classes with their supertypes, nesting kind and modifiers; fields, methods, constructors and static initialisers with raw and generic types; `throws` clauses; annotations with their values and the annotations on them; calls; and field accesses with get or set.
+
+Acceptance:
+- Conformance gate 3 ([NFR-CONF-04](#nfr-conf-04)).
+
+Source: [ArchUnit coverage § Class predicates](artifacts/archunit-1.5.1-coverage.md#class-predicates-classesthat-and-their-conditions-classesshould) | Plan: 0006 | ADRs: [0041](adr/0041-java-is-the-fourth-language.md)
+
 ### Outputs
 
 #### FR-OUT-01
@@ -533,7 +584,7 @@ Source: [design § The developer relations hat](artifacts/design.md#the-develope
 
 #### FR-CLI-04
 
-**Importers.** `import archunit` MUST read an ArchUnitNET or NetArchTest test project and emit element rules with the C# kept as a comment. `import import-linter` MUST read `.importlinter` or the `[tool.importlinter]` table. `import eslint` MUST read `import/no-restricted-paths` and `eslint-plugin-boundaries` configs.
+**Importers.** `import archunit` MUST read an ArchUnitNET or NetArchTest test project and emit element rules with the C# kept as a comment. For Java, it MUST read an ArchUnit test tree with its `archunit.properties` and freeze store, and keep the Java as a comment. `import import-linter` MUST read `.importlinter` or the `[tool.importlinter]` table. `import eslint` MUST read `import/no-restricted-paths` and `eslint-plugin-boundaries` configs.
 
 Acceptance:
 - Every .NET oracle's imported tests pass or fail exactly as `dotnet test` reports (gate 2 live diff).
@@ -584,7 +635,7 @@ Source: [coverage § Command line](artifacts/dependency-cruiser-18.2.0-coverage.
 
 #### FR-DIST-01
 
-**One binary, every registry.** Rulebearing MUST be published as `rulebearing` on npm (platform binaries under `optionalDependencies`), `Rulebearing` on NuGet (`dotnet tool` carrying the binary under `runtimes/`), `rulebearing` on PyPI (a wheel per platform), `rulebearing` on crates.io, GitHub Releases (macOS arm64 and x64, Linux x64, arm64 and musl, Windows x64) and a GitHub Action. A placeholder `0.0.1` MUST be published to all four registries on the same day in wave 0. Release MUST be one tag with all wrappers at the same version.
+**One binary, every registry.** Rulebearing MUST be published as `rulebearing` on npm (platform binaries under `optionalDependencies`), `Rulebearing` on NuGet (`dotnet tool` carrying the binary under `runtimes/`), `rulebearing` on PyPI (a wheel per platform), `rulebearing` on crates.io, Maven Central ([FR-DIST-05](#fr-dist-05)), GitHub Releases (macOS arm64 and x64, Linux x64, arm64 and musl, Windows x64) and a GitHub Action. A placeholder `0.0.1` MUST be published to all four registries on the same day in wave 0. Release MUST be one tag with all wrappers at the same version.
 
 Acceptance:
 - Wave 0: `0.0.1` visible on npm, NuGet, PyPI and crates.io; repository and organisation created.
@@ -603,7 +654,7 @@ Source: [coverage § Programmatic API](artifacts/dependency-cruiser-18.2.0-cover
 
 #### FR-DIST-03
 
-**Test adapters.** `Rulebearing.TestAdapter` MUST provide a data source for xUnit v2 and v3, NUnit, MSTest v2 and v4 and TUnit that runs the binary and yields one test per rule with the `fix` in the failure message. `pytest-rulebearing` and `rulebearing/vitest` MUST do the same for Python and TypeScript. Adapters read the JSON and have no rule logic of their own.
+**Test adapters.** `Rulebearing.TestAdapter` MUST provide a data source for xUnit v2 and v3, NUnit, MSTest v2 and v4 and TUnit that runs the binary and yields one test per rule with the `fix` in the failure message. `pytest-rulebearing` and `rulebearing/vitest` MUST do the same for Python and TypeScript, and `rulebearing-junit5` for Java. Adapters read the JSON and have no rule logic of their own.
 
 Acceptance:
 - A rule failure appears in the test tab of each framework's runner with the `fix` text; one fixture project per framework under `adapters/`.
@@ -619,6 +670,16 @@ Acceptance:
 - On a fixture, every diagnostic the analyzer or plugin reports is also a gate violation, and vice versa for the rules they cover.
 
 Source: [design § Two front-ends that will matter more than the MCP server](artifacts/design.md#two-front-ends-that-will-matter-more-than-the-mcp-server) | Wave: 2-3 | ADRs: [0021](adr/0021-agent-surface-cli-first.md)
+
+#### FR-DIST-05
+
+**Maven Central packages.** Rulebearing MUST be published to Maven Central as a launcher jar with one classifier jar per platform carrying the binary, a Maven plugin with a `check` goal, and `rulebearing-junit5`, which yields one test per rule. None of them may evaluate a rule. They MUST be released from the same tag, at the same version, as the other registries.
+
+Acceptance:
+- `mvn rulebearing:check` runs from the packed jars alone on Linux, macOS and Windows.
+- The adapter's failure message equals the `junit` reporter's message.
+
+Source: [ArchUnit coverage § Test support](artifacts/archunit-1.5.1-coverage.md#test-support-junit-4-5-and-6) | Plan: 0006 | ADRs: [0020](adr/0020-single-name-across-registries.md), [0041](adr/0041-java-is-the-fourth-language.md), [0044](adr/0044-maven-central-coordinates.md)
 
 ### Reach
 
@@ -638,7 +699,7 @@ Source: [design § The developer relations hat](artifacts/design.md#the-develope
 Acceptance:
 - On a fixture pull request, a second run edits the existing comment rather than adding one.
 
-Source: [design § The developer relations hat](artifacts/design.md#the-developer-relations-hat-the-first-ten-minutes-and-the-brownfield-repo) | Wave: 4 | ADRs: [0021](adr/0021-agent-surface-cli-first.md)
+Source: [design § The developer relations hat](artifacts/design.md#the-developer-relations-hat-the-first-ten-minutes-and-the-brownfield-repo) | Wave: 4 (`pr-comment`), 12 (the app and the extension) | ADRs: [0021](adr/0021-agent-surface-cli-first.md), [0084](adr/0084-the-pull-request-comment-is-rendered-by-the-binary.md), [0085](adr/0085-packages-before-ci-platform-integrations.md)
 
 #### FR-REACH-03
 
@@ -714,6 +775,15 @@ Acceptance:
 - The run is public; the manifest is `testbeds/manifest.yaml`; timing regressions fail it.
 
 Source: [design § Test beds](artifacts/design.md#test-beds-open-source-repositories-to-validate-against) | Wave: 0-4 | ADRs: [0009](adr/0009-conformance-suites-as-specification.md)
+
+#### NFR-CONF-04
+
+**Conformance gate 3.** ArchUnit 1.5.1's test classes MUST be compiled once and committed with their hashes and provenance. Every test under `lang/syntax/elements` and the library tests for layers, onion, slices, modules, PlantUML, coding rules and freezing MUST be ported as a data-driven case or listed with a reason. ArchUnit's example rules MUST reproduce the violations its integration tests expect. The unported count MAY only fall.
+
+Acceptance:
+- Required check; at the exit of plan 0006 the unported list holds only custom predicates, custom conditions and tests of the fluent API itself.
+
+Source: [ArchUnit coverage](artifacts/archunit-1.5.1-coverage.md) | Plan: 0006 | ADRs: [0009](adr/0009-conformance-suites-as-specification.md), [0041](adr/0041-java-is-the-fourth-language.md)
 
 #### NFR-QUAL-01
 

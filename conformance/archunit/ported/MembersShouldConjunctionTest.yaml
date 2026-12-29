@@ -1,0 +1,99 @@
+{
+ "cases": [
+  {
+   "id": "andShould_ANDs_conditions_0",
+   "archunit": "members should not be declared in com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne and should not be declared in com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongTwo",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne",
+    "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo",
+    "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne",
+    "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongTwo"
+   ],
+   "rule": {
+    "select": {
+     "kind": "member"
+    },
+    "should": {
+     "all": [
+      {
+       "notBeDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne"
+        }
+       }
+      },
+      {
+       "notBeDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongTwo"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne.rightMethod1()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo.rightMethod2()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne.wrongMethod1()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongTwo.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongTwo.wrongMethod2()"
+    ]
+   }
+  },
+  {
+   "id": "orShould_ORs_conditions_1",
+   "archunit": "members should be declared in com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne or should be declared in com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne",
+    "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo",
+    "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne"
+   ],
+   "rule": {
+    "select": {
+     "kind": "member"
+    },
+    "should": {
+     "any": [
+      {
+       "beDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne"
+        }
+       }
+      },
+      {
+       "beDeclaredIn": {
+        "kind": "type",
+        "where": {
+         "haveFullName": "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightOne.rightMethod1()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$RightTwo.rightMethod2()"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne.<init>()",
+     "com.tngtech.archunit.lang.syntax.elements.MembersShouldConjunctionTest$WrongOne.wrongMethod1()"
+    ]
+   }
+  }
+ ]
+}

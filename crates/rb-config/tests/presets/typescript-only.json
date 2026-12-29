@@ -63,9 +63,11 @@
       "severity": "error",
       "to": {
         "circular": true,
-        "dependencyTypesNot": [
-          "type-only"
-        ]
+        "viaOnly": {
+          "dependencyTypesNot": [
+            "type-only"
+          ]
+        }
       }
     },
     {
@@ -108,7 +110,7 @@
     },
     "exclude": {
       "path": [
-        "(^|/)(dist|build|coverage|\\.next|out)/"
+        "(^|/)(dist|build|coverage|\\.next|out)/(.*([^a]|[^v]a|[^a]va|[^j]ava)|a|va|ava|java)?$"
       ]
     },
     "tsPreCompilationDeps": true

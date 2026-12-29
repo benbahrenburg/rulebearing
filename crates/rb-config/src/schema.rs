@@ -11,7 +11,7 @@
 
 use std::collections::BTreeMap;
 
-use rb_model::{DotnetOptions, Language, PythonOptions, Severity, TypeScriptOptions};
+use rb_model::{DotnetOptions, JavaOptions, Language, PythonOptions, Severity, TypeScriptOptions};
 use schemars::{JsonSchema, Schema, SchemaGenerator};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -21,7 +21,7 @@ use crate::elements::{Concept, Side, VOCABULARY, ValueKind, spellings, split_key
 
 use crate::model::{
     BaselineOptions, Define, FilterOption, GraphFilter, IndependenceShorthand, KnownViolation,
-    LayersShorthand, Ratchet, Rule, Telemetry,
+    LayersShorthand, OnionShorthand, Ratchet, Rule, Telemetry,
 };
 
 /// A native configuration file: `rulebearing.yaml`, `.json`, `.jsonc` or `.toml`.
@@ -94,6 +94,9 @@ pub struct NativeLanguages {
     /// The Python extractor's options (wave 2).
     #[serde(default)]
     pub python: Option<PythonOptions>,
+    /// The Java extractor's options (plan 0006).
+    #[serde(default)]
+    pub java: Option<JavaOptions>,
 }
 
 /// `options`: the TypeScript block's keys and every other dependency-cruiser option.
@@ -241,6 +244,9 @@ pub struct NativeRules {
     /// Layer models, expanded to one `forbidden` rule per lower-to-higher pair.
     #[serde(default)]
     pub layers: Option<Vec<LayersShorthand>>,
+    /// Onion architectures, expanded as named layers are.
+    #[serde(default)]
+    pub onion: Option<Vec<OnionShorthand>>,
     /// Independence contracts, expanded to one `$1` fence each.
     #[serde(default)]
     pub independence: Option<Vec<IndependenceShorthand>>,
@@ -286,6 +292,7 @@ fn rule_metadata() -> serde_json::Map<String, Value> {
         "comment": { "type": "string", "description": "Why the rule exists; the decision token (`adr:NNNN`) goes here." },
         "fix": { "type": "string", "description": "What to do about a violation; every reporter prints it." },
         "severity": { "enum": severity, "description": "Default `error`." },
+        "priority": { "enum": ["high", "medium", "low"], "description": "How soon the rule's violations are read. Default `medium`. It orders output and never changes the exit code." },
         "owner": { "type": "string", "description": "Who answers for the rule." },
         "expires": { "type": "string", "format": "date", "description": "The last day the rule applies, YYYY-MM-DD; the run fails the day after, as for a dependency rule." },
         "since": { "type": "string", "description": "The release the rule arrived in. A version string; compared as semver when it is one. Informational: it does not change how the rule is evaluated." },
@@ -308,8 +315,8 @@ fn selector(generator: &mut SchemaGenerator) -> Value {
             "additionalProperties": false,
             "properties": {
                 "kind": {
-                    "enum": ["type", "class", "interface", "attribute", "member", "field", "method", "property", "function", "module"],
-                    "description": "`Types()`, `Classes()`, `Interfaces()`, `Attributes()`, `Members()`, `FieldMembers()`, `MethodMembers()`, `PropertyMembers()`; `function` and `module` are TypeScript and Python additions.",
+                    "enum": ["type", "class", "interface", "attribute", "member", "field", "method", "property", "function", "module", "codeUnit"],
+                    "description": "`Types()`, `Classes()`, `Interfaces()`, `Attributes()`, `Members()`, `FieldMembers()`, `MethodMembers()`, `PropertyMembers()`; `function` and `module` are TypeScript and Python additions; `codeUnit` is `ArchUnit`'s `codeUnits()`, methods, constructors and static initialisers.",
                 },
                 "language": {
                     "description": "Only objects of these languages: scopes a rule that uses a key some language cannot answer (ADR-0014).",
@@ -328,7 +335,7 @@ fn selector(generator: &mut SchemaGenerator) -> Value {
     })
 }
 
-const LANGUAGES: [&str; 4] = ["typescript", "javascript", "dotnet", "python"];
+const LANGUAGES: [&str; 5] = ["typescript", "javascript", "dotnet", "python", "java"];
 
 /// How each language answers `concept`, for a key's description.
 fn capabilities(concept: Concept) -> String {
@@ -340,11 +347,12 @@ fn capabilities(concept: Concept) -> String {
         }
     };
     format!(
-        " .NET: {}. TypeScript: {}. JavaScript: {}. Python: {}.",
+        " .NET: {}. TypeScript: {}. JavaScript: {}. Python: {}. Java: {}.",
         row(Language::Dotnet),
         row(Language::Typescript),
         row(Language::Javascript),
-        row(Language::Python)
+        row(Language::Python),
+        row(Language::Java)
     )
 }
 
@@ -353,7 +361,7 @@ fn value_schema(generator: &mut SchemaGenerator, kind: ValueKind) -> Value {
     let names = json!({ "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] });
     match kind {
         ValueKind::Flag => json!({ "type": "boolean" }),
-        ValueKind::Names => names,
+        ValueKind::Names | ValueKind::Packages | ValueKind::TypeList => names,
         ValueKind::Pattern | ValueKind::Diagram => json!({ "type": "string" }),
         ValueKind::Objects => {
             let nested = selector(generator);
@@ -377,6 +385,41 @@ fn value_schema(generator: &mut SchemaGenerator, kind: ValueKind) -> Value {
         }
         ValueKind::ArgumentValues => json!({ "type": "array" }),
         ValueKind::NamedArgumentValues => json!({ "type": "object" }),
+        ValueKind::Contained(kind) => {
+            let where_ = expression(generator, Side::Where);
+            json!({
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                    "kind": { "enum": ["member", "field", "method", "property", "codeUnit"], "description": format!("Default `{}`.", kind.as_str()) },
+                    "where": where_,
+                },
+            })
+        }
+        ValueKind::FieldAccess => {
+            let nested = selector(generator);
+            let objects = json!({ "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }, nested] });
+            json!({
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": false,
+                "properties": {
+                    "type": objects,
+                    "name": { "type": "string" },
+                    "field": objects,
+                    "mode": { "enum": ["any", "get", "set"], "description": "Default `any`." },
+                },
+            })
+        }
+        ValueKind::Count => json!({
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+                "min": { "type": "integer", "minimum": 0 },
+                "max": { "type": "integer", "minimum": 0 },
+            },
+        }),
     }
 }
 
@@ -484,7 +527,7 @@ fn expression(generator: &mut SchemaGenerator, side: Side) -> Value {
         }
         let mut definition = json!({
             "type": "object",
-            "description": format!("One of `ArchUnitNET`'s {what}, or `all`, `any`, `not` around more. The loader rejects any other key and names the nearest one, and an empty expression (only an empty `select.where` means \"no filter\"); `...That` forms (`dependOnAnyTypesThat`) take a nested selector."),
+            "description": format!("One of `ArchUnitNET`'s or `ArchUnit`'s {what}, or `all`, `any`, `not` around more. The loader rejects any other key and names the nearest one, and an empty expression (only an empty `select.where` means \"no filter\"); `...That` forms (`dependOnAnyTypesThat`) take a nested selector."),
             "properties": properties,
         });
         if side == Side::Should
@@ -523,22 +566,147 @@ fn element_rules(generator: &mut SchemaGenerator) -> Schema {
     .unwrap_or_default()
 }
 
+/// `considering`: `all`, `own`, or packages.
+fn considering(own: &str, description: &str) -> Value {
+    json!({
+        "description": description,
+        "anyOf": [
+            { "enum": ["all", own] },
+            {
+                "type": "object",
+                "required": ["packages"],
+                "additionalProperties": false,
+                "properties": { "packages": texts("Package identifiers, for example `com.shop..`.") },
+            },
+        ],
+    })
+}
+
+/// A string or a list of them.
+fn texts(description: &str) -> Value {
+    json!({ "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }], "description": description })
+}
+
+/// A list of `{ from, to }` entries over type full names.
+fn ignored_dependencies(description: &str) -> Value {
+    json!({
+        "type": "array",
+        "description": description,
+        "items": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+                "from": texts("Regular expressions the type that depends must match."),
+                "to": texts("Regular expressions the type it depends on must match."),
+            },
+        },
+    })
+}
+
+/// One item of a slice rule's `should`.
+fn slice_condition(select: &Value) -> Value {
+    json!({ "anyOf": [
+        { "enum": ["notDependOnEachOther", "beFreeOfCycles"] },
+        {
+            "type": "object",
+            "required": ["respectAllowedDependencies"],
+            "additionalProperties": false,
+            "properties": { "respectAllowedDependencies": {
+                "description": "Which slices each may depend on: a list by slice name (one that is not a key may depend on none), or the element of the defining annotation that lists them.",
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "required": ["fromAnnotation"],
+                        "additionalProperties": false,
+                        "properties": { "fromAnnotation": { "type": "string" } },
+                    },
+                    {
+                        "type": "object",
+                        "not": { "required": ["fromAnnotation"] },
+                        "additionalProperties": texts("The slices it may depend on."),
+                    },
+                ],
+            } },
+        },
+        {
+            "type": "object",
+            "required": ["onlyDependThrough"],
+            "additionalProperties": false,
+            "properties": { "onlyDependThrough": {
+                "description": "The types of another slice a slice may use: those a selector selects, those in packages, or those in the packages an element of the other slice's defining annotation lists.",
+                "anyOf": [
+                    {
+                        "type": "object",
+                        "required": ["annotation", "packages"],
+                        "additionalProperties": false,
+                        "properties": {
+                            "annotation": { "type": "string", "description": "The annotation of `definedBy`." },
+                            "packages": { "type": "string", "description": "The element that lists package identifiers." },
+                        },
+                    },
+                    {
+                        "type": "object",
+                        "required": ["packages"],
+                        "additionalProperties": false,
+                        "properties": { "packages": texts("Package identifiers.") },
+                    },
+                    select,
+                ],
+            } },
+        },
+    ] })
+}
+
 /// `rules.slices`.
 fn slice_rules(generator: &mut SchemaGenerator) -> Schema {
-    let condition = json!({ "enum": ["notDependOnEachOther", "beFreeOfCycles"] });
+    let select = selector(generator);
+    let condition = slice_condition(&select);
     let mut properties = rule_metadata();
     properties.insert(
         "matching".into(),
-        json!({ "type": "string", "description": "`Matching(\"Ns.(*)\")` or `MatchingWithPackages(\"Ns.(**)\")`: a namespace, dotted module or path pattern; either names a slice by what follows the prefix, and `Ns.(**)..` by its first segment." }),
+        json!({ "type": "string", "description": "`Matching(\"Ns.(*)\")` or `MatchingWithPackages(\"Ns.(**)\")`: a namespace, dotted module or path pattern; either names a slice by what follows the prefix, and `Ns.(**)..` by its first segment. Over Java types it is a package identifier (`com.shop.(*)..`) and every group is part of the slice." }),
+    );
+    properties.insert(
+        "definedBy".into(),
+        json!({
+            "description": "The types that each define a slice, which holds the type's package and those below it; instead of `matching`.",
+            "anyOf": [
+                {
+                    "type": "object",
+                    "required": ["annotation"],
+                    "additionalProperties": false,
+                    "properties": {
+                        "annotation": { "type": "string", "description": "The full name of the annotation that such a type has." },
+                        "name": { "type": "string", "description": "The element of the annotation that names the slice. Default `name`." },
+                    },
+                },
+                {
+                    "type": "object",
+                    "required": ["rootClasses"],
+                    "additionalProperties": false,
+                    "properties": { "rootClasses": select },
+                },
+            ],
+        }),
+    );
+    properties.insert(
+        "naming".into(),
+        json!({ "type": "string", "description": "The slice's name: `$1` is the first part the pattern captured (for `definedBy.rootClasses`, the package), `$@` all of them joined by `:`. Default `$@`." }),
+    );
+    properties.insert(
+        "considering".into(),
+        considering("slices", "Which dependencies on what is in no slice `respectAllowedDependencies` reports: none (`slices`, the default), every one, or those on types in these packages."),
+    );
+    properties.insert(
+        "ignoreDependency".into(),
+        ignored_dependencies("The dependencies between types, by full name (between modules, by path), that no condition sees. An entry that matches none makes the run fail."),
     );
     properties.insert(
         "should".into(),
-        json!({ "anyOf": [condition, { "type": "array", "minItems": 1, "items": condition }], "description": "`NotDependOnEachOther()`, `BeFreeOfCycles()`, or both." }),
+        json!({ "anyOf": [condition, { "type": "array", "minItems": 1, "items": condition }], "description": "What the slices must satisfy: one condition, or a list of which every one must hold." }),
     );
-    properties.insert(
-        "ignore".into(),
-        json!({ "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }], "description": "Slice names left out." }),
-    );
+    properties.insert("ignore".into(), texts("Slice names left out."));
     properties.insert("where".into(), json!({ "type": "string", "description": "A pattern a slice name must match to take part." }));
     properties.insert(
         "segments".into(),
@@ -561,7 +729,8 @@ fn slice_rules(generator: &mut SchemaGenerator) -> Schema {
         "type": "array",
         "items": {
             "type": "object",
-            "required": ["name", "matching", "should"],
+            "required": ["name", "should"],
+            "oneOf": [{ "required": ["matching"] }, { "required": ["definedBy"] }],
             "additionalProperties": false,
             "properties": properties,
         },
@@ -580,7 +749,15 @@ fn diagram_rules(generator: &mut SchemaGenerator) -> Schema {
     );
     properties.insert(
         "adhereTo".into(),
-        json!({ "type": "string", "description": "The `PlantUML` component diagram, relative to the configuration (`AdhereToPlantUmlDiagram`)." }),
+        json!({ "type": "string", "description": "The `PlantUML` component diagram, relative to the configuration (`AdhereToPlantUmlDiagram`). Its stereotypes are regular expressions over a .NET type's namespace and package identifiers over a Java type's package." }),
+    );
+    properties.insert(
+        "considering".into(),
+        considering("diagram", "Which dependencies are judged, as `ArchUnit` configures it: every one, those on types in the diagram, or those on types in these packages. A type with a judged dependency that is in no component, or in two, is then a violation. Without it, those on types in the diagram, and outside Java such a type is an error, as in `ArchUnitNET`."),
+    );
+    properties.insert(
+        "ignoreDependencies".into(),
+        ignored_dependencies("The dependencies between types, by full name, that are not judged. An entry that matches none makes the run fail."),
     );
     Schema::try_from(json!({
         "type": "array",

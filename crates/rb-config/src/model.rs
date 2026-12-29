@@ -22,7 +22,9 @@ use std::path::PathBuf;
 
 use chrono::NaiveDate;
 use rb_model::options::Patterns;
-use rb_model::{DependencyType, DotnetOptions, PythonOptions, Severity, TypeScriptOptions};
+use rb_model::{
+    DependencyType, DotnetOptions, JavaOptions, PythonOptions, Severity, TypeScriptOptions,
+};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
@@ -136,6 +138,8 @@ pub struct Languages {
     pub dotnet: Option<DotnetOptions>,
     /// `languages.python`.
     pub python: Option<PythonOptions>,
+    /// `languages.java`.
+    pub java: Option<JavaOptions>,
 }
 
 /// Every option that is not an extractor option: the filters applied after extraction, the
@@ -379,6 +383,8 @@ pub struct Rules {
     pub layers: Vec<LayersShorthand>,
     /// `rules.independence`, already expanded into `dependencies.forbidden`.
     pub independence: Vec<IndependenceShorthand>,
+    /// The `onion` entries.
+    pub onion: Vec<OnionShorthand>,
     /// `rules.elements` ([`crate::elements`]).
     pub elements: Vec<crate::elements::ElementRule>,
     /// `rules.slices`.
@@ -459,6 +465,10 @@ pub struct RuleMeta {
     /// `error`, `warn`, `info` or `ignore`. Default `warn`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub severity: Option<Severity>,
+    /// How soon its violations are read: `high`, `medium` (the default) or `low`. It orders
+    /// output and never changes the exit code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub priority: Option<Priority>,
     /// The imperative to follow when the rule fires.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fix: Option<String>,
@@ -496,6 +506,34 @@ impl RuleMeta {
     /// The severity, with dependency-cruiser's default.
     pub fn severity(&self) -> Severity {
         self.severity.unwrap_or(Severity::Warn)
+    }
+}
+
+/// `ArchUnit`'s `Priority`: how soon a rule's violations are read. The `agent` reporter orders
+/// rules by it after their fix cost, `err` and `err-long` print the higher nearest the summary; it
+/// never changes a severity or the exit code
+/// ([ADR-0043](../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md)).
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, JsonSchema,
+)]
+#[serde(rename_all = "camelCase")]
+pub enum Priority {
+    /// First.
+    High,
+    /// What a rule without a priority has.
+    Medium,
+    /// Last.
+    Low,
+}
+
+impl Priority {
+    /// The value, as written.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::High => "high",
+            Self::Medium => "medium",
+            Self::Low => "low",
+        }
     }
 }
 
@@ -582,6 +620,17 @@ pub struct GraphFilter {
     /// ([ADR-0051](../../../docs/adr/0051-a-rule-redirects-the-imports-it-sees.md)).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub redirect: Vec<RedirectedImports>,
+    /// Package identifiers (`com.shop..`): only an edge whose two ends are in a package one of
+    /// them names remains. On direct rules only
+    /// ([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub packages: Option<Patterns>,
+    /// Dependencies between types that do not count, each `{ from, to }`, patterns over full
+    /// names: an edge is removed when every type dependency behind it is one of them. An entry
+    /// that matches no dependency makes the rule vacuous, as an `ignore` entry does. On direct
+    /// rules only.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ignore_types: Vec<IgnoredEdges>,
 }
 
 impl GraphFilter {
@@ -592,6 +641,14 @@ impl GraphFilter {
             && self.modules_not.is_none()
             && self.chains_through.is_none()
             && self.redirect.is_empty()
+            && self.packages.is_none()
+            && self.ignore_types.is_empty()
+    }
+
+    /// Whether a key is written that reads the types behind an edge, which only a direct rule
+    /// can ask.
+    pub fn reads_types(&self) -> bool {
+        self.packages.is_some() || !self.ignore_types.is_empty()
     }
 }
 
@@ -1034,12 +1091,15 @@ pub struct Ratchet {
     pub replaced_by: Option<String>,
 }
 
-/// `rules.layers[]`: one `forbidden` rule per lower-to-higher pair
-/// ([design § Shorthands](../../../docs/artifacts/design.md#shorthands)).
+/// `rules.layers[]`: one `forbidden` rule per lower-to-higher pair of a list of paths
+/// ([design § Shorthands](../../../docs/artifacts/design.md#shorthands)), or per pair of named
+/// layers that may not depend on each other
+/// ([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct LayersShorthand {
-    /// The rule name; each expanded rule is `<name>:<lower>-to-<higher>`.
+    /// The rule name. A list of paths expands to `<name>:<lower>-to-<higher>`, named layers to
+    /// `<name>:<layer>-accessed-by-<other>` and `<name>:<layer>-accesses-<other>`.
     pub name: String,
     /// Why the layering exists.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1050,9 +1110,30 @@ pub struct LayersShorthand {
     /// Severity of every expanded rule. Default `error`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub severity: Option<Severity>,
-    /// Path patterns from the highest layer to the lowest; a lower layer may not depend on a
-    /// higher one.
-    pub layers: Vec<String>,
+    /// Either path patterns from the highest layer to the lowest, where a lower layer may not
+    /// depend on a higher one; or named layers, each with what may access it and what it may
+    /// access.
+    pub layers: Vec<LayerEntry>,
+    /// The language or languages whose code is judged; copied to `from.language` or
+    /// `select.language` of every expanded rule. A layer given by package needs it in a repository
+    /// that also holds a language without packages, as a hand-written rule needs `from.language`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<OneOrMany<rb_model::Language>>,
+    /// Named layers only: which dependencies count. Default `layers`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub considering: Option<Considering>,
+    /// Named layers only: dependencies left out, each `{ from, to }`, patterns over the full
+    /// names of types, or over paths when every layer is given by `path`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ignore_dependency: Vec<IgnoredEdges>,
+    /// Named layers only: every type (every module, when the layers are given by `path`) must be
+    /// in a layer.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub complete: bool,
+    /// The packages, as package identifiers (`..config..`), or the paths that `complete` leaves
+    /// out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub complete_ignoring: Option<Patterns>,
     /// Opt out of liveness for every expanded rule.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub allow_empty: bool,
@@ -1060,6 +1141,150 @@ pub struct LayersShorthand {
     /// ([ADR-0038](../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md)).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub graph: Option<GraphFilter>,
+    /// How soon its violations are read: `high`, `medium` (the default) or `low`. It orders
+    /// output and never changes the exit code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub priority: Option<Priority>,
+    /// The release it arrived in ([`crate::version`]); informational.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub since: Option<String>,
+    /// The release it was deprecated in; it is still evaluated
+    /// ([ADR-0007](../../../docs/adr/0007-vacuous-rules-fail-by-default.md)).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub deprecated: Option<String>,
+    /// The rule, shorthand or ratchet that takes over; `config lint` checks it exists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replaced_by: Option<String>,
+}
+
+/// One entry of `layers`: a path pattern or a named layer. One list holds one form.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum LayerEntry {
+    /// A path pattern, its place in the list being its rank.
+    Path(String),
+    /// A named layer.
+    Named(Box<NamedLayer>),
+}
+
+/// A layer by name, as `ArchUnit`'s `layeredArchitecture()` defines one. It is given by exactly
+/// one of `package`, `packages` and `path`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct NamedLayer {
+    /// The name the other layers and the expanded rules use.
+    pub name: String,
+    /// Package identifiers: `com.shop.web..` is that package and every one below it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub package: Option<Patterns>,
+    /// Regular expressions over the package or namespace.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub packages: Option<Patterns>,
+    /// Regular expressions over the module's path.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<Patterns>,
+    /// The layer may be empty; otherwise a layer that selects nothing makes the run fail.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
+    /// Only these layers, and the layer itself, may depend on it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub may_only_be_accessed_by_layers: Option<Vec<String>>,
+    /// Nothing but the layer itself may depend on it.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub may_not_be_accessed_by_any_layer: bool,
+    /// It may depend on these layers and itself only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub may_only_access_layers: Option<Vec<String>>,
+    /// It may depend on nothing but itself.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub may_not_access_any_layer: bool,
+}
+
+/// Which dependencies a layering judges.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum Considering {
+    /// Every dependency, those from and to code in no layer and to libraries included.
+    All,
+    /// Those between two of the layers.
+    Layers,
+    /// Those whose two ends are in packages these package identifiers name.
+    Packages(Patterns),
+}
+
+/// What is in a ring of an onion.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(untagged)]
+pub enum Ring {
+    /// Package identifiers.
+    Package(RingPackages),
+    /// Regular expressions over the package or namespace.
+    Packages(Patterns),
+}
+
+/// `{ package: com.shop.domain.. }`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RingPackages {
+    /// Package identifiers: `com.shop.domain..` is that package and every one below it.
+    pub package: Patterns,
+}
+
+/// `rules.onion[]`: an onion architecture, as `ArchUnit`'s `onionArchitecture()` defines one.
+/// The domain models depend on nothing, the domain services on the models, the application
+/// services on both, and an adapter on all three but on no other adapter
+/// ([ADR-0087](../../../docs/adr/0087-layers-by-name-and-a-graph-narrowed-by-type.md)).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct OnionShorthand {
+    /// The rule name; the expanded rules are named as those of named `layers` are, with the
+    /// layers `domainModels`, `domainServices`, `applicationServices` and `adapter-<name>`.
+    pub name: String,
+    /// Why the layering exists.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub comment: Option<String>,
+    /// The fix shared by every expanded rule.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fix: Option<String>,
+    /// Severity of every expanded rule. Default `error`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub severity: Option<Severity>,
+    /// The domain models: regular expressions over the package or namespace, or
+    /// `{ package: … }` with package identifiers.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub domain_models: Option<Ring>,
+    /// The same for the domain services.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub domain_services: Option<Ring>,
+    /// The same for the application services.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub application_services: Option<Ring>,
+    /// The same for each adapter, by name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub adapters: BTreeMap<String, Ring>,
+    /// The language or languages whose code is judged, as for `layers`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<OneOrMany<rb_model::Language>>,
+    /// Every ring may be empty.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
+    /// Which dependencies count. Default `all`, as in `ArchUnit`: code in no ring may depend on
+    /// no ring.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub considering: Option<Considering>,
+    /// Dependencies left out, each `{ from, to }`, patterns over the full names of types.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ignore_dependency: Vec<IgnoredEdges>,
+    /// Every type must be in a ring.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub complete: bool,
+    /// The packages, as package identifiers, that `complete` leaves out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub complete_ignoring: Option<Patterns>,
+    /// How soon its violations are read: `high`, `medium` (the default) or `low`. It orders
+    /// output and never changes the exit code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub priority: Option<Priority>,
     /// The release it arrived in ([`crate::version`]); informational.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub since: Option<String>,
@@ -1098,6 +1323,10 @@ pub struct IndependenceShorthand {
     /// ([ADR-0038](../../../docs/adr/0038-a-rule-narrows-the-graph-it-sees.md)).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub graph: Option<GraphFilter>,
+    /// How soon its violations are read: `high`, `medium` (the default) or `low`. It orders
+    /// output and never changes the exit code.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub priority: Option<Priority>,
     /// The release it arrived in ([`crate::version`]); informational.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub since: Option<String>,

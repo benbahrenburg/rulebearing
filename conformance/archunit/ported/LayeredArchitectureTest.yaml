@@ -1,0 +1,884 @@
+{
+ "cases": [
+  {
+   "id": "layered_architecture_combines_multiple_ignores_0",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'One' ('com.tngtech.archunit.library.testclasses.some.pkg..') where layer 'One' may not be accessed by any layer",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "One",
+      "package": [
+       "com.tngtech.archunit.library.testclasses.some.pkg.."
+      ],
+      "mayNotBeAccessedByAnyLayer": true
+     }
+    ],
+    "considering": "all",
+    "ignoreDependency": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.first\\.any\\.pkg\\.FirstAnyPkgClass$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.some\\.pkg\\.sub\\.SomePkgSubclass$"
+     }
+    ]
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+      "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_combines_multiple_ignores_1",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'One' ('com.tngtech.archunit.library.testclasses.some.pkg..') where layer 'One' may not be accessed by any layer",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "One",
+      "package": [
+       "com.tngtech.archunit.library.testclasses.some.pkg.."
+      ],
+      "mayNotBeAccessedByAnyLayer": true
+     }
+    ],
+    "considering": "all",
+    "ignoreDependency": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.first\\.any\\.pkg\\.FirstAnyPkgClass$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.some\\.pkg\\.sub\\.SomePkgSubclass$"
+     },
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.second\\.three\\.any\\.SecondThreeAnyClass$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.some\\.pkg\\.SomePkgClass$"
+     }
+    ]
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_allows_individual_empty_optionalLayer_2",
+   "archunit": "Layered architecture considering all dependencies, consisting of optional layer 'can be absent' ('com.tngtech.archunit.library.testclasses.should.not.be.found..')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "can be absent",
+      "package": [
+       "com.tngtech.archunit.library.testclasses.should.not.be.found.."
+      ],
+      "optional": true
+     }
+    ],
+    "considering": "all"
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_ensure_all_classes_are_contained_in_architecture_ignoring_packages_3",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'One' ('..first..')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "One",
+      "package": [
+       "..first.."
+      ]
+     }
+    ],
+    "considering": "all",
+    "complete": true,
+    "completeIgnoring": [
+     "..second.."
+    ]
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [
+     "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third"
+    ],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_rejects_empty_layers_by_default_4",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'Some' ('com.tngtech.archunit.library.testclasses.should.not.be.found..') layer 'Other' ('com.tngtech.archunit.library.testclasses.also.not.found') layer 'Okay' ('..testclasses..') where layer 'Other' may only be accessed by layers ['Some']",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "Some",
+      "package": [
+       "com.tngtech.archunit.library.testclasses.should.not.be.found.."
+      ]
+     },
+     {
+      "name": "Other",
+      "package": [
+       "com.tngtech.archunit.library.testclasses.also.not.found"
+      ],
+      "mayOnlyBeAccessedByLayers": [
+       "Some"
+      ]
+     },
+     {
+      "name": "Okay",
+      "package": [
+       "..testclasses.."
+      ]
+     }
+    ],
+    "considering": "all"
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": [
+     "Other",
+     "Some"
+    ]
+   }
+  },
+  {
+   "id": "layered_architecture_supports_dependency_setting_considering_only_dependencies_in_layers_5",
+   "archunit": "Layered architecture considering only dependencies in layers, consisting of layer 'Origin' ('..library.testclasses.dependencysettings.origin..') layer 'Allowed' ('..library.testclasses.dependencysettings.allowed..') layer 'ForbiddenByMayOnlyAccess' ('..library.testclasses.dependencysettings.forbidden_forwards..') layer 'ForbiddenByMayOnlyBeAccessed' ('..library.testclasses.dependencysettings.forbidden_backwards..') where layer 'Origin' may only access layers ['Allowed'] where layer 'Origin' may not be accessed by any layer where layer 'ForbiddenByMayOnlyBeAccessed' may not be accessed by any layer where layer 'ForbiddenByMayOnlyBeAccessed' may not access any layer",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "Origin",
+      "package": [
+       "..library.testclasses.dependencysettings.origin.."
+      ],
+      "mayOnlyAccessLayers": [
+       "Allowed"
+      ],
+      "mayNotBeAccessedByAnyLayer": true
+     },
+     {
+      "name": "Allowed",
+      "package": [
+       "..library.testclasses.dependencysettings.allowed.."
+      ]
+     },
+     {
+      "name": "ForbiddenByMayOnlyAccess",
+      "package": [
+       "..library.testclasses.dependencysettings.forbidden_forwards.."
+      ]
+     },
+     {
+      "name": "ForbiddenByMayOnlyBeAccessed",
+      "package": [
+       "..library.testclasses.dependencysettings.forbidden_backwards.."
+      ],
+      "mayNotBeAccessedByAnyLayer": true,
+      "mayNotAccessAnyLayer": true
+     }
+    ],
+    "considering": "layers"
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_supports_dependency_setting_considering_only_dependencies_in_any_package_6",
+   "archunit": "Layered architecture considering only dependencies in any package ['..dependencysettings..', '..dependencysettings_outside..'], consisting of layer 'Origin' ('..library.testclasses.dependencysettings.origin..') layer 'Allowed' ('..library.testclasses.dependencysettings.allowed..') layer 'ForbiddenByMayOnlyAccess' ('..library.testclasses.dependencysettings.forbidden_forwards..') layer 'ForbiddenByMayOnlyBeAccessed' ('..library.testclasses.dependencysettings.forbidden_backwards..') where layer 'Origin' may only access layers ['Allowed'] where layer 'Origin' may not be accessed by any layer where layer 'ForbiddenByMayOnlyBeAccessed' may not be accessed by any layer where layer 'ForbiddenByMayOnlyBeAccessed' may not access any layer",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "Origin",
+      "package": [
+       "..library.testclasses.dependencysettings.origin.."
+      ],
+      "mayOnlyAccessLayers": [
+       "Allowed"
+      ],
+      "mayNotBeAccessedByAnyLayer": true
+     },
+     {
+      "name": "Allowed",
+      "package": [
+       "..library.testclasses.dependencysettings.allowed.."
+      ]
+     },
+     {
+      "name": "ForbiddenByMayOnlyAccess",
+      "package": [
+       "..library.testclasses.dependencysettings.forbidden_forwards.."
+      ]
+     },
+     {
+      "name": "ForbiddenByMayOnlyBeAccessed",
+      "package": [
+       "..library.testclasses.dependencysettings.forbidden_backwards.."
+      ],
+      "mayNotBeAccessedByAnyLayer": true,
+      "mayNotAccessAnyLayer": true
+     }
+    ],
+    "considering": {
+     "packages": [
+      "..dependencysettings..",
+      "..dependencysettings_outside.."
+     ]
+    }
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+      "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_can_ignore_may_only_access_layers_violations_7",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'Allowed' ('..library.testclasses.mayonlyaccesslayers.allowed..') layer 'Forbidden' ('..library.testclasses.mayonlyaccesslayers.forbidden..') layer 'Origin' ('..library.testclasses.mayonlyaccesslayers.origin..') where layer 'Origin' may only access layers ['Allowed'] where layer 'Forbidden' may not access any layer",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "Allowed",
+      "package": [
+       "..library.testclasses.mayonlyaccesslayers.allowed.."
+      ]
+     },
+     {
+      "name": "Forbidden",
+      "package": [
+       "..library.testclasses.mayonlyaccesslayers.forbidden.."
+      ],
+      "mayNotAccessAnyLayer": true
+     },
+     {
+      "name": "Origin",
+      "package": [
+       "..library.testclasses.mayonlyaccesslayers.origin.."
+      ],
+      "mayOnlyAccessLayers": [
+       "Allowed"
+      ]
+     }
+    ],
+    "considering": "all",
+    "ignoreDependency": [
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.mayonlyaccesslayers\\.origin\\.MayOnlyAccessLayersOriginClass$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.mayonlyaccesslayers\\.forbidden\\.MayOnlyAccessLayersForbiddenClass$"
+     },
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.mayonlyaccesslayers\\.origin\\.MayOnlyAccessLayersOriginClass$",
+      "to": "^java\\.lang\\.Object$"
+     },
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.mayonlyaccesslayers\\.forbidden\\.MayOnlyAccessLayersForbiddenClass$",
+      "to": "^java\\.lang\\.Object$"
+     },
+     {
+      "from": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.mayonlyaccesslayers\\.forbidden\\.MayOnlyAccessLayersForbiddenClass$",
+      "to": "^com\\.tngtech\\.archunit\\.library\\.testclasses\\.mayonlyaccesslayers\\.origin\\.MayOnlyAccessLayersOriginClass$"
+     }
+    ]
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_ensure_all_classes_are_contained_in_architecture_8",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'One' ('..first..')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "One",
+      "package": [
+       "..first.."
+      ]
+     }
+    ],
+    "considering": "all",
+    "complete": true
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [
+     "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second"
+    ],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_ensure_all_classes_are_contained_in_architecture_9",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'One' ('..first..') layer 'Two' ('..second..')",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "One",
+      "package": [
+       "..first.."
+      ]
+     },
+     {
+      "name": "Two",
+      "package": [
+       "..second.."
+      ]
+     }
+    ],
+    "considering": "all",
+    "complete": true
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_gathers_all_layer_violations_10",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'One' ('..library.testclasses.some.pkg..') layer 'Two' ('..library.testclasses.first.any.pkg..', '..library.testclasses.second.any.pkg..') optional layer 'Three' ('..library.testclasses..three..') where layer 'One' may not be accessed by any layer where layer 'Two' may only be accessed by layers ['One'] where layer 'Three' may only be accessed by layers ['One', 'Two']",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "One",
+      "package": [
+       "..library.testclasses.some.pkg.."
+      ],
+      "mayNotBeAccessedByAnyLayer": true
+     },
+     {
+      "name": "Two",
+      "package": [
+       "..library.testclasses.first.any.pkg..",
+       "..library.testclasses.second.any.pkg.."
+      ],
+      "mayOnlyBeAccessedByLayers": [
+       "One"
+      ]
+     },
+     {
+      "name": "Three",
+      "package": [
+       "..library.testclasses..three.."
+      ],
+      "optional": true,
+      "mayOnlyBeAccessedByLayers": [
+       "One",
+       "Two"
+      ]
+     }
+    ],
+    "considering": "all"
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+      "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+      "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+      "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+      "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_gathers_may_only_access_layers_violations_11",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'Allowed' ('..library.testclasses.mayonlyaccesslayers.allowed..') layer 'Forbidden' ('..library.testclasses.mayonlyaccesslayers.forbidden..') layer 'Origin' ('..library.testclasses.mayonlyaccesslayers.origin..') where layer 'Origin' may only access layers ['Allowed'] where layer 'Forbidden' may not access any layer",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "Allowed",
+      "package": [
+       "..library.testclasses.mayonlyaccesslayers.allowed.."
+      ]
+     },
+     {
+      "name": "Forbidden",
+      "package": [
+       "..library.testclasses.mayonlyaccesslayers.forbidden.."
+      ],
+      "mayNotAccessAnyLayer": true
+     },
+     {
+      "name": "Origin",
+      "package": [
+       "..library.testclasses.mayonlyaccesslayers.origin.."
+      ],
+      "mayOnlyAccessLayers": [
+       "Allowed"
+      ]
+     }
+    ],
+    "considering": "all"
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+      "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+      "java.lang.Object"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+      "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+      "java.lang.Object"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_allows_empty_layers_if_all_layers_are_optional_12",
+   "archunit": "Layered architecture considering all dependencies, consisting of (optional) layer 'Some' ('com.tngtech.archunit.library.testclasses.should.not.be.found..') layer 'Other' ('com.tngtech.archunit.library.testclasses.also.not.found') layer 'Okay' ('..testclasses..') where layer 'Other' may only be accessed by layers ['Some']",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.first.First",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.second.Second",
+    "com.tngtech.archunit.library.testclasses.coveringallclasses.third.Third",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+    "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassOnlyDependentOnOwnPackageAndObject",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.ClassWithCatch",
+    "com.tngtech.archunit.library.testclasses.first.any.pkg.FirstAnyPkgClass",
+    "com.tngtech.archunit.library.testclasses.first.three.any.FirstThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.allowed.MayOnlyAccessLayersAllowedClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.forbidden.MayOnlyAccessLayersForbiddenClass",
+    "com.tngtech.archunit.library.testclasses.mayonlyaccesslayers.origin.MayOnlyAccessLayersOriginClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.cli.CliAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.persistence.PersistenceAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.adapter.rest.RestAdapterLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.application.ApplicationLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.model.DomainModelLayerClass",
+    "com.tngtech.archunit.library.testclasses.onionarchitecture.domain.service.DomainServiceLayerClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.correct.customsuffix.ImplementationClassWithCorrectPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackage",
+    "com.tngtech.archunit.library.testclasses.packages.correct.defaultsuffix.ImplementationClassWithCorrectPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.notest.ImplementationClassWithoutTestClass",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwo",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.onedirmatching.dir.ImplementationClassWithOneTestPackageMatchingOutOfTwoTest",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.correct.twoimplementationsonetestdir1.SimpleNameThatOccursInSeveralPackagesTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir1.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.nodirmatching.wrongdir2.ImplementationClassWithMultipleTestsNotMatchingImplementationClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.twoimplementationsonetestdir2.SimpleNameThatOccursInSeveralPackages",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.ImplementationClassWithWrongTestClassPackageCustomSuffix",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.customsuffix.subdir.ImplementationClassWithWrongTestClassPackageCustomSuffixTestingScenario",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.ImplementationClassWithWrongTestClassPackage",
+    "com.tngtech.archunit.library.testclasses.packages.incorrect.wrongsubdir.defaultsuffix.subdir.ImplementationClassWithWrongTestClassPackageTest",
+    "com.tngtech.archunit.library.testclasses.second.any.pkg.SecondAnyClass",
+    "com.tngtech.archunit.library.testclasses.second.three.any.SecondThreeAnyClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgClass",
+    "com.tngtech.archunit.library.testclasses.some.pkg.SomePkgException",
+    "com.tngtech.archunit.library.testclasses.some.pkg.sub.SomePkgSubclass",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlDate",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTime",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaSqlTimestamp",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilCalender",
+    "com.tngtech.archunit.library.testclasses.timeapi.incorrect.UsesJavaUtilDate"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "Some",
+      "package": [
+       "com.tngtech.archunit.library.testclasses.should.not.be.found.."
+      ],
+      "optional": true
+     },
+     {
+      "name": "Other",
+      "package": [
+       "com.tngtech.archunit.library.testclasses.also.not.found"
+      ],
+      "optional": true,
+      "mayOnlyBeAccessedByLayers": [
+       "Some"
+      ]
+     },
+     {
+      "name": "Okay",
+      "package": [
+       "..testclasses.."
+      ],
+      "optional": true
+     }
+    ],
+    "considering": "all"
+   },
+   "expect": {
+    "dependencies": [],
+    "outside": [],
+    "empty": []
+   }
+  },
+  {
+   "id": "layered_architecture_supports_dependency_setting_considering_all_dependencies_13",
+   "archunit": "Layered architecture considering all dependencies, consisting of layer 'Origin' ('..library.testclasses.dependencysettings.origin..') layer 'Allowed' ('..library.testclasses.dependencysettings.allowed..') layer 'ForbiddenByMayOnlyAccess' ('..library.testclasses.dependencysettings.forbidden_forwards..') layer 'ForbiddenByMayOnlyBeAccessed' ('..library.testclasses.dependencysettings.forbidden_backwards..') where layer 'Origin' may only access layers ['Allowed'] where layer 'Origin' may not be accessed by any layer where layer 'ForbiddenByMayOnlyBeAccessed' may not be accessed by any layer where layer 'ForbiddenByMayOnlyBeAccessed' may not access any layer",
+   "architecture": [
+    "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.allowed.Allowed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+    "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+   ],
+   "family": "layers",
+   "rule": {
+    "layers": [
+     {
+      "name": "Origin",
+      "package": [
+       "..library.testclasses.dependencysettings.origin.."
+      ],
+      "mayOnlyAccessLayers": [
+       "Allowed"
+      ],
+      "mayNotBeAccessedByAnyLayer": true
+     },
+     {
+      "name": "Allowed",
+      "package": [
+       "..library.testclasses.dependencysettings.allowed.."
+      ]
+     },
+     {
+      "name": "ForbiddenByMayOnlyAccess",
+      "package": [
+       "..library.testclasses.dependencysettings.forbidden_forwards.."
+      ]
+     },
+     {
+      "name": "ForbiddenByMayOnlyBeAccessed",
+      "package": [
+       "..library.testclasses.dependencysettings.forbidden_backwards.."
+      ],
+      "mayNotBeAccessedByAnyLayer": true,
+      "mayNotAccessAnyLayer": true
+     }
+    ],
+    "considering": "all"
+   },
+   "expect": {
+    "dependencies": [
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.DependencySettingsOutsideOfLayersAccessingLayers",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed",
+      "java.lang.Object"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_backwards.DependencySettingsForbiddenByMayOnlyBeAccessed"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+      "com.tngtech.archunit.library.testclasses.dependencysettings.forbidden_forwards.DependencySettingsForbiddenByMayOnlyAccess"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+      "com.tngtech.archunit.library.testclasses.dependencysettings_outside.DependencySettingsOutsideOfLayersBeingAccessedByLayers"
+     ],
+     [
+      "com.tngtech.archunit.library.testclasses.dependencysettings.origin.DependencySettingsOriginClass",
+      "java.lang.Object"
+     ]
+    ],
+    "outside": [],
+    "empty": []
+   }
+  }
+ ]
+}

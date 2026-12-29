@@ -1,0 +1,2317 @@
+{
+  "modules": [
+    {
+      "source": "System.Collections",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Modules/Money.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "System.Runtime",
+      "dependencies": [],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Modules/Label.cs",
+        "src/Shop.Modules/Money.cs",
+        "src/Shop.Modules/PlaceOrder.cs",
+        "src/Shop.Modules/Refund.cs",
+        "src/Shop.Modules/Tariff.cs"
+      ],
+      "followable": false,
+      "coreModule": true,
+      "couldNotResolve": false,
+      "dependencyTypes": [
+        "framework"
+      ],
+      "orphan": false,
+      "language": "dotnet"
+    },
+    {
+      "source": "src/Shop.Modules/Label.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Decimal",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 31,
+          "dependencyKind": "body",
+          "member": "System.Decimal..ctor"
+        },
+        {
+          "module": "Shop.SharedKernel.Money",
+          "resolved": "src/Shop.Modules/Money.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 31,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "Shop.SharedKernel.Money",
+          "resolved": "src/Shop.Modules/Money.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 31,
+          "dependencyKind": "body",
+          "member": "Shop.SharedKernel.Money..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Modules/bin/Release/net10.0/Shop.Modules.dll",
+      "namespaces": [
+        "Shop.Shipping"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Modules/Money.cs",
+      "dependencies": [
+        {
+          "module": "System.Collections.Generic.EqualityComparer`1",
+          "resolved": "System.Collections",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Collections.Generic.EqualityComparer`1.Equals"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 3,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.IEquatable`1",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 3,
+          "dependencyKind": "implements"
+        },
+        {
+          "module": "System.Boolean",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 3,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Decimal",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 3,
+          "column": 22,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        },
+        {
+          "module": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 3,
+          "dependencyKind": "attribute"
+        },
+        {
+          "module": "System.Decimal",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "generic-argument"
+        }
+      ],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Modules/Label.cs",
+        "src/Shop.Modules/PlaceOrder.cs",
+        "src/Shop.Modules/Tariff.cs"
+      ],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Modules/bin/Release/net10.0/Shop.Modules.dll",
+      "namespaces": [
+        "Shop.SharedKernel"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Modules/PlaceOrder.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 8,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        },
+        {
+          "module": "Shop.SharedKernel.Money",
+          "resolved": "src/Shop.Modules/Money.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "signature-only"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 8,
+          "column": 29,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "Shop.Billing.Tariff",
+          "resolved": "src/Shop.Modules/Tariff.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 8,
+          "column": 29,
+          "dependencyKind": "body",
+          "member": "Shop.Billing.Tariff..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Modules/Refund.cs"
+      ],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Modules/bin/Release/net10.0/Shop.Modules.dll",
+      "namespaces": [
+        "Shop.Orders"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Modules/Refund.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Void",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 37,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "dependencyKind": "body",
+          "member": "System.Object..ctor"
+        },
+        {
+          "module": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 32,
+          "dependencyKind": "attribute"
+        },
+        {
+          "module": "Shop.Orders.PlaceOrder",
+          "resolved": "src/Shop.Modules/PlaceOrder.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local",
+            "signature-only"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "signature"
+        }
+      ],
+      "valid": true,
+      "dependents": [],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Modules/bin/Release/net10.0/Shop.Modules.dll",
+      "namespaces": [
+        "Shop.Billing"
+      ],
+      "attribution": "pdb"
+    },
+    {
+      "source": "src/Shop.Modules/Tariff.cs",
+      "dependencies": [
+        {
+          "module": "System.Object",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "dependencyKind": "inherits"
+        },
+        {
+          "module": "System.Decimal",
+          "resolved": "System.Runtime",
+          "coreModule": true,
+          "dependencyTypes": [
+            "framework"
+          ],
+          "followable": false,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 32,
+          "dependencyKind": "body",
+          "member": "System.Decimal..ctor"
+        },
+        {
+          "module": "Shop.SharedKernel.Money",
+          "resolved": "src/Shop.Modules/Money.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 32,
+          "dependencyKind": "signature"
+        },
+        {
+          "module": "Shop.SharedKernel.Money",
+          "resolved": "src/Shop.Modules/Money.cs",
+          "coreModule": false,
+          "dependencyTypes": [
+            "local"
+          ],
+          "followable": true,
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "couldNotResolve": false,
+          "circular": false,
+          "moduleSystem": "clr",
+          "valid": true,
+          "line": 7,
+          "column": 32,
+          "dependencyKind": "body",
+          "member": "Shop.SharedKernel.Money..ctor"
+        }
+      ],
+      "valid": true,
+      "dependents": [
+        "src/Shop.Modules/PlaceOrder.cs"
+      ],
+      "followable": true,
+      "orphan": false,
+      "language": "dotnet",
+      "project": "src/Shop.Modules/bin/Release/net10.0/Shop.Modules.dll",
+      "namespaces": [
+        "Shop.Billing"
+      ],
+      "attribution": "pdb"
+    }
+  ],
+  "summary": {
+    "violations": [],
+    "error": 0,
+    "warn": 0,
+    "info": 0,
+    "ignore": 0,
+    "totalCruised": 7,
+    "totalDependenciesCruised": 24,
+    "optionsUsed": {}
+  },
+  "code": {
+    "types": [
+      {
+        "fullName": "Shop.Billing.Refund",
+        "name": "Refund",
+        "namespace": "Shop.Billing",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Modules",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Billing.Refund, Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Billing.Refund",
+            "kind": "body",
+            "member": "<Order>k__BackingField",
+            "line": 7
+          },
+          {
+            "target": "Shop.Orders.PlaceOrder",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 7
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 7
+          },
+          {
+            "target": "System.Void",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Billing.Tariff",
+        "name": "Tariff",
+        "namespace": "Shop.Billing",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Tariff.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Modules",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Billing.Tariff, Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Orders.PlaceOrder",
+        "name": "PlaceOrder",
+        "namespace": "Shop.Orders",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/PlaceOrder.cs",
+        "line": 8,
+        "attribution": "pdb",
+        "assembly": "Shop.Modules",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Orders.PlaceOrder, Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.Billing.Tariff",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 8
+          },
+          {
+            "target": "Shop.Billing.Tariff",
+            "kind": "body",
+            "member": "Standard",
+            "line": 8
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 8
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.SharedKernel.Money",
+        "name": "Money",
+        "namespace": "Shop.SharedKernel",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "attribution": "pdb",
+        "assembly": "Shop.Modules",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": true,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "interfaces": [
+          "System.IEquatable`1"
+        ],
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.SharedKernel.Money, Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "form": "type-check"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField",
+            "line": 3
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "Equals"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "PrintMembers"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "get_Amount"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "get_EqualityContract"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "op_Equality"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "generic-argument",
+            "line": 3
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 3
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "typeof"
+          },
+          {
+            "target": "System.Boolean",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Collections.Generic.EqualityComparer`1",
+            "kind": "body",
+            "member": "Equals"
+          },
+          {
+            "target": "System.Collections.Generic.EqualityComparer`1",
+            "kind": "body",
+            "member": "GetHashCode"
+          },
+          {
+            "target": "System.Collections.Generic.EqualityComparer`1",
+            "kind": "body",
+            "member": "get_Default"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "form": "body-type"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "generic-argument"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 3
+          },
+          {
+            "target": "System.IEquatable`1",
+            "kind": "implements",
+            "line": 3
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 3
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": "ToString"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 3
+          },
+          {
+            "target": "System.Object",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 3
+          },
+          {
+            "target": "System.Runtime.CompilerServices.RuntimeHelpers",
+            "kind": "body",
+            "member": "EnsureSufficientExecutionStack"
+          },
+          {
+            "target": "System.String",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "body",
+            "form": "body-type"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "body",
+            "member": "Append"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Type",
+            "kind": "body",
+            "member": "GetTypeFromHandle"
+          },
+          {
+            "target": "System.Type",
+            "kind": "body",
+            "member": "op_Equality"
+          },
+          {
+            "target": "System.Type",
+            "kind": "generic-argument"
+          },
+          {
+            "target": "System.Type",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Type",
+            "kind": "signature",
+            "line": 3
+          },
+          {
+            "target": "System.Void",
+            "kind": "signature",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "fullName": "Shop.Shipping.Label",
+        "name": "Label",
+        "namespace": "Shop.Shipping",
+        "kind": "class",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Label.cs",
+        "line": 7,
+        "attribution": "pdb",
+        "assembly": "Shop.Modules",
+        "visibility": "public",
+        "sealed": true,
+        "abstract": false,
+        "static": false,
+        "record": false,
+        "nested": false,
+        "generic": false,
+        "baseType": "System.Object",
+        "baseTypes": [
+          "System.Object"
+        ],
+        "valueType": false,
+        "assemblyQualifiedName": "Shop.Shipping.Label, Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "assemblyFullName": "Shop.Modules, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Object",
+            "kind": "inherits",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "fullName": "System.Boolean",
+        "name": "Boolean",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Collections.Generic.EqualityComparer`1",
+        "name": "EqualityComparer`1",
+        "namespace": "System.Collections.Generic",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Decimal",
+        "name": "Decimal",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.IEquatable`1",
+        "name": "IEquatable`1",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Int32",
+        "name": "Int32",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Object",
+        "name": "Object",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "name": "CompilerGeneratedAttribute",
+        "namespace": "System.Runtime.CompilerServices",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Runtime.CompilerServices.RuntimeHelpers",
+        "name": "RuntimeHelpers",
+        "namespace": "System.Runtime.CompilerServices",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.String",
+        "name": "String",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Text.StringBuilder",
+        "name": "StringBuilder",
+        "namespace": "System.Text",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Type",
+        "name": "Type",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      },
+      {
+        "fullName": "System.Void",
+        "name": "Void",
+        "namespace": "System",
+        "kind": "unavailable",
+        "language": "dotnet",
+        "referenced": true
+      }
+    ],
+    "members": [
+      {
+        "declaringType": "Shop.Billing.Refund",
+        "name": "Order",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs",
+        "line": 7,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "readonly": false,
+        "returnType": "Shop.Orders.PlaceOrder",
+        "fullName": "Shop.Orders.PlaceOrder Shop.Billing.Refund::Order()",
+        "getter": {
+          "visibility": "public"
+        },
+        "initSetter": {
+          "visibility": "public"
+        },
+        "dependencies": [
+          {
+            "target": "Shop.Orders.PlaceOrder",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Billing.Refund",
+        "name": "get_Order()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs",
+        "line": 7,
+        "column": 32,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "Shop.Orders.PlaceOrder",
+        "fullName": "Shop.Orders.PlaceOrder Shop.Billing.Refund::get_Order()",
+        "dependencies": [
+          {
+            "target": "Shop.Billing.Refund",
+            "kind": "body",
+            "member": "<Order>k__BackingField",
+            "line": 7
+          },
+          {
+            "target": "Shop.Orders.PlaceOrder",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Billing.Refund",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Billing.Refund::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Billing.Refund",
+        "name": "set_Order(Shop.Orders.PlaceOrder)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs",
+        "line": 7,
+        "column": 37,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit)",
+        "parameterTypes": [
+          "Shop.Orders.PlaceOrder"
+        ],
+        "fullName": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) Shop.Billing.Refund::set_Order(Shop.Orders.PlaceOrder)",
+        "dependencies": [
+          {
+            "target": "Shop.Billing.Refund",
+            "kind": "body",
+            "member": "<Order>k__BackingField",
+            "line": 7
+          },
+          {
+            "target": "Shop.Orders.PlaceOrder",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 7
+          },
+          {
+            "target": "System.Void",
+            "kind": "signature",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Billing.Tariff",
+        "name": "Standard()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Tariff.cs",
+        "line": 7,
+        "column": 32,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "Shop.SharedKernel.Money",
+        "fullName": "Shop.SharedKernel.Money Shop.Billing.Tariff::Standard()",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Billing.Tariff",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Tariff.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Billing.Tariff::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Orders.PlaceOrder",
+        "name": "Price()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/PlaceOrder.cs",
+        "line": 8,
+        "column": 29,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "Shop.SharedKernel.Money",
+        "fullName": "Shop.SharedKernel.Money Shop.Orders.PlaceOrder::Price()",
+        "dependencies": [
+          {
+            "target": "Shop.Billing.Tariff",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 8
+          },
+          {
+            "target": "Shop.Billing.Tariff",
+            "kind": "body",
+            "member": "Standard",
+            "line": 8
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 8
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Orders.PlaceOrder",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/PlaceOrder.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Orders.PlaceOrder::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "Equals(Shop.SharedKernel.Money)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Boolean",
+        "parameterTypes": [
+          "Shop.SharedKernel.Money"
+        ],
+        "fullName": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "get_EqualityContract"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Boolean",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Collections.Generic.EqualityComparer`1",
+            "kind": "body",
+            "member": "Equals"
+          },
+          {
+            "target": "System.Collections.Generic.EqualityComparer`1",
+            "kind": "body",
+            "member": "get_Default"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "generic-argument"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          },
+          {
+            "target": "System.Type",
+            "kind": "body",
+            "member": "op_Equality"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "Equals(System.Object)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": true,
+        "abstract": false,
+        "returnType": "System.Boolean",
+        "parameterTypes": [
+          "System.Object"
+        ],
+        "fullName": "System.Boolean Shop.SharedKernel.Money::Equals(System.Object)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "form": "type-check"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "Equals"
+          },
+          {
+            "target": "System.Boolean",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Object",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "PrintMembers(System.Text.StringBuilder)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "private",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Boolean",
+        "parameterTypes": [
+          "System.Text.StringBuilder"
+        ],
+        "fullName": "System.Boolean Shop.SharedKernel.Money::PrintMembers(System.Text.StringBuilder)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "get_Amount"
+          },
+          {
+            "target": "System.Boolean",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "form": "body-type"
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": "ToString"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.RuntimeHelpers",
+            "kind": "body",
+            "member": "EnsureSufficientExecutionStack"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "body",
+            "member": "Append"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "signature"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "op_Equality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "public",
+        "static": true,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Boolean",
+        "parameterTypes": [
+          "Shop.SharedKernel.Money",
+          "Shop.SharedKernel.Money"
+        ],
+        "fullName": "System.Boolean Shop.SharedKernel.Money::op_Equality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "Equals"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Boolean",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "op_Inequality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "public",
+        "static": true,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Boolean",
+        "parameterTypes": [
+          "Shop.SharedKernel.Money",
+          "Shop.SharedKernel.Money"
+        ],
+        "fullName": "System.Boolean Shop.SharedKernel.Money::op_Inequality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "op_Equality"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Boolean",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "Amount",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "readonly": false,
+        "returnType": "System.Decimal",
+        "fullName": "System.Decimal Shop.SharedKernel.Money::Amount()",
+        "getter": {
+          "visibility": "public"
+        },
+        "initSetter": {
+          "visibility": "public"
+        },
+        "dependencies": [
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "get_Amount()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 28,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Decimal",
+        "fullName": "System.Decimal Shop.SharedKernel.Money::get_Amount()",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField",
+            "line": 3
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 3
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "GetHashCode()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": true,
+        "abstract": false,
+        "returnType": "System.Int32",
+        "fullName": "System.Int32 Shop.SharedKernel.Money::GetHashCode()",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField"
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "get_EqualityContract"
+          },
+          {
+            "target": "System.Collections.Generic.EqualityComparer`1",
+            "kind": "body",
+            "member": "GetHashCode"
+          },
+          {
+            "target": "System.Collections.Generic.EqualityComparer`1",
+            "kind": "body",
+            "member": "get_Default"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "generic-argument"
+          },
+          {
+            "target": "System.Int32",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          },
+          {
+            "target": "System.Type",
+            "kind": "generic-argument"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "ToString()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": true,
+        "abstract": false,
+        "returnType": "System.String",
+        "fullName": "System.String Shop.SharedKernel.Money::ToString()",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "PrintMembers"
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": "ToString"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          },
+          {
+            "target": "System.String",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "body",
+            "form": "body-type"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "body",
+            "member": ".ctor"
+          },
+          {
+            "target": "System.Text.StringBuilder",
+            "kind": "body",
+            "member": "Append"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "EqualityContract",
+        "kind": "property",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "visibility": "private",
+        "static": false,
+        "virtual": false,
+        "readonly": true,
+        "returnType": "System.Type",
+        "fullName": "System.Type Shop.SharedKernel.Money::EqualityContract()",
+        "getter": {
+          "visibility": "private"
+        },
+        "dependencies": [
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 3
+          },
+          {
+            "target": "System.Type",
+            "kind": "signature",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "get_EqualityContract()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "private",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Type",
+        "fullName": "System.Type Shop.SharedKernel.Money::get_EqualityContract()",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "typeof"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          },
+          {
+            "target": "System.Type",
+            "kind": "body",
+            "member": "GetTypeFromHandle"
+          },
+          {
+            "target": "System.Type",
+            "kind": "signature"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": ".ctor(Shop.SharedKernel.Money)",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 22,
+        "visibility": "private",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "Shop.SharedKernel.Money"
+        ],
+        "fullName": "System.Void Shop.SharedKernel.Money::.ctor(Shop.SharedKernel.Money)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField",
+            "line": 3
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 3
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 3
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": ".ctor(System.Decimal)",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 22,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "System.Decimal"
+        ],
+        "fullName": "System.Void Shop.SharedKernel.Money::.ctor(System.Decimal)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField",
+            "line": 3
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 3
+          },
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "Deconstruct(System.Decimal&)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "parameterTypes": [
+          "System.Decimal&"
+        ],
+        "fullName": "System.Void Shop.SharedKernel.Money::Deconstruct(System.Decimal&)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "get_Amount"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "form": "body-type"
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature"
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute"
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.SharedKernel.Money",
+        "name": "set_Amount(System.Decimal)",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 28,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit)",
+        "parameterTypes": [
+          "System.Decimal"
+        ],
+        "fullName": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) Shop.SharedKernel.Money::set_Amount(System.Decimal)",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": "<Amount>k__BackingField",
+            "line": 3
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "signature",
+            "line": 3
+          },
+          {
+            "target": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+            "kind": "attribute",
+            "line": 3
+          },
+          {
+            "target": "System.Void",
+            "kind": "signature",
+            "line": 3
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Shipping.Label",
+        "name": "Postage()",
+        "kind": "method",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Label.cs",
+        "line": 7,
+        "column": 31,
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "Shop.SharedKernel.Money",
+        "fullName": "Shop.SharedKernel.Money Shop.Shipping.Label::Postage()",
+        "dependencies": [
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          },
+          {
+            "target": "Shop.SharedKernel.Money",
+            "kind": "signature",
+            "line": 7
+          },
+          {
+            "target": "System.Decimal",
+            "kind": "body",
+            "member": ".ctor",
+            "line": 7
+          }
+        ]
+      },
+      {
+        "declaringType": "Shop.Shipping.Label",
+        "name": ".ctor()",
+        "kind": "constructor",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Label.cs",
+        "visibility": "public",
+        "static": false,
+        "virtual": false,
+        "abstract": false,
+        "returnType": "System.Void",
+        "fullName": "System.Void Shop.Shipping.Label::.ctor()",
+        "dependencies": [
+          {
+            "target": "System.Object",
+            "kind": "body",
+            "member": ".ctor"
+          }
+        ]
+      }
+    ],
+    "attributes": [
+      {
+        "target": "Shop.Orders.PlaceOrder Shop.Billing.Refund::get_Order()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs",
+        "line": 7,
+        "column": 32
+      },
+      {
+        "target": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Boolean Shop.SharedKernel.Money::Equals(System.Object)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Boolean Shop.SharedKernel.Money::PrintMembers(System.Text.StringBuilder)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Boolean Shop.SharedKernel.Money::op_Equality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Boolean Shop.SharedKernel.Money::op_Inequality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Decimal Shop.SharedKernel.Money::get_Amount()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 28
+      },
+      {
+        "target": "System.Int32 Shop.SharedKernel.Money::GetHashCode()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.String Shop.SharedKernel.Money::ToString()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Type Shop.SharedKernel.Money::EqualityContract()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3
+      },
+      {
+        "target": "System.Type Shop.SharedKernel.Money::get_EqualityContract()",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Void Shop.SharedKernel.Money::.ctor(Shop.SharedKernel.Money)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 22
+      },
+      {
+        "target": "System.Void Shop.SharedKernel.Money::Deconstruct(System.Decimal&)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "target": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) Shop.Billing.Refund::set_Order(Shop.Orders.PlaceOrder)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs",
+        "line": 7,
+        "column": 37
+      },
+      {
+        "target": "System.Void modreq(System.Runtime.CompilerServices.IsExternalInit) Shop.SharedKernel.Money::set_Amount(System.Decimal)",
+        "attributeType": "System.Runtime.CompilerServices.CompilerGeneratedAttribute",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 28
+      }
+    ],
+    "calls": [
+      {
+        "from": "Shop.SharedKernel.Money Shop.Billing.Tariff::Standard()",
+        "to": "System.Void Shop.SharedKernel.Money::.ctor(System.Decimal)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Tariff.cs",
+        "line": 7,
+        "column": 32
+      },
+      {
+        "from": "Shop.SharedKernel.Money Shop.Billing.Tariff::Standard()",
+        "to": "System.Void System.Decimal::.ctor(System.Int32)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Tariff.cs",
+        "line": 7,
+        "column": 32
+      },
+      {
+        "from": "Shop.SharedKernel.Money Shop.Orders.PlaceOrder::Price()",
+        "to": "Shop.SharedKernel.Money Shop.Billing.Tariff::Standard()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/PlaceOrder.cs",
+        "line": 8,
+        "column": 29
+      },
+      {
+        "from": "Shop.SharedKernel.Money Shop.Orders.PlaceOrder::Price()",
+        "to": "System.Void Shop.Billing.Tariff::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/PlaceOrder.cs",
+        "line": 8,
+        "column": 29
+      },
+      {
+        "from": "Shop.SharedKernel.Money Shop.Shipping.Label::Postage()",
+        "to": "System.Void Shop.SharedKernel.Money::.ctor(System.Decimal)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Label.cs",
+        "line": 7,
+        "column": 31
+      },
+      {
+        "from": "Shop.SharedKernel.Money Shop.Shipping.Label::Postage()",
+        "to": "System.Void System.Decimal::.ctor(System.Int32)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Label.cs",
+        "line": 7,
+        "column": 31
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "to": "System.Boolean System.Collections.Generic.EqualityComparer`1<System.Decimal>::Equals(!0,!0)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "to": "System.Boolean System.Type::op_Equality(System.Type,System.Type)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "to": "System.Collections.Generic.EqualityComparer`1<!0> System.Collections.Generic.EqualityComparer`1<System.Decimal>::get_Default()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "to": "System.Type Shop.SharedKernel.Money::get_EqualityContract()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::Equals(System.Object)",
+        "to": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::PrintMembers(System.Text.StringBuilder)",
+        "to": "System.Decimal Shop.SharedKernel.Money::get_Amount()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::PrintMembers(System.Text.StringBuilder)",
+        "to": "System.String System.Object::ToString()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::PrintMembers(System.Text.StringBuilder)",
+        "to": "System.Text.StringBuilder System.Text.StringBuilder::Append(System.String)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::PrintMembers(System.Text.StringBuilder)",
+        "to": "System.Void System.Runtime.CompilerServices.RuntimeHelpers::EnsureSufficientExecutionStack()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::op_Equality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "to": "System.Boolean Shop.SharedKernel.Money::Equals(Shop.SharedKernel.Money)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Boolean Shop.SharedKernel.Money::op_Inequality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "to": "System.Boolean Shop.SharedKernel.Money::op_Equality(Shop.SharedKernel.Money,Shop.SharedKernel.Money)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Int32 Shop.SharedKernel.Money::GetHashCode()",
+        "to": "System.Collections.Generic.EqualityComparer`1<!0> System.Collections.Generic.EqualityComparer`1<System.Decimal>::get_Default()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Int32 Shop.SharedKernel.Money::GetHashCode()",
+        "to": "System.Collections.Generic.EqualityComparer`1<!0> System.Collections.Generic.EqualityComparer`1<System.Type>::get_Default()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Int32 Shop.SharedKernel.Money::GetHashCode()",
+        "to": "System.Int32 System.Collections.Generic.EqualityComparer`1<System.Decimal>::GetHashCode(!0)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Int32 Shop.SharedKernel.Money::GetHashCode()",
+        "to": "System.Int32 System.Collections.Generic.EqualityComparer`1<System.Type>::GetHashCode(!0)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Int32 Shop.SharedKernel.Money::GetHashCode()",
+        "to": "System.Type Shop.SharedKernel.Money::get_EqualityContract()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.String Shop.SharedKernel.Money::ToString()",
+        "to": "System.Boolean Shop.SharedKernel.Money::PrintMembers(System.Text.StringBuilder)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.String Shop.SharedKernel.Money::ToString()",
+        "to": "System.String System.Object::ToString()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.String Shop.SharedKernel.Money::ToString()",
+        "to": "System.Text.StringBuilder System.Text.StringBuilder::Append(System.Char)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.String Shop.SharedKernel.Money::ToString()",
+        "to": "System.Text.StringBuilder System.Text.StringBuilder::Append(System.String)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.String Shop.SharedKernel.Money::ToString()",
+        "to": "System.Void System.Text.StringBuilder::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Type Shop.SharedKernel.Money::get_EqualityContract()",
+        "to": "System.Type System.Type::GetTypeFromHandle(System.RuntimeTypeHandle)",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Void Shop.Billing.Refund::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Refund.cs"
+      },
+      {
+        "from": "System.Void Shop.Billing.Tariff::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Tariff.cs"
+      },
+      {
+        "from": "System.Void Shop.Orders.PlaceOrder::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/PlaceOrder.cs"
+      },
+      {
+        "from": "System.Void Shop.SharedKernel.Money::.ctor(Shop.SharedKernel.Money)",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 22
+      },
+      {
+        "from": "System.Void Shop.SharedKernel.Money::.ctor(System.Decimal)",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs",
+        "line": 3,
+        "column": 22
+      },
+      {
+        "from": "System.Void Shop.SharedKernel.Money::Deconstruct(System.Decimal&)",
+        "to": "System.Decimal Shop.SharedKernel.Money::get_Amount()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Money.cs"
+      },
+      {
+        "from": "System.Void Shop.Shipping.Label::.ctor()",
+        "to": "System.Void System.Object::.ctor()",
+        "language": "dotnet",
+        "file": "src/Shop.Modules/Label.cs"
+      }
+    ]
+  }
+}

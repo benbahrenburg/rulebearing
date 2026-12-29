@@ -1,0 +1,16 @@
+{
+  "repo": "thombergs/buckpal",
+  "sha": "dc819c66640be4f42100a622b9e97b1e82ad75a7",
+  "discovery": "gradle",
+  "projects": 1,
+  "jdkVersion": "17",
+  "classFiles": 51,
+  "jars": 85,
+  "files": 46,
+  "attribution": {
+    "pdb": 0,
+    "inferred": 0,
+    "none": 0,
+    "sourcefile": 51
+  }
+}

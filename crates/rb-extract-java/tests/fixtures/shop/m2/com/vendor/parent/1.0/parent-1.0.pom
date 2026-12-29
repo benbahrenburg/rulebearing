@@ -1,0 +1,6 @@
+<project>
+  <groupId>com.vendor</groupId>
+  <artifactId>parent</artifactId>
+  <version>1.0</version>
+  <licenses><license><name>Apache-2.0</name></license></licenses>
+</project>

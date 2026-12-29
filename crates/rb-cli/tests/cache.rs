@@ -912,6 +912,59 @@ fn an_assembly_change_reads_the_dotnet_graph_again() -> Result {
 }
 
 #[test]
+fn a_rebuilt_class_reads_the_java_graph_again() -> Result {
+    let dir = tree("java", &[])?;
+    copy(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("../rb-extract-java/tests/fixtures/shop"),
+        &dir,
+    )?;
+    write(
+        &dir,
+        "rulebearing.yaml",
+        "languages:\n  java:\n    mavenRepository: m2\n    gradleCache: none\nforbidden: []\n",
+    )?;
+    let first = cruise(&dir, &[], "json", &["--cache"])?;
+    assert_eq!(served(&first), "in full: no entry");
+    assert_eq!(
+        served(&cruise(&dir, &[], "json", &["--cache"])?),
+        "from the cache"
+    );
+    // A rebuild that writes another class: the bytes of a sibling stand in for the compiler's.
+    let classes = dir.join("core/out/classes/com/shop/core");
+    std::fs::copy(
+        classes.join("Payment$Cash.class"),
+        classes.join("Payment$Card.class"),
+    )?;
+    let rebuilt = cruise(&dir, &[], "json", &["--cache"])?;
+    assert_eq!(
+        served(&rebuilt),
+        "incremental: 0 TypeScript and 0 Python files read again, .NET reused, Java read again"
+    );
+    same_as_cold(
+        &rebuilt,
+        &cold(&dir, &[], "json", &["--cache"], ".graph/cache")?,
+    )?;
+    // A jar is part of what the entry is keyed by: another version of one is another entry.
+    let jar = dir.join("m2/com/vendor/kit/1.0/kit-1.0.jar");
+    std::fs::remove_file(&jar)?;
+    let without = cruise(&dir, &[], "json", &["--cache"])?;
+    assert!(
+        served(&without).starts_with("in full"),
+        "{}",
+        served(&without)
+    );
+    // A new class is an addition the walk would find.
+    std::fs::copy(
+        classes.join("Payment$Cash.class"),
+        classes.join("Payment$Later.class"),
+    )?;
+    let added = cruise(&dir, &[], "json", &["--cache"])?;
+    assert!(served(&added).starts_with("in full"), "{}", served(&added));
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+#[test]
 fn an_unwritable_cache_is_a_warning_and_the_run_goes_on() -> Result {
     let dir = tree("unwritable", TREE)?;
     write(&dir, "blocked", "a file where the cache folder would be")?;

@@ -100,7 +100,7 @@ macro_rules! vocabulary {
 
 vocabulary! {
     /// `dependencyTypes` values. The first forty are dependency-cruiser 18.2.0's, in its schema's
-    /// order; the rest are the .NET and Python additions from
+    /// order; the rest are the .NET, Python and Java additions from
     /// [design § Dependency rules](../../../docs/artifacts/design.md#dependency-rules-the-whole-of-dependency-cruiser-1820).
     /// `local` and `type-only` are shared across languages.
     DependencyType, "dependency type" {
@@ -184,17 +184,17 @@ vocabulary! {
         Undetermined => "undetermined",
         /// Not resolved.
         Unknown => "unknown",
-        /// .NET: another project in the solution.
+        /// .NET: another project in the solution. Java: another module of the build.
         Project => "project",
-        /// .NET: a NuGet package.
+        /// .NET: a NuGet package. Java: a jar from the local Maven or Gradle repository.
         Package => "package",
         /// .NET: the shared framework.
         Framework => "framework",
-        /// .NET: reachable from a test project only.
+        /// .NET: reachable from a test project only. Java: the edge starts in a test source set.
         TestOnly => "test-only",
-        /// .NET: referenced from a signature only.
+        /// .NET and Java: referenced from a signature only.
         SignatureOnly => "signature-only",
-        /// .NET and Python: the target could not be resolved.
+        /// .NET, Python and Java: the target could not be resolved.
         Unresolved => "unresolved",
         /// Python: the standard library.
         Stdlib => "stdlib",
@@ -202,6 +202,8 @@ vocabulary! {
         Site => "site",
         /// Python: a literal `importlib.import_module` or `__import__`.
         Dynamic => "dynamic",
+        /// Java: a package of the JDK.
+        Jdk => "jdk",
     }
 }
 
@@ -217,7 +219,7 @@ impl DependencyType {
 }
 
 vocabulary! {
-    /// `moduleSystem`. The first four are dependency-cruiser's; `clr` and `py` are additive.
+    /// `moduleSystem`. The first four are dependency-cruiser's; `clr`, `py` and `jvm` are additive.
     ModuleSystem, "module system" {
         /// CommonJS.
         Cjs => "cjs",
@@ -231,6 +233,8 @@ vocabulary! {
         Clr => "clr",
         /// Python imports.
         Py => "py",
+        /// References between compiled Java classes.
+        Jvm => "jvm",
     }
 }
 
@@ -247,16 +251,21 @@ vocabulary! {
         Dotnet => "dotnet",
         /// `.py`
         Python => "python",
+        /// Types read from compiled class files
+        /// ([ADR-0041](../../../docs/adr/0041-java-is-the-fourth-language.md)).
+        Java => "java",
     }
 }
 
 vocabulary! {
-    /// How a .NET type was attributed to a source file
-    /// ([ADR-0011](../../../docs/adr/0011-read-dotnet-assemblies-not-source.md)).
+    /// How a type read from compiled output was attributed to a source file
+    /// ([ADR-0011](../../../docs/adr/0011-read-dotnet-assemblies-not-source.md),
+    /// [ADR-0043](../../../docs/adr/0043-archunit-vocabulary-in-the-graph-and-the-rules.md)).
     Attribution, "attribution" {
         /// From the portable PDB's `Document` and `MethodDebugInformation` tables.
         Pdb => "pdb",
-        /// By naming convention, because the type has no method with a sequence point.
+        /// By naming convention, because the type has no method with a sequence point (.NET) or
+        /// its class file has no `SourceFile` attribute (Java).
         Inferred => "inferred",
         /// No attribution; path-based rules skip the type with a warning.
         None => "none",
@@ -264,6 +273,8 @@ vocabulary! {
         /// edges are namespace-level and each is marked `approximate`
         /// ([Wave 3, Step 14](../../../docs/plans/implemented/0003-wave-3-operations-surface-inner-loop.md#24-steps-for-sub-wave-3d---mode-source-guard---watch-the-2-s-proof)).
         Source => "source",
+        /// From the class file's `SourceFile` attribute and the class's package (Java).
+        SourceFile => "sourcefile",
     }
 }
 

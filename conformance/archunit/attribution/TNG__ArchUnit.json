@@ -1,0 +1,16 @@
+{
+  "repo": "TNG/ArchUnit",
+  "sha": "6c2d659e5681b50541930d236a8c46aed5e44a5c",
+  "discovery": "gradle",
+  "projects": 21,
+  "jdkVersion": "25",
+  "classFiles": 3939,
+  "jars": 31,
+  "files": 1396,
+  "attribution": {
+    "pdb": 0,
+    "inferred": 0,
+    "none": 27,
+    "sourcefile": 3808
+  }
+}

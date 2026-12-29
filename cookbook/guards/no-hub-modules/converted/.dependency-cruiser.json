@@ -1,0 +1,15 @@
+{
+  "forbidden": [
+    {
+      "name": "no-hub-modules",
+      "comment": "A module with more than 40 dependents is a hidden global. plan:0005-guard-catalogue",
+      "module": {
+        "path": "^src/",
+        "pathNot": "(^|/)index\\.ts$",
+        "numberOfDependentsMoreThan": 40
+      },
+      "severity": "warn",
+      "from": {}
+    }
+  ]
+}

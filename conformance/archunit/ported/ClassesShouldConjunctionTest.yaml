@@ -1,0 +1,153 @@
+{
+ "cases": [
+  {
+   "id": "orShould_ORs_conditions_that_0",
+   "archunit": "no classes should access classes that have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong' or should have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$OtherWrong",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "any": [
+       {
+        "accessAny": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+         }
+        }
+       },
+       {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$OtherWrong",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+    ]
+   }
+  },
+  {
+   "id": "andShould_ANDs_conditions_1",
+   "archunit": "classes should have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne' and should have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "all": [
+      {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne"
+      },
+      {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+    ]
+   }
+  },
+  {
+   "id": "orShould_ORs_conditions_2",
+   "archunit": "classes should have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne' or should have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "any": [
+      {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne"
+      },
+      {
+       "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+    ]
+   }
+  },
+  {
+   "id": "andShould_ANDs_conditions_that_3",
+   "archunit": "no classes should access classes that have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong' and should have fully qualified name 'com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$OtherWrong'",
+   "architecture": [
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$OtherWrong",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo",
+    "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+   ],
+   "rule": {
+    "select": {
+     "kind": "type"
+    },
+    "should": {
+     "not": {
+      "all": [
+       {
+        "accessAny": {
+         "kind": "type",
+         "where": {
+          "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+         }
+        }
+       },
+       {
+        "haveFullName": "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$OtherWrong"
+       }
+      ]
+     }
+    }
+   },
+   "expect": {
+    "pass": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightOne",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$RightTwo",
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$Wrong"
+    ],
+    "fail": [
+     "com.tngtech.archunit.lang.syntax.elements.ClassesShouldConjunctionTest$OtherWrong"
+    ]
+   }
+  }
+ ]
+}
