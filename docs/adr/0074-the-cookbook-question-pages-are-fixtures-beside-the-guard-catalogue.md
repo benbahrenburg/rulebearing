@@ -1,6 +1,6 @@
 # ADR-0074: The cookbook's question pages are fixtures beside the guard catalogue, and the site renders them from what the binary produced
 
-- **Status:** Proposed (2026-10-11)
+- **Status:** Accepted (2026-12-29, by the owner: "accept the proposed ADRs"; proposed 2026-10-11)
 - **Date:** 2026-10-11
 - **Derives from:** [plan 0004, Step 5](../plans/pending/0004-wave-4-reach.md#21-steps-for-sub-wave-4a-docs-site-playground-cookbook-live-tables) ("`site/cookbook/<question>.md` ... Each page's rules live in `site/cookbook/fixtures/<question>/rulebearing.yaml` with `examples`, and the docs build runs `rulebearing test` and `config convert` over them so the two formats cannot drift. The playground on each page is preloaded with the page's fixture."), its [§ 1.7](../plans/pending/0004-wave-4-reach.md#17-decisions-applied-and-decisions-this-wave-must-make) (the cookbook page format); [plan 0005](../plans/implemented/0005-guard-catalogue.md) (the guard catalogue under `cookbook/guards/`); [ADR-0072](0072-the-docs-site-builds-from-docs-and-serves-the-released-schemas.md) (the generator)
 - **Amends:** the paths plan 0004 Step 5 names. The pages and their fixtures live under `cookbook/questions/<question>/`, not `site/cookbook/`.

@@ -1,6 +1,6 @@
 # ADR-0077: `fix --plan` prints one verified candidate per template, costed by the imports it changes; the eval harness scores the `fix` text on a benchmark with injected violations
 
-- **Status:** Proposed (2026-10-11)
+- **Status:** Accepted (2026-12-29, by the owner: "accept the proposed ADRs"; proposed 2026-10-11)
 - **Date:** 2026-10-11
 - **Derives from:** [plan 0004, Step 9 and Step 10](../plans/pending/0004-wave-4-reach.md#23-steps-for-sub-wave-4c-fix---plan-and-the-eval-harness-funded-only-by-the--12-rule), its [§ 1.6](../plans/pending/0004-wave-4-reach.md#16-interfaces-and-contracts-this-wave-freezes) (the `fix --plan` output and the harness record) and [§ 1.7](../plans/pending/0004-wave-4-reach.md#17-decisions-applied-and-decisions-this-wave-must-make) (exactly three templates; the agent and its budget are parameters); [design § The agentic engineering hat](../artifacts/design.md#the-agentic-engineering-hat-turn-two); [ADR-0021](0021-agent-surface-cli-first.md); [ADR-0015](0015-stable-violation-id.md)
 - **Constrains:** `crates/rb-cli/src/cmd/fix_plan.rs`, `cruise --with-plans`, `eval/`

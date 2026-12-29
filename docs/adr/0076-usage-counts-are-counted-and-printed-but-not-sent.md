@@ -1,6 +1,6 @@
 # ADR-0076: Usage counts are counted and printed on the machine, and not sent, until there is an endpoint
 
-- **Status:** Proposed (2026-10-11)
+- **Status:** Accepted (2026-12-29, by the owner: "accept the proposed ADRs"; proposed 2026-10-11)
 - **Date:** 2026-10-11
 - **Derives from:** [plan 0004, Step 13](../plans/pending/0004-wave-4-reach.md#25-steps-for-sub-wave-4e-usage-counts-and-the-adoption-review) (a counter under the cache folder, the payload printed, `usage send` or the monthly send, the salted hashes), its [§ 1.5](../plans/pending/0004-wave-4-reach.md#15-architecture-of-what-this-wave-builds) (the payload), [§ 1.7](../plans/pending/0004-wave-4-reach.md#17-decisions-applied-and-decisions-this-wave-must-make) ("Usage counts transport and endpoint") and [§ 1.11](../plans/pending/0004-wave-4-reach.md#111-compliance-and-licence-review) (the published schema and retention); [ADR-0021](0021-agent-surface-cli-first.md) (adoption is measured, and the review reads the counts)
 - **Amends:** plan 0004 Step 13 for this release. No send path is built: there is no `usage send`, no `--usage-counts send`, no monthly send and no HTTP client. The Cargo feature `usage-counts` is not added. `rulebearing usage print` is spelled `rulebearing --usage-counts print`, as § 1.7 has it.
