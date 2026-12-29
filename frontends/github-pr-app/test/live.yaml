@@ -1,0 +1,21 @@
+# What the live check of the comment action compares: the two pull-request front-ends' own sources
+# (.github/workflows/pr-comment.yml; plan 0004, Step 7).
+languages:
+  dotnet: { mode: source }
+options:
+  includeOnly: { path: "^frontends/(github-pr-app|azure-devops-extension)/src/" }
+rules:
+  dependencies:
+    forbidden:
+      - name: no-circular
+        comment: "adr:0084"
+        fix: Move the shared code into inputs.ts, which imports neither side
+        severity: error
+        from: {}
+        to: { circular: true }
+      - name: the-action-knows-one-platform
+        comment: "adr:0084"
+        fix: Put what both platforms need in inputs.ts
+        severity: error
+        from: { path: "^frontends/github-pr-app/" }
+        to: { path: "^frontends/azure-devops-extension/" }
