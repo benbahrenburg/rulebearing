@@ -65,7 +65,7 @@ miniz_oxide = "0.9"
 proptest = "1"
 # Layer 4 of gate 1 validates results and configs against the vendored upstream schemas
 # (docs/plans/implemented/0001-wave-1-typescript-parity.md, Step 12).
-jsonschema = { version = "0.60", default-features = false }
+jsonschema = { version = "0.67", default-features = false }
 
 # The TypeScript extractor (plan 0000, Step 8). oxc is pinned to exact versions and bumped only by a
 # pull request that re-runs conformance gate 1 (docs/adr/0012-oxc-for-typescript.md). All MIT.
@@ -78,7 +78,7 @@ oxc_semantic = "=0.158.0"
 oxc_span = "=0.158.0"
 # `yarn_pnp` resolves through a Yarn Plug'n'Play manifest for `externalModuleResolutionStrategy:
 # yarn-pnp` (plan 0001, sub-wave 1C); it adds the BSD-2-Clause `pnp` crate.
-oxc_resolver = { version = "=11.25.0", features = ["yarn_pnp"] }
+oxc_resolver = { version = "=11.25.1", features = ["yarn_pnp"] }
 # Path patterns are regular expressions with linear-time matching only (docs/adr/0016). MIT/Apache-2.0.
 regex = "1"
 # Workspace and initial-source globs, as picomatch matches them. MIT (dual Unlicense).
@@ -95,7 +95,7 @@ js-sys = "0.3.107"
 rquickjs = { version = "0.15", default-features = false, features = ["std", "loader"] }
 # Configuration formats (docs/adr/0005-native-config-superset-and-compat.md); YAML through
 # serde-saphyr, safe Rust (docs/adr/0079-yaml-is-parsed-with-serde-saphyr.md).
-serde-saphyr = "2.0"
+serde-saphyr = "3.2"
 toml = "1"
 # The JavaScript-pattern compatibility table walks the parsed pattern (docs/adr/0016).
 regex-syntax = "0.8"
@@ -121,14 +121,14 @@ zip = { version = "9", default-features = false, features = ["deflate-flate2-zli
 # "How `import archunit` reads C#" in its section 1.7; plan 0006, Step 8). The wave 3 `--mode source` reuses the first
 # two. Pinned to exact versions. All MIT.
 tree-sitter = "=0.27.3"
-tree-sitter-c-sharp = "=0.24.0"
+tree-sitter-c-sharp = "=0.25.1"
 tree-sitter-java = "=0.23.5"
 
 # `rb-node`, the Node binding (plan 0003, Step 22): the N-API glue and its build script. Pinned to
 # exact versions. All MIT.
-napi = { version = "=3.16.2", default-features = false, features = ["napi8", "serde-json"] }
-napi-derive = "=3.8.0"
-napi-build = "=2.7.0"
+napi = { version = "=3.17.0", default-features = false, features = ["napi8", "serde-json"] }
+napi-derive = "=3.9.0"
+napi-build = "=2.8.0"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

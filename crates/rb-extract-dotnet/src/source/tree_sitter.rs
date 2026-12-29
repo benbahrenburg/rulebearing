@@ -250,7 +250,7 @@ impl CSharpParser {
             seen: BTreeSet::new(),
             called: BTreeSet::new(),
         };
-        walk.compilation_unit(root);
+        walk.members(root, 0);
         let mut facts = walk.facts;
         facts.references.sort();
         facts.calls.sort();
@@ -377,12 +377,15 @@ impl<'s> Walk<'s> {
         node.utf8_text(self.text).unwrap_or("")
     }
 
-    /// The compilation unit's members in order: a file-scoped namespace declaration opens the
-    /// scope every member after it belongs to.
-    fn compilation_unit(&mut self, root: Node<'_>) {
-        let mut scope = 0;
-        let mut cursor = root.walk();
-        let children: Vec<Node<'_>> = root.named_children(&mut cursor).collect();
+    /// The members of the compilation unit, or of a file-scoped namespace declaration, which holds
+    /// everything after it in the file, in order.
+    fn members(&mut self, parent: Node<'_>, scope: usize) {
+        let name = parent.child_by_field_name("name");
+        let mut cursor = parent.walk();
+        let children: Vec<Node<'_>> = parent
+            .named_children(&mut cursor)
+            .filter(|child| Some(*child) != name)
+            .collect();
         for child in children {
             match child.kind() {
                 "file_scoped_namespace_declaration" => {
@@ -390,7 +393,8 @@ impl<'s> Walk<'s> {
                         .child_by_field_name("name")
                         .map(|n| self.dotted(n))
                         .unwrap_or_default();
-                    scope = self.open_scope(0, &name);
+                    let inner = self.open_scope(scope, &name);
+                    self.members(child, inner);
                 }
                 "using_directive" => self.using(child, scope),
                 "global_statement" => {
@@ -835,7 +839,7 @@ impl<'s> Walk<'s> {
             context,
         } = visit;
         let kind = node.kind();
-        if NOT_TYPES.contains(&kind) || kind == "comment" {
+        if NOT_TYPES.contains(&kind) || matches!(kind, "comment" | "documentation_comment") {
             return;
         }
         if let Some(type_kind) = type_kind(kind) {
@@ -1035,13 +1039,8 @@ impl<'s> Walk<'s> {
                 }
                 // `value.Name(...)` and `value?.Name(...)`: perhaps an extension method.
                 let called = function.and_then(|f| match f.kind() {
-                    "member_access_expression" => f.child_by_field_name("name"),
-                    "conditional_access_expression" => {
-                        let mut cursor = f.walk();
-                        let binding = f
-                            .named_children(&mut cursor)
-                            .find(|c| c.kind() == "member_binding_expression");
-                        binding.and_then(|b| b.child_by_field_name("name"))
+                    "member_access_expression" | "member_binding_expression" => {
+                        f.child_by_field_name("name")
                     }
                     _ => None,
                 });
