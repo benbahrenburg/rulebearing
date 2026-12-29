@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>io.github.benbahrenburg</groupId>
+    <artifactId>rulebearing-parent</artifactId>
+    <version>${revision}</version>
+    <relativePath>../../../wrappers/maven/pom.xml</relativePath>
+  </parent>
+
+  <artifactId>rulebearing-junit5</artifactId>
+
+  <name>Rulebearing for JUnit 5</name>
+  <description>Each Rulebearing architecture rule as a test in a JUnit run, failing with the rule's fix and its first violations.</description>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.benbahrenburg</groupId>
+      <artifactId>rulebearing</artifactId>
+    </dependency>
+    <!-- The version is the test project's own. -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-jar-plugin</artifactId>
+        <configuration>
+          <archive>
+            <manifest>
+              <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+            </manifest>
+            <manifestEntries>
+              <Automatic-Module-Name>io.github.benbahrenburg.rulebearing.junit5</Automatic-Module-Name>
+            </manifestEntries>
+          </archive>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

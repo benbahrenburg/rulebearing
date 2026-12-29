@@ -55,6 +55,10 @@ __pycache__/
 /fuzz/coverage/
 /conformance/archunitnet/attribution/*.log
 /wrappers/nuget/runtimes/
+# Maven's build output (plan 0006, Step 10).
+/wrappers/maven/target/
+/wrappers/maven/*/target/
+/adapters/java/*/target/
 # grimp's import cache (import-linter)
 .grimp_cache/
 # The delivery plans and the exported design are kept local, not published (docs/adr/0039-plans-and-design-kept-local.md).

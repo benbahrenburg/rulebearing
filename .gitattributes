@@ -4,6 +4,8 @@
 * text=auto eol=lf
 
 *.sh            text eol=lf
+mvnw            text eol=lf
+mvnw.cmd        text eol=crlf
 *.rs            text eol=lf
 *.md            text eol=lf
 *.toml          text eol=lf

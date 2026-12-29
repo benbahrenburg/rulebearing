@@ -14,7 +14,7 @@ export default defineConfig([
         '**/node_modules/**',
         '**/dist/**',
         '**/coverage/**',
-        'target/**',
+        '**/target/**',
         'testbeds/checkouts/**',
         'conformance/**/upstream/**',
         'conformance/**/fixtures/**',

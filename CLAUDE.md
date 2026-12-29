@@ -22,11 +22,11 @@ The primary language is Rust (a Cargo workspace under `crates/`). TypeScript, C#
 | `docs/plans/pending/` and `implemented/` | One plan per wave; moved when its exit criteria are met | [docs/plans/README.md](docs/plans/README.md) |
 | `docs/artifacts/` | The exported design and coverage tabs. Read-only. | [docs/artifacts/README.md](docs/artifacts/README.md) |
 | `rulebearing.yaml` | This repository's own rules, enforced from wave 1 | [ADR-0010](docs/adr/0010-crate-layout-and-extractor-boundary.md) |
-| `xtask/` | The documentation link check and the one lint entry point for all four languages | [ADR-0023](docs/adr/0023-documentation-link-and-lint-gates.md) |
+| `xtask/` | The documentation link check and the one lint entry point for every language | [ADR-0023](docs/adr/0023-documentation-link-and-lint-gates.md) |
 | `.githooks/`, `.cargo/` | Opt-in git hooks; the cargo aliases and the mutation-testing scope | [ADR-0025](docs/adr/0025-ci-and-supply-chain-hardening.md), [ADR-0024](docs/adr/0024-test-quality-gates.md) |
 | `fuzz/` | cargo-fuzz targets, a workspace of its own; run nightly | [fuzz/README.md](fuzz/README.md) |
-| `wrappers/` | The npm, PyPI and NuGet wrappers (the binary for each platform, never a re-implemented subcommand), the rule library's three packages packed from `presets/` (`rules/`, [ADR-0071](docs/adr/0071-the-rule-library-ships-from-this-repository.md)), and the crates.io reservation | [docs/release.md](docs/release.md), [ADR-0020](docs/adr/0020-single-name-across-registries.md) |
-| `adapters/` | Test adapters: `Rulebearing.TestAdapter` and its six framework packages (`dotnet/`), `pytest-rulebearing` (`python/`), `rulebearing/vitest` (`vitest/`); each yields one test per rule with the `junit` message | [Wave 2 plan, Step 14](docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#214-step-14-test-adapters-and-wrappers-2h) |
+| `wrappers/` | The npm, PyPI, NuGet and Maven wrappers (the binary for each platform, never a re-implemented subcommand), the rule library's three packages packed from `presets/` (`rules/`, [ADR-0071](docs/adr/0071-the-rule-library-ships-from-this-repository.md)), and the crates.io reservation | [docs/release.md](docs/release.md), [ADR-0020](docs/adr/0020-single-name-across-registries.md) |
+| `adapters/` | Test adapters: `Rulebearing.TestAdapter` and its six framework packages (`dotnet/`), `pytest-rulebearing` (`python/`), `rulebearing/vitest` (`vitest/`), `rulebearing-junit5` (`java/`, built by `wrappers/maven`); each yields one test per rule with the `junit` message | [Wave 2 plan, Step 14](docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#214-step-14-test-adapters-and-wrappers-2h) |
 | `frontends/` | `eslint-plugin-rulebearing` and `Rulebearing.Analyzer`, which ask the binary and must agree with the gate; `github-pr-app` and `azure-devops-extension`, which post `rulebearing pr-comment` unchanged ([ADR-0084](docs/adr/0084-the-pull-request-comment-is-rendered-by-the-binary.md); the action's `dist/` is committed, so run `npm run build` there after an edit) | [Wave 2 plan, Step 13](docs/plans/implemented/0002-wave-2-dotnet-python-element-rules.md#213-step-13-worktree-aware-cache-and-the-eslint-plugin-2g) |
 | `site/` | The docs site: a TypeScript generator that renders every tracked page under `docs/` and the root guides with the link check's anchors, the playground page script that loads `rb-wasm`, and the link check over the built site; `site/build.sh` builds it into `target/site` with the released schemas, and `docs.yml` deploys it to GitHub Pages from `main`. Plans and the exported design are never published | [ADR-0072](docs/adr/0072-the-docs-site-builds-from-docs-and-serves-the-released-schemas.md), [docs/release.md](docs/release.md#the-docs-site-and-the-schemas-on-pages-from-wave-4) |
 
@@ -48,6 +48,7 @@ One entry point runs every linter for every language, and the documentation link
 | Rust | `rustfmt`, `clippy` (pedantic; `unwrap`, `expect`, `panic` denied), `cargo deny` | `rustfmt.toml`, `[workspace.lints]`, `deny.toml` |
 | TypeScript, JavaScript | `eslint` with `typescript-eslint` strict and stylistic type-checked, `prettier` | `eslint.config.mjs`, `.prettierrc.json`, `tsconfig.base.json`, `package.json` |
 | Python | `ruff check` (`select = ["ALL"]`), `ruff format`, `mypy --strict` | `pyproject.toml` |
+| Java | `google-java-format` through Spotless; `javac -Xlint:all -Werror` with Error Prone | `wrappers/maven/pom.xml` |
 | C# | .NET analyzers at `latest-recommended`, warnings as errors, `dotnet format` | `Directory.Build.props`, `.editorconfig` |
 
 Do not add a per-package linter configuration that contradicts these; extend the root file instead, so one command still tells the truth about the whole repository.
@@ -62,6 +63,7 @@ The floor is **70% line coverage per crate and per wrapper, adapter and front-en
 | TypeScript | `vitest run --coverage` | `vitest.config.ts` `coverage.thresholds.lines = 70` in each package |
 | C# | `dotnet test /p:CollectCoverage=true /p:Threshold=70 /p:ThresholdType=line` | the test project |
 | Python | `pytest --cov --cov-fail-under=70` | `pyproject.toml` |
+| Java | `wrappers/maven/mvnw -f wrappers/maven/pom.xml verify` | `wrappers/maven/pom.xml` `coverage.floor = 0.70` |
 
 Excluded from coverage by path: generated stdlib snapshots in `rb-extract-python`, the generated JDK snapshots in `rb-extract-java`, generated schema output under `schema/`, and vendored upstream fixtures under `conformance/`. Nothing else.
 
@@ -130,6 +132,12 @@ The workspace lints in `Cargo.toml` are the rule; `cargo clippy --workspace --al
 - The wheel carries the platform binary and a console script; it never re-implements a subcommand.
 - `pytest-rulebearing` yields one test per rule from the JSON with the `fix` text in the failure message.
 
+## Java conventions (Maven wrapper and plugin, JUnit adapter)
+
+- Built with JDK 21 or later, compiled for Java 11 (`maven.compiler.release`), one Maven build at `wrappers/maven/pom.xml` with the wrapper script `mvnw`. JUnit 5 for tests; JaCoCo holds each module at 70%.
+- The launcher, the plugin and the adapter run the binary and never re-implement a subcommand or evaluate a rule. They have no run-time dependency besides each other.
+- `rulebearing-junit5` yields one test per rule from the `junit` report ([ADR-0044](docs/adr/0044-maven-central-coordinates.md)).
+
 ## Documentation conventions
 
 - **ADRs** use the template in [ADR-0001](docs/adr/0001-record-architecture-decisions.md): Status, Date, Derives from, Constrains, Context, Decision, Consequences, Alternatives considered. Add the row to `docs/adr/README.md`.
@@ -177,6 +185,7 @@ npm --prefix site run test:e2e                          # the playground in head
 node site/dist/node/main.js serve target/site           # serve the built site at http://127.0.0.1:8080/
 (cd crates/rb-node && npm test)                         # the npm API over the addon: cruise()/format() equal the CLI, the extractors under upstream's specs
 crates/rb-node/coverage.sh                              # rb-node's Rust coverage, measured through those tests (scripts/coverage-per-crate.sh calls it)
+adapters/java/test.sh && wrappers/maven/smoke.sh        # the Java packages at their coverage floor, then a small project that uses them (needs JDK 21 in JAVA_HOME)
 conformance/archunitnet/scripts/spike-b-attribution.sh # .NET attribution over the oracles (needs the .NET SDK)
 RB_JAVA_CONTAINER=1 conformance/archunit/scripts/attribution.sh   # Java attribution over the oracles, each built in a container (or with the JDK on the path)
 crates/rb-extract-java/tools/build-fixtures.sh 21=<JAVA_HOME> ...   # recompile the Java fixtures (needs the JDKs); RB_UPDATE_SNAPSHOTS=1 cargo test -p rb-extract-java --test extract after it
@@ -197,7 +206,7 @@ The aliases live in `.cargo/config.toml`. `scripts/check-links.sh` and `npm run 
 ## Definition of done for a pull request
 
 - The plan and sub-wave it belongs to are named in the description, with the requirement IDs and ADRs.
-- `cargo lint` (doc links, rustfmt, clippy, eslint, prettier, ruff, mypy, dotnet format), `deny`, `test` (including doc tests), coverage (workspace and per crate), mutation testing, spelling, `actionlint`, `shellcheck` and both conformance gates are green.
+- `cargo lint` (doc links, rustfmt, clippy, eslint, prettier, ruff, mypy, dotnet format, Spotless, Error Prone), `deny`, `test` (including doc tests), coverage (workspace and per crate), mutation testing, spelling, `actionlint`, `shellcheck` and both conformance gates are green.
 - The conformance ratchets did not grow; if a row in a coverage tab is now proven, the plan's status table says so with the run linked.
 - New public items have doc comments with links; new crates have the linked header.
 - No `unsafe`, no `unwrap`/`expect`/`panic` outside tests, no network, no code execution outside the sandbox.
