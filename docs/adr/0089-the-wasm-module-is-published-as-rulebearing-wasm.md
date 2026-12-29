@@ -1,6 +1,6 @@
 # ADR-0089: The wasm module is published to npm as `rulebearing-wasm`
 
-- **Status:** Proposed (2026-12-29)
+- **Status:** Accepted (2026-12-29, by the owner: "accept the proposed ADRs"; proposed 2026-12-29)
 - **Date:** 2026-12-29
 - **Derives from:** [plan 0004 § 1.12](../plans/pending/0004-wave-4-reach.md#112-operational-impact) ("`rb-wasm` published to npm as `@rulebearing/wasm` if the organisation is verified, otherwise `rulebearing-wasm`"); [ADR-0085](0085-packages-before-ci-platform-integrations.md) (libraries that others use come first); [ADR-0067](0067-the-playground-facade-and-an-optional-javascript-engine.md) (the facade); [ADR-0020](0020-single-name-across-registries.md) (unscoped names); [ADR-0069](0069-npm-publishes-by-trusted-publishing.md)
 - **Constrains:** `wrappers/wasm/`, the exports of `crates/rb-wasm`, `.github/workflows/release.yml` (`npm-pack`, `npm-install-check`, `npm-publish`), [docs/release.md](../release.md)

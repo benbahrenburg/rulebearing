@@ -1,6 +1,6 @@
 # ADR-0078: `fleet` cruises each repository as it is and evaluates the union; declared edges attach there, and an OpenAPI operation declares an edge only through the handler its document records
 
-- **Status:** Proposed (2026-10-11)
+- **Status:** Accepted (2026-12-29, by the owner: "accept the proposed ADRs"; proposed 2026-10-11)
 - **Date:** 2026-10-11
 - **Derives from:** [plan 0004, Steps 11 and 12](../plans/pending/0004-wave-4-reach.md#24-steps-for-sub-wave-4d-fleet-and-declared-edges), its [§ 1.6](../plans/pending/0004-wave-4-reach.md#16-interfaces-and-contracts-this-wave-freezes) (the frozen `fleet.yaml` and `edges.yaml`) and [§ 1.7](../plans/pending/0004-wave-4-reach.md#17-decisions-applied-and-decisions-this-wave-must-make) (the union path prefix; OpenAPI edges by operation id); [ADR-0014](0014-no-invented-cross-language-edges.md) (declared edges are marked, never inferred); [ADR-0004](0004-graph-document-is-cruise-result-superset.md) (additions are additive and `--strict-schema` strips them); [ADR-0031](0031-a-saved-result-carries-what-the-exit-code-counts.md) (the exit code from the result alone)
 - **Constrains:** `crates/rb-cli/src/cmd/fleet.rs`, `crates/rb-ingest/src/declared.rs`, `crates/rb-config/src/fleet.rs`, `config lint --fleet`, `schema/v1.json`, `schema/fleet-v1.json`, `schema/edges-v1.json`
