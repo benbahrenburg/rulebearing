@@ -201,13 +201,24 @@ gh run rerun <run-id> -R benbahrenburg/rulebearing --failed
 
 That first version has no provenance statement, because it was not published from the workflow; every later one has. Once the first release has published the library on all three registries, the separate `benbahrenburg/rulebearing-rules` repository, which never published, is archived ([ADR-0071](adr/0071-the-rule-library-ships-from-this-repository.md)).
 
+## The wasm package (from wave 4)
+
+`rulebearing-wasm` on npm is [`crates/rb-wasm`](../crates/rb-wasm/src/lib.rs), the module behind the playground, for browsers and Node ([wrappers/wasm](../wrappers/wasm/README.md), [ADR-0089](adr/0089-the-wasm-module-is-published-as-rulebearing-wasm.md)). `npm-pack` packs it with `wrappers/wasm/pack.sh`, `npm-install-check` installs the tarball on the three operating systems and compares both of its entries with the command line's committed output, and `npm-publish` publishes it last, with provenance. The version must be the workspace's.
+
+```sh
+wrappers/wasm/pack.sh <version> <out-dir>        # needs the wasm32-unknown-unknown target and wasm-bindgen 0.2.130
+wrappers/wasm/smoke.sh <out-dir>/rulebearing-wasm-<version>.tgz
+```
+
+It does not exist on npm yet, so its first publish is made once from the maintainer's session, as `rulebearing-rules`' is ([above](#the-rule-library-from-wave-3)). Run the same commands with `rulebearing-wasm` in place of `rulebearing-rules`, then rerun the job once for both.
+
 ## The docs site and the schemas on Pages (from wave 4)
 
 The graph document's and the configuration's JSON schemas carry `$id`s under `https://benbahrenburg.github.io/rulebearing/schema/` ([schema/README.md](../schema/README.md)), and `rulebearing import` writes that URL into every configuration it produces. Since wave 4 they are served by the docs site, which is the only thing deployed to the repository's Pages site ([ADR-0072](adr/0072-the-docs-site-builds-from-docs-and-serves-the-released-schemas.md)). From wave 1 to wave 4, `release.yml`'s `schema-pages` job served them alone; that job is removed.
 
 | Workflow and job | Runs on | What it does |
 | --- | --- | --- |
-| `docs.yml`, `docs-site` | a pull request touching the site's inputs; a push to `main`; a manual run; the completion of a `release.yml` run started by a `vX.Y.Z` tag push | builds the site with `site/build.sh`: `rb-wasm` for the playground, a page for every tracked document under `docs/` and the root guides, and `schema/v1.json` and `schema/config-v1.json` read from the tag of the latest published release (`gh release view`), never from the checkout. Then the link check over the built site, the npm licence check, and the playground's browser test, which drives all five `rb-wasm` exports through the page (`evaluate`, `cruise_ts`, `cruise_py`, `explain`, `version`) and compares their output with the command line's committed output |
+| `docs.yml`, `docs-site` | a pull request touching the site's inputs; a push to `main`; a manual run; the completion of a `release.yml` run started by a `vX.Y.Z` tag push | builds the site with `site/build.sh`: `rb-wasm` for the playground, a page for every tracked document under `docs/` and the root guides, and `schema/v1.json` and `schema/config-v1.json`, with the fleet, edges and usage-counts schemas from the first release that holds them, read from the tag of the latest published release (`gh release view`), never from the checkout. Then the link check over the built site, the npm licence check, and the playground's browser test, which drives all five `rb-wasm` exports through the page (`evaluate`, `cruise_ts`, `cruise_py`, `explain`, `version`) and compares their output with the command line's committed output |
 | `docs.yml`, `docs-deploy` | after `docs-site`, on `main` only, never for a pull request | deploys the built site with `actions/deploy-pages`; the job alone holds `pages: write` and `id-token: write` ([ADR-0025](adr/0025-ci-and-supply-chain-hardening.md)) |
 
 The schema URLs hold the released contract, not the state of `main`, while the pages follow `main`. A release changes the schemas, and its completion starts `docs.yml`, which deploys the site from `main` with the new tag's schemas. A `workflow_run` runs in the default branch's context, so that deploy is a `main` deploy too.
@@ -222,6 +233,7 @@ After a deploy, check:
 | `https://benbahrenburg.github.io/rulebearing/playground.html` | "Ready: rulebearing X.Y.Z." under the playground; **Run** prints the `no-circular` guard's finding; **A TypeScript repository** then **Run** prints `cruise_ts`'s report on `rb-wasm`'s fixture, and **Explain** the named rule |
 | `https://benbahrenburg.github.io/rulebearing/schema/v1.json` | the graph document schema of the latest release, `$id` equal to the URL |
 | `https://benbahrenburg.github.io/rulebearing/schema/config-v1.json` | the configuration schema of the latest release, `$id` equal to the URL |
+| `https://benbahrenburg.github.io/rulebearing/schema/fleet-v1.json`, `edges-v1.json`, `usage-counts-v1.json` | the schemas of the latest release, once one later than `v0.1.3` is published; 404 until then |
 
 To build and serve the site locally:
 

@@ -106,7 +106,13 @@ export default defineConfig([
     {
         // The npm wrapper's two thin entry points, which only import compiled code from dist/
         // (plan 0001, Step 19); the logic they call is linted type-checked in src/.
-        files: ['wrappers/npm/bin/*.js', 'wrappers/npm/scripts/*.mjs'],
+        // `rulebearing-wasm`'s Node entry and smoke test import the packed module (ADR-0089).
+        files: [
+            'wrappers/npm/bin/*.js',
+            'wrappers/npm/scripts/*.mjs',
+            'wrappers/wasm/*.js',
+            'wrappers/wasm/*.mjs',
+        ],
         extends: [tseslint.configs.disableTypeChecked],
         languageOptions: { globals: globals.node },
     },

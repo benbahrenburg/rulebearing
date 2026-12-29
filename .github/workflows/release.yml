@@ -198,11 +198,14 @@ jobs:
           npm whoami --userconfig "$RUNNER_TEMP/.npmrc"
       # npm cannot set trust on a package that does not exist, so the rule library's first publish
       # is made once from the maintainer's session (docs/adr/0071, docs/release.md).
-      - name: rulebearing-rules on npm
+      # rulebearing-wasm (docs/adr/0089) is new in the same way.
+      - name: rulebearing-rules and rulebearing-wasm on npm
         run: |
-          if ! npm view rulebearing-rules name > /dev/null 2>&1; then
-            echo "::warning::rulebearing-rules is not on npm: its first publish is from the maintainer's session with 2FA, then npm trust github (docs/release.md, the rule library)"
-          fi
+          for name in rulebearing-rules rulebearing-wasm; do
+            if ! npm view "$name" name > /dev/null 2>&1; then
+              echo "::warning::$name is not on npm: its first publish is from the maintainer's session with 2FA, then npm trust github (docs/release.md, the rule library)"
+            fi
+          done
 
   npm-pack:
     name: npm packages
@@ -243,6 +246,12 @@ jobs:
           cp "$plugin"/dist/*.js "$plugin"/dist/*.d.ts "$dir/dist/"
           cp "$plugin/package.json" "$plugin/README.md" LICENSE "$dir/"
           (cd "$dir" && npm pkg set "version=$VERSION" "dependencies.rulebearing=$VERSION" && npm pkg delete scripts)
+      # rulebearing-wasm is compiled here, once: a wasm module is the same on every platform.
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2
+        with:
+          tool: wasm-bindgen@0.2.130
       - name: pack
         env:
           VERSION: ${{ needs.version.outputs.version }}
@@ -251,6 +260,8 @@ jobs:
           for dir in staged/*/; do npm pack "./$dir" --pack-destination packages; done
           # The rule library, rulebearing-rules, from presets/ (docs/adr/0071).
           wrappers/rules/pack.sh "$VERSION" packages npm
+          # The rule engine as WebAssembly, rulebearing-wasm (docs/adr/0089).
+          wrappers/wasm/pack.sh "$VERSION" packages
           ls -l packages
       # The publish step's own command, as a dry run on every trigger (no credentials needed), so
       # a dry run proves the publish command line and not only the tarballs.
@@ -332,6 +343,16 @@ jobs:
           npx --no-install rulebearing test | tee after.out
           grep -q "nextjs-no-import-of-route-entries" after.out
           grep -q " 0 failing" after.out
+      # rulebearing-wasm (docs/adr/0089): both entries of the installed package print what the
+      # command line committed for the playground's fixtures.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+      - name: rulebearing-wasm runs from node_modules
+        shell: bash
+        env:
+          VERSION: ${{ needs.npm-pack.outputs.version }}
+        run: source/wrappers/wasm/smoke.sh "packages/rulebearing-wasm-$VERSION.tgz"
 
   npm-publish:
     name: npm publish
@@ -390,21 +411,25 @@ jobs:
           publish "./packages/rulebearing-$VERSION.tgz"
           # The plugin next: it depends on `rulebearing` at the same version.
           publish "./packages/eslint-plugin-rulebearing-$VERSION.tgz"
-          # The rule library last (docs/adr/0071). npm cannot set trust on a package that does not
-          # exist, so the first rulebearing-rules publish is the maintainer's, from a session with
-          # 2FA; without NPM_TOKEN this fails until then, and says what to do.
-          library="./packages/rulebearing-rules-$VERSION.tgz"
-          if npm view "rulebearing-rules@$VERSION" version > /dev/null 2>&1; then
-            echo "rulebearing-rules@$VERSION is already published; skipped"
-          elif out="$(npm publish "$library" --provenance --access public 2>&1)"; then
-            echo "$out"
-          else
-            echo "$out"
-            if grep -qE "ENEEDAUTH|E404" <<< "$out"; then
-              echo "::error::rulebearing-rules has no trust setting on npm: npm cannot trust a package that does not exist, so its first publish is made once from the maintainer's session with 2FA (npm publish of rulebearing-rules-$VERSION.tgz from this run's npm-packages artefact, then npm trust github rulebearing-rules), after which this job is rerun (docs/release.md, the rule library; docs/adr/0071)"
+          # The rule library (docs/adr/0071) and the wasm module (docs/adr/0089) last. npm cannot
+          # set trust on a package that does not exist, so the first publish of each is the
+          # maintainer's, from a session with 2FA; without NPM_TOKEN this fails until then, after
+          # trying both, and says what to do for each.
+          failed=0
+          for name in rulebearing-rules rulebearing-wasm; do
+            if npm view "$name@$VERSION" version > /dev/null 2>&1; then
+              echo "$name@$VERSION is already published; skipped"
+            elif out="$(npm publish "./packages/$name-$VERSION.tgz" --provenance --access public 2>&1)"; then
+              echo "$out"
+            else
+              echo "$out"
+              if grep -qE "ENEEDAUTH|E404" <<< "$out"; then
+                echo "::error::$name has no trust setting on npm: npm cannot trust a package that does not exist, so its first publish is made once from the maintainer's session with 2FA (npm publish of $name-$VERSION.tgz from this run's npm-packages artefact, then npm trust github $name), after which this job is rerun (docs/release.md, the rule library)"
+              fi
+              failed=1
             fi
-            exit 1
-          fi
+          done
+          exit "$failed"
 
   # PyPI (plan 0002, Step 14): one `rulebearing` wheel per release target, the binary in the package
   # data, and the `pytest-rulebearing` wheel pinned to it, all at the release version

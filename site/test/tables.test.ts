@@ -14,6 +14,7 @@ import {
   indexPage,
   parseCoverage,
   parseScale,
+  reportUrl,
   scalePage,
   sectionHtml,
   tabPage,
@@ -73,7 +74,7 @@ const tab: CoverageTab = {
 const coverage: Coverage = { run: '42', tabs: [tab] };
 
 describe('a coverage section', () => {
-  const html = sectionHtml(section, tab.claimColumns);
+  const html = sectionHtml(section, tab.claimColumns, tab.title);
   const rows = html.split('<tr class=').slice(1);
 
   it('shows the claim only for a proven row', () => {
@@ -98,6 +99,40 @@ describe('a coverage section', () => {
     expect(rows[2]).toContain('<span class="proven">passed (42)</span>');
   });
 
+  it('links every row to an issue that names it', () => {
+    expect(rows).toHaveLength(section.rows.length);
+    for (const row of rows) {
+      expect(row).toContain('>Report this row as wrong</a>');
+    }
+    const url = new URL(
+      reportUrl(tab.title, section.title, {
+        cells: ['`b <script>` & "c"', 'Parity', '2'],
+        claim: 'Parity',
+        status: 'unproven',
+        evidence: [],
+      }),
+    );
+    expect(url.origin + url.pathname).toBe(
+      'https://github.com/benbahrenburg/rulebearing/issues/new',
+    );
+    expect(url.searchParams.get('title')).toBe(
+      'Coverage: `b <script>` & "c" (dependency-cruiser 18.2.0 coverage)',
+    );
+    expect(url.searchParams.get('body')?.split('\n').slice(0, 4)).toEqual([
+      'Tab: dependency-cruiser 18.2.0 coverage',
+      'Section: Result document (`cruise-result` schema)',
+      'Row: `b <script>` & "c" | Parity | 2',
+      'Shown as: unproven (the tab claims: Parity)',
+    ]);
+    const unclaimed = reportUrl('t', 's', {
+      cells: [],
+      claim: '',
+      status: 'proven',
+      evidence: [],
+    });
+    expect(new URL(unclaimed).searchParams.get('body')).toContain('Shown as: proven\n');
+  });
+
   it("renders the tab's Markdown and escapes its HTML", () => {
     expect(html).toContain(
       '<h2 id="result-document-cruise-result-schema">Result document (<code>cruise-result</code> schema)</h2>',
@@ -119,7 +154,7 @@ describe('a coverage section', () => {
         },
       ],
     };
-    const selectors = sectionHtml(section, ['Status']);
+    const selectors = sectionHtml(section, ['Status'], tab.title);
     expect(selectors).toContain('<td><code>Types()</code></td><td><code>kind: type</code></td>');
     expect(selectors).toContain('<th>Languages</th><th>Status</th><th>Evidence</th>');
     expect(selectors).toContain('<td>all</td><td><strong class="unproven">unproven</strong>');
@@ -142,6 +177,7 @@ describe('the claim column', () => {
         ],
       },
       ['Status', 'Java'],
+      tab.title,
     );
     expect(html).toContain('<td><strong class="unproven">unproven</strong>');
     expect(html).toContain('</td><td>yes</td>');

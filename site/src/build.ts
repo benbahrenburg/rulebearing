@@ -30,7 +30,7 @@ import { PLAYGROUND_PAGE, escapeHtml, layout, playgroundComponent } from './layo
 import type { EmbeddedExample, SiteInfo } from './layout.js';
 import { pagePath, pageSources, relativeUrl } from './pages.js';
 import { createRenderer, renderPage } from './render.js';
-import { SCHEMA_FILES, readSchemas } from './schemas.js';
+import { readSchemas } from './schemas.js';
 import { COVERAGE_DATA, SCALE_DATA, SCALE_PAGE, tablePages } from './tables.js';
 
 /** The repository's GitHub URL. */
@@ -189,7 +189,7 @@ export function buildSite(options: BuildOptions): BuildResult {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
-  const served = new Map(SCHEMA_FILES.map((name) => [`schema/${name}`, `schema/${name}`]));
+  const served = new Map([...schemas.keys()].map((name) => [`schema/${name}`, `schema/${name}`]));
   const context: LinkContext = {
     pages: new Set(sources),
     tracked: new Set(tracked),
