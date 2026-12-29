@@ -1,5 +1,5 @@
 # testbeds/init: `rulebearing init --dry-run` on PostHog/posthog at 3ad9f699e53d824e424514f521a9432b27faa347
-# (a cruise of packages with this configuration exits 0 (574 findings baselined)). Regenerate with testbeds/init/run.sh.
+# (a cruise of packages with this configuration exits 0 (571 findings baselined)). Regenerate with testbeds/init/run.sh.
 # rulebearing.yaml, written by `rulebearing init` on 2026-09-21.
 # Found: TypeScript, Python (packages/owners-yaml, packages/personhog-proto, tools/hogli/src), 4 packages.
 # Every rule says why it exists (comment) and what to do when it fires (fix);
@@ -26,6 +26,7 @@ rules:
             - "(^|/)Migrations/"
             - "(^|/)__main__\\.py$"
             - "(^|/)conftest\\.py$"
+            - "(^|/)(module|package)-info\\.java$"
             - "(^|/)(src/)?(main|index|cli|server|app)\\.[cm]?[jt]sx?$"
             - "(^|/)(scripts|tools|bin)/"
       - name: owners_yaml-not-to-its-dependents
@@ -37,4 +38,4 @@ rules:
 options:
   # Findings present when this file was written. Each expires; fix it before then.
   knownViolations:
-    # no-circular: 3, no-orphans: 6, not-to-unresolvable: 565 (entries elided)
+    # no-orphans: 6, not-to-unresolvable: 565 (entries elided)
