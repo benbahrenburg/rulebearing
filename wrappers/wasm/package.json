@@ -1,0 +1,44 @@
+{
+  "name": "rulebearing-wasm",
+  "description": "Rulebearing's rule engine as WebAssembly: evaluate, cruise and explain architecture rules in a browser or in Node, with no binary",
+  "keywords": [
+    "rulebearing",
+    "architecture",
+    "dependency-cruiser",
+    "boundaries",
+    "wasm",
+    "webassembly"
+  ],
+  "license": "MIT",
+  "author": "Ben Bahrenburg",
+  "homepage": "https://github.com/benbahrenburg/rulebearing/tree/main/wrappers/wasm#readme",
+  "bugs": "https://github.com/benbahrenburg/rulebearing/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benbahrenburg/rulebearing.git",
+    "directory": "wrappers/wasm"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "types": "./rb_wasm.d.ts",
+  "exports": {
+    ".": {
+      "types": "./rb_wasm.d.ts",
+      "node": "./node.js",
+      "default": "./rb_wasm.js"
+    },
+    "./rb_wasm_bg.wasm": "./rb_wasm_bg.wasm",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "node.js",
+    "rb_wasm.js",
+    "rb_wasm.d.ts",
+    "rb_wasm_bg.wasm",
+    "rb_wasm_bg.wasm.d.ts",
+    "README.md",
+    "LICENSE"
+  ]
+}

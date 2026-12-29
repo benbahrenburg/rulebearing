@@ -1,12 +1,14 @@
 // The schemas come from the release tag, carrying the `$id` they are served at.
 // Plan: docs/plans/pending/0004-wave-4-reach.md, Step 3.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
+  ADDED_SCHEMA_FILES,
   SCHEMA_BASE,
+  SCHEMA_FILES,
   SchemaError,
   checkSchema,
   compareVersions,
@@ -82,6 +84,27 @@ describe('readSchemas', () => {
     const schemas = readSchemas(repo, 'v1.0.0');
     expect([...schemas.keys()]).toEqual(['v1.json', 'config-v1.json']);
     expect(JSON.parse(schemas.get('v1.json') ?? '')).toMatchObject({ v: 1 });
+  });
+
+  it('serves an added schema from the first release that holds it', () => {
+    const name = 'fleet-v1.json';
+    writeFileSync(join(repo, 'schema', name), JSON.stringify({ $id: SCHEMA_BASE + name }));
+    git('add', '.');
+    git('commit', '-qm', 'the fleet schema');
+    git('tag', 'wip-fleet');
+    expect([...readSchemas(repo, 'wip-fleet').keys()]).toEqual(['v1.json', 'config-v1.json', name]);
+    expect(readSchemas(repo, 'v1.0.0').has(name)).toBe(false);
+  });
+
+  it('serves every schema the repository holds, each at its own $id', () => {
+    const root = join(import.meta.dirname, '../../schema');
+    const committed = readdirSync(root).filter((f) => f.endsWith('.json'));
+    expect(committed.sort()).toEqual([...SCHEMA_FILES, ...ADDED_SCHEMA_FILES].sort());
+    for (const name of committed) {
+      expect(() =>
+        checkSchema(name, readFileSync(join(root, name), 'utf8'), 'the checkout'),
+      ).not.toThrow();
+    }
   });
 
   it('names a ref it cannot read', () => {

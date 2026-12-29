@@ -324,6 +324,11 @@ main {
     list-style-type: circle;
 }
 
+.report-row {
+    color: var(--muted);
+    font-size: 0.85em;
+}
+
 .coverage-counts {
     font-weight: 600;
 }

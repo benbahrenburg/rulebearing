@@ -28,6 +28,9 @@ export const SCALE_PAGE = 'coverage/scale.html';
 /** The repository's Actions runs. */
 const RUNS = 'https://github.com/benbahrenburg/rulebearing/actions/runs/';
 
+/** The form that opens an issue on the repository. */
+const NEW_ISSUE = 'https://github.com/benbahrenburg/rulebearing/issues/new';
+
 /** One piece of evidence, as coverage_status.py writes it. */
 export interface Evidence {
   readonly label: string;
@@ -228,8 +231,34 @@ function statusHtml(row: CoverageRow): string {
   return `<strong class="unproven">unproven</strong>${tab}`;
 }
 
-/** One section's table: the tab's columns, the claim column computed, and the evidence. */
-export function sectionHtml(section: CoverageSection, claimColumns: readonly string[]): string {
+/**
+ * The URL that opens an issue naming one row, with the row as the page shows it, so a reader who
+ * finds a Parity cell wrong says only what they saw (plan 0004 § 1.12).
+ */
+export function reportUrl(tab: string, section: string, row: CoverageRow): string {
+  const name = row.cells[0] ?? '';
+  const body = [
+    `Tab: ${tab}`,
+    `Section: ${section}`,
+    `Row: ${row.cells.join(' | ')}`,
+    `Shown as: ${row.status}${row.claim === '' ? '' : ` (the tab claims: ${row.claim})`}`,
+    '',
+    'What is wrong, with the rule or command and what each tool prints:',
+    '',
+  ].join('\n');
+  const query = new URLSearchParams({ title: `Coverage: ${name} (${tab})`, body });
+  return `${NEW_ISSUE}?${query.toString()}`;
+}
+
+/**
+ * One section's table: the tab's columns, the claim column computed, the evidence, and a link
+ * that reports the row as wrong. `tab` is the title the report names.
+ */
+export function sectionHtml(
+  section: CoverageSection,
+  claimColumns: readonly string[],
+  tab: string,
+): string {
   const claimAt = section.headers.findIndex((h) => claimColumns.includes(h));
   const headers = [...section.headers, ...(claimAt < 0 ? ['Status'] : []), 'Evidence'];
   const head = headers.map((h) => `<th>${cellHtml(h)}</th>`).join('');
@@ -240,7 +269,10 @@ export function sectionHtml(section: CoverageSection, claimColumns: readonly str
     if (claimAt < 0) {
       cells.push(statusHtml(row));
     }
-    cells.push(evidenceHtml(row.evidence));
+    const report = escapeHtml(reportUrl(tab, section.title, row));
+    cells.push(
+      `${evidenceHtml(row.evidence)}<a class="report-row" href="${report}">Report this row as wrong</a>`,
+    );
     return `<tr class="row-${row.status}">${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
   });
   const id = slug(section.title);
@@ -273,7 +305,7 @@ export function tabPage(coverage: Coverage, tab: CoverageTab, path: string): Tab
   const body = `<h1 id="${escapeHtml(slug(tab.title))}">${escapeHtml(tab.title)}</h1>
 ${provenance(coverage, path)}
 <p class="coverage-counts">${String(proven)} of ${String(proven + unproven)} rows proven; ${String(unproven)} unproven.</p>
-${tab.sections.map((s) => sectionHtml(s, tab.claimColumns)).join('\n')}`;
+${tab.sections.map((s) => sectionHtml(s, tab.claimColumns, tab.title)).join('\n')}`;
   return { path, title: tab.title, body };
 }
 

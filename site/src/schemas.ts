@@ -1,4 +1,4 @@
-// The two JSON schemas the site serves at the `$id` they carry, read from a release tag rather than
+// The JSON schemas the site serves at the `$id` they carry, read from a release tag rather than
 // from the checkout: the site deploys from `main`, but the schema URLs hold the released contract.
 //
 // Architecture: docs/architecture.md#the-graph-document. Decisions: docs/adr/0072-the-docs-site-builds-from-docs-and-serves-the-released-schemas.md,
@@ -10,8 +10,18 @@ import { execFileSync } from 'node:child_process';
 /** The URL the schemas are published under; each file's `$id` must be this plus its name. */
 export const SCHEMA_BASE = 'https://benbahrenburg.github.io/rulebearing/schema/';
 
-/** The schema files the site serves, by name under `schema/`. */
+/** The schema files every release holds, by name under `schema/`; a release without one is refused. */
 export const SCHEMA_FILES: readonly string[] = ['v1.json', 'config-v1.json'];
+
+/**
+ * The schema files added after `v0.1.3`: served from the first release that holds them. Until then
+ * their URLs answer nothing, because the site never serves an unreleased schema (ADR-0072).
+ */
+export const ADDED_SCHEMA_FILES: readonly string[] = [
+  'fleet-v1.json',
+  'edges-v1.json',
+  'usage-counts-v1.json',
+];
 
 const RELEASE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/u;
 
@@ -72,10 +82,26 @@ export function checkSchema(name: string, text: string, ref: string): string {
   return text;
 }
 
-/** Reads each schema from `ref` in the repository at `repo`, checked. */
+/** The {@link ADDED_SCHEMA_FILES} that `ref` holds. */
+function addedAt(repo: string, ref: string): readonly string[] {
+  let listed: string;
+  try {
+    listed = execFileSync('git', ['ls-tree', '--name-only', ref, 'schema/'], {
+      cwd: repo,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (e) {
+    throw new SchemaError(`schema/ cannot be read at ${ref}: ${String(e)}`);
+  }
+  const held = new Set(listed.split('\n'));
+  return ADDED_SCHEMA_FILES.filter((name) => held.has(`schema/${name}`));
+}
+
+/** Reads each schema `ref` holds in the repository at `repo`, checked. */
 export function readSchemas(repo: string, ref: string): Map<string, string> {
   const schemas = new Map<string, string>();
-  for (const name of SCHEMA_FILES) {
+  for (const name of [...SCHEMA_FILES, ...addedAt(repo, ref)]) {
     let text: string;
     try {
       text = execFileSync('git', ['show', `${ref}:schema/${name}`], {
