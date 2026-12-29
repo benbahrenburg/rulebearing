@@ -389,7 +389,7 @@ jobs:
       - run: cargo build --release --locked -p rb-cli
       - run: wrappers/maven/mvnw -B -ntp -f wrappers/maven/pom.xml verify
       - run: wrappers/maven/smoke.sh
-      - run: python -m pip install --quiet pytest
+      - run: python -m pip install --quiet pytest pytest-cov
       - run: python -m pytest wrappers/maven -p no:cacheprovider
 
   # Mutation testing runs in sixteen shards so the rule engine's mutants fit the time limit: the

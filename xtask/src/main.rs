@@ -383,9 +383,19 @@ fn java_steps(root: &Path, fix: bool, strict: bool) -> Vec<Step> {
             not_applicable("java", COMPILE, WHY),
         ];
     }
+    let build = root.join("wrappers").join("maven");
+    let mvnw = build.join(if cfg!(windows) { "mvnw.cmd" } else { "mvnw" });
     let home = std::env::var_os("JAVA_HOME").filter(|home| !home.is_empty());
-    if home.is_none() && !runs(root, "javac", &["-version"]) {
-        let outcome = missing("a JDK", strict);
+    // Windows starts a `.cmd` through its shell, which starts whether or not the file is there.
+    let absent = if !mvnw.is_file() {
+        Some(format!("`{}`", mvnw.display()))
+    } else if home.is_none() && !runs(root, "javac", &["-version"]) {
+        Some("a JDK".to_owned())
+    } else {
+        None
+    };
+    if let Some(tool) = absent {
+        let outcome = missing(&tool, strict);
         return [FORMAT, COMPILE]
             .into_iter()
             .map(|name| Step {
@@ -395,8 +405,6 @@ fn java_steps(root: &Path, fix: bool, strict: bool) -> Vec<Step> {
             })
             .collect();
     }
-    let build = root.join("wrappers").join("maven");
-    let mvnw = build.join(if cfg!(windows) { "mvnw.cmd" } else { "mvnw" });
     let mvnw = mvnw.to_string_lossy();
     let format = if fix {
         "spotless:apply"
