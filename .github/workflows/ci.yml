@@ -679,6 +679,12 @@ jobs:
       - run: |
           printf '{ "type": "commonjs" }\n' > target/rb-wasm-node/package.json
       - run: node crates/rb-wasm/tests/wasm.mjs target/rb-wasm-node
+      # The npm package around the module, packed, installed and run (docs/adr/0089).
+      - name: rulebearing-wasm package
+        run: |
+          version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"$/\1/p' Cargo.toml)"
+          wrappers/wasm/pack.sh "$version" target/wasm-package
+          wrappers/wasm/smoke.sh "target/wasm-package/rulebearing-wasm-$version.tgz"
 
   schema-check:
     name: schema-check
