@@ -231,6 +231,20 @@ fn what_a_java_member_is() -> Result<()> {
                 &["Entity.created", "Order.status"],
             ),
             (
+                "field",
+                json!({ "beReadOnly": true }),
+                &[
+                    "Money.ZERO",
+                    "Money.cents",
+                    "Order$Line.price",
+                    "Order$Line.sku",
+                    "Order.lines",
+                    "Payment$Card.amount",
+                    "Status.OPEN",
+                    "Status.PAID",
+                ],
+            ),
+            (
                 "method",
                 json!({ "haveModifier": ["synchronized"] }),
                 &["Entity.lock()"],

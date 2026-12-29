@@ -313,6 +313,106 @@ fn a_reactor_with_a_parent_properties_and_a_profile() -> Test {
 }
 
 #[test]
+fn what_a_module_manages_is_settled_for_its_dependencies_too() -> Test {
+    // Maven fetched `api:2`, because the module's own management names it; `starter` was built
+    // with `api:1`, which is not in the repository.
+    let root = pom(
+        "app",
+        &format!(
+            "<dependencyManagement><dependencies>{}{}{}</dependencies></dependencyManagement><dependencies>{}</dependencies>",
+            needs("org.x:api:2", ""),
+            needs("org.x:only-tests:1", "<scope>test</scope>"),
+            needs(
+                "org.x:plain:1",
+                "<exclusions><exclusion><groupId>org.x</groupId><artifactId>dropped</artifactId></exclusion></exclusions>"
+            ),
+            needs("org.x:starter:1", ""),
+        ),
+    );
+    let starter = pom(
+        "starter",
+        &format!(
+            "<dependencies>{}{}{}</dependencies>",
+            needs("org.x:api:1", ""),
+            needs("org.x:only-tests:1", ""),
+            needs("org.x:plain:1", ""),
+        ),
+    );
+    let plain = pom(
+        "plain",
+        &format!(
+            "<dependencies>{}</dependencies>",
+            needs("org.x:dropped:1", "")
+        ),
+    );
+    let folder = Folder::new(&[
+        ("pom.xml", &root),
+        ("target/classes/", ""),
+        ("m2/org/x/starter/1/starter-1.jar", ""),
+        ("m2/org/x/starter/1/starter-1.pom", &starter),
+        ("m2/org/x/api/2/api-2.jar", ""),
+        ("m2/org/x/only-tests/1/only-tests-1.jar", ""),
+        ("m2/org/x/plain/1/plain-1.jar", ""),
+        ("m2/org/x/plain/1/plain-1.pom", &plain),
+        ("m2/org/x/dropped/1/dropped-1.jar", ""),
+    ])?;
+    let build = folder.read("{}")?;
+    assert_eq!(
+        jars(&build.modules[0]),
+        ["org.x:starter:1", "org.x:api:2", "org.x:plain:1"]
+    );
+    Ok(())
+}
+
+#[test]
+fn builds_below_the_root_are_read_as_builds() -> Test {
+    let backend = pom(
+        "backend",
+        &format!(
+            "<build><directory>out</directory></build><dependencies>{}</dependencies>",
+            needs("org.x:api:2", "")
+        ),
+    );
+    let folder = Folder::new(&[
+        ("backend/pom.xml", &backend),
+        ("backend/out/classes/", ""),
+        ("web/package.json", "{}"),
+        ("m2/org/x/api/2/api-2.jar", ""),
+    ])?;
+    let build = folder.read("{}")?;
+    assert_eq!(build.discovery, Discovery::Maven);
+    assert_eq!(folder.summary(&build), ["backend: backend/out/classes | "]);
+    assert_eq!(jars(&build.modules[0]), ["org.x:api:2"]);
+    let files: Vec<String> = build.files.iter().map(|f| folder.show(f)).collect();
+    assert_eq!(files, ["backend/pom.xml"]);
+    // Builds of two kinds, and compiled output no build file is beside.
+    let folder = Folder::new(&[
+        ("backend/pom.xml", &backend),
+        ("backend/out/classes/", ""),
+        ("jobs/build.gradle", ""),
+        ("jobs/build/classes/java/main/", ""),
+        ("tools/deep/target/classes/", ""),
+    ])?;
+    let build = folder.read("{}")?;
+    assert_eq!(build.discovery, Discovery::Layout);
+    assert_eq!(
+        folder.summary(&build),
+        [
+            "backend: backend/out/classes | ",
+            "jobs: jobs/build/classes/java/main | ",
+            "tools/deep: tools/deep/target/classes | "
+        ]
+    );
+    // One that is not compiled says how to compile it.
+    let folder = Folder::new(&[("backend/pom.xml", &backend)])?;
+    assert!(matches!(
+        folder.error("{}")?,
+        ExtractError::NoClassOutput { .. }
+    ));
+    Ok(())
+}
+
+#[test]
 fn modules_are_left_out_by_their_folder() -> Test {
     let folder = reactor()?;
     let build = folder.read(r#"{"excludeModules": ["^apps/", "^it$"]}"#)?;

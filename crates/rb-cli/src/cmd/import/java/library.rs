@@ -51,6 +51,8 @@ pub struct Settings {
     pub priority: Option<String>,
     /// `freeze(rule)`.
     pub frozen: bool,
+    /// Whether they are kept in a store of the project's own.
+    pub own_store: bool,
 }
 
 /// What a rule became.
@@ -87,6 +89,7 @@ pub fn rules(value: &Val, locate: Locate<'_>) -> Vec<Rule> {
         }
         for mut rule in rules(part, locate) {
             rule.settings.frozen |= settings.frozen;
+            rule.settings.own_store |= settings.own_store;
             rule.settings
                 .because
                 .extend(settings.because.iter().cloned());
@@ -95,6 +98,11 @@ pub fn rules(value: &Val, locate: Locate<'_>) -> Vec<Rule> {
         }
     }
     out
+}
+
+/// Whether a store of frozen violations is `ArchUnit`'s own, which writes text files.
+fn text_files(store: &Val) -> bool {
+    matches!(store, Val::Code(java) if java.contains("TextFileBasedViolationStore"))
 }
 
 /// The calls at the end of a rule that say what it is called and why, and what they are made on.
@@ -118,8 +126,9 @@ fn settings(value: &Val) -> (Settings, &Val) {
                     ("allowEmptyShould", [Val::Bool(allow)]) => {
                         out.allow_empty.get_or_insert(*allow);
                     }
-                    // Where a frozen rule keeps its store is no part of what it checks.
-                    ("persistIn" | "associateViolationLinesVia", [_]) => {}
+                    ("persistIn", [store]) => out.own_store |= !text_files(store),
+                    // How a stored line is matched is no part of what the rule checks.
+                    ("associateViolationLinesVia", [_]) => {}
                     _ => return (out, at),
                 }
                 on
@@ -1454,6 +1463,10 @@ mod tests {
             let read = read(constant);
             assert!(read.iter().all(Result::is_ok), "{constant}: {read:?}");
         }
+        is_refused(
+            "testClassesShouldResideInTheSamePackageAsImplementation()",
+            "testClassesShouldResideInTheSamePackageAsImplementation",
+        );
     }
 
     proptest! {

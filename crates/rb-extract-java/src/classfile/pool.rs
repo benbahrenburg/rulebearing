@@ -24,7 +24,9 @@ enum Constant<'a> {
     MethodHandle(u16),
     /// `invokedynamic`'s: the bootstrap method and the name and type.
     Dynamic(u16),
-    /// A method type, a module or a package: known, and not read.
+    /// A module: its name.
+    Module(u16),
+    /// A method type or a package: known, and not read.
     Other,
 }
 
@@ -103,7 +105,8 @@ impl<'a> Pool<'a> {
                     r.u8()?;
                     Constant::MethodHandle(r.u16()?)
                 }
-                16 | 19 | 20 => {
+                19 => Constant::Module(r.u16()?),
+                16 | 20 => {
                     r.u16()?;
                     Constant::Other
                 }
@@ -158,6 +161,17 @@ impl<'a> Pool<'a> {
     pub fn class(&self, index: u16) -> Read<String> {
         match self.at(index) {
             Constant::Class(name) => self.utf8(name),
+            _ => Err(wrong(index)),
+        }
+    }
+
+    /// The name in the module entry at `index`.
+    ///
+    /// # Errors
+    /// When the entry is not a module.
+    pub fn module(&self, index: u16) -> Read<String> {
+        match self.at(index) {
+            Constant::Module(name) => self.utf8(name),
             _ => Err(wrong(index)),
         }
     }

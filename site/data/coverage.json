@@ -3,6 +3,9 @@
   "run": "52286955634",
   "tabs": [
     {
+      "claimColumns": [
+        "Rulebearing"
+      ],
       "counts": {
         "proven": 121,
         "unproven": 0
@@ -3813,6 +3816,9 @@
       "title": "dependency-cruiser 18.2.0 coverage"
     },
     {
+      "claimColumns": [
+        "Status"
+      ],
       "counts": {
         "proven": 69,
         "unproven": 0
@@ -6041,6 +6047,3216 @@
       ],
       "tabSha256": "9bb88952e903cf0b6ee1e25e0a2dc301cba022a4c0eafc1558941d14ee089cd1",
       "title": "ArchUnitNET 0.13.4 coverage"
+    },
+    {
+      "claimColumns": [
+        "Status",
+        "Java"
+      ],
+      "counts": {
+        "proven": 2,
+        "unproven": 118
+      },
+      "id": "archunit-1.5.1",
+      "sections": [
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`classes()`, `theClass(...)`",
+                "`select: { kind: type }`; `theClass` adds `where: { haveFullName: ... }`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit GivenClassShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`noClasses()`, `noClass(...)`",
+                "the same selection with `should: { not: ... }`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`members()`, `noMembers()`",
+                "`kind: member`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMembersTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMembersTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MembersShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MembersShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`fields()`, `noFields()`",
+                "`kind: field`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenFieldsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenFieldsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit FieldsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/FieldsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`codeUnits()`, `noCodeUnits()`",
+                "`kind: member` with `where: { areCodeUnits: true }`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenCodeUnitsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenCodeUnitsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit CodeUnitsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/CodeUnitsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`methods()`, `noMethods()`",
+                "`kind: method`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMethodsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMethodsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MethodsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MethodsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`constructors()`, `noConstructors()`",
+                "`kind: method` with `where: { areConstructors: true }`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMembersTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMembersTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MembersShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MembersShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`all(ClassesTransformer)`, `no(ClassesTransformer)`",
+                "none",
+                "Stays",
+                "none"
+              ],
+              "claim": "Stays",
+              "evidence": [
+                {
+                  "label": "ArchUnit tests left upstream: custom-predicate",
+                  "proven": true,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/unported.json",
+                  "upstream": true
+                }
+              ],
+              "status": "proven"
+            },
+            {
+              "cells": [
+                "`priority(HIGH / MEDIUM / LOW)`",
+                "`priority: high / medium / low`, which orders output and never changes the exit code",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "rb-report/lib: err::tests::a_priority_moves_a_rule_s_violations_within_their_severity",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-report/src",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-report/lib: agent::tests::priority_orders_rules_that_cost_the_same",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-report/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Rule roots (`ArchRuleDefinition`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`that()`, `should()`",
+                "`select.where`, `should`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`and()`, `or()`, `andShould()`, `orShould()`",
+                "`all: [...]`, `any: [...]`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldConjunctionTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldConjunctionTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MembersShouldConjunctionTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MembersShouldConjunctionTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`as(description)`",
+                "`name`",
+                "Parity",
+                "6E"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/lib: cmd::import::java::library::tests::the_settings_around_a_rule_are_its_own",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/import: java_fixtures_match_their_expected_yaml",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`because(reason)`",
+                "`because`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-rules/lib: families::tests::because_is_appended_to_the_comment_every_reporter_prints",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/src",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/lib: cmd::import::java::library::tests::the_settings_around_a_rule_are_its_own",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`allowEmptyShould(true)`, `archRule.failOnEmptyShould=false`",
+                "`allowEmpty: true` (default false, as in ArchUnit)",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-rules/lib: evaluate::tests::liveness_and_allow_empty",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/src",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-rules/lib: slices::tests::an_empty_selection_is_vacuous_unless_allowed",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/src",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/lib: cmd::import::java::library::tests::the_settings_around_a_rule_are_its_own",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`check(classes)`, `evaluate(classes)`",
+                "`rulebearing cruise` with the `junit` and `agent` reporters",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-report/xml_schemas: every test",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-report/tests/xml_schemas.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/agent: every test",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/agent.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/gate3_examples: the_imported_example_tests_find_what_archunit_finds",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/gate3_examples.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`CompositeArchRule.of(...).and(...)`",
+                "two rules, or `all` inside one",
+                "Parity",
+                "6E"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit CompositeArchRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/CompositeArchRuleTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-cli/import: java_fixtures_match_their_expected_yaml",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`that(DescribedPredicate)`, `should(ArchCondition)` with the caller's own code",
+                "none",
+                "Stays",
+                "none"
+              ],
+              "claim": "Stays",
+              "evidence": [
+                {
+                  "label": "ArchUnit tests left upstream: custom-predicate",
+                  "proven": true,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/unported.json",
+                  "upstream": true
+                },
+                {
+                  "label": "ArchUnit tests left upstream: custom-condition",
+                  "proven": true,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/unported.json",
+                  "upstream": true
+                }
+              ],
+              "status": "proven"
+            },
+            {
+              "cells": [
+                "`that(...)`, `should(...)` with a predefined predicate or condition (`JavaClass.Predicates`, `ArchConditions`)",
+                "the key of the method it stands for",
+                "Parity",
+                "6E"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/import_corpus_java: every_archunit_chain_the_importer_reads_is_its_ported_rule",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import_corpus_java.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Combinators and rule operations"
+        },
+        {
+          "headers": [
+            "ArchUnit (predicate / condition)",
+            "Rulebearing key",
+            "Java",
+            ".NET",
+            "TypeScript",
+            "Python",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`haveFullyQualifiedName`; `be(Class)`",
+                "`haveFullName`; `are`, `be`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit GivenClassShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`haveSimpleName`, `...StartingWith`, `...EndingWith`, `...Containing`",
+                "`haveName`, `haveNameStartingWith`, `haveNameEndingWith`, `haveNameContaining`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`haveNameMatching` (the full name)",
+                "`haveFullNameMatching`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`resideInAPackage`, `resideInAnyPackage`, `resideOutsideOfPackage(s)`",
+                "`resideInNamespaceMatching`, or `resideInPackage` with ArchUnit's package identifiers, which `config expand` translates",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-rules/modules: a_java_pattern_is_a_package_identifier",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/modules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`arePublic`, `areProtected`, `arePrivate`",
+                "the same keys",
+                "Parity",
+                "yes",
+                "yes",
+                "mapped",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`arePackagePrivate` / `bePackagePrivate`",
+                "`arePackagePrivate` / `bePackagePrivate`",
+                "Addition",
+                "no: `internal` is assembly scope",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`haveModifier(JavaModifier)`",
+                "`haveModifier: <name>`",
+                "Addition",
+                "mapped where the flag exists",
+                "mapped: `static`, `abstract`, `readonly`",
+                "mapped: `static`, `abstract`",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areAnnotatedWith`",
+                "`haveAnyAttributes`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areMetaAnnotatedWith`",
+                "`areMetaAnnotatedWith` / `beMetaAnnotatedWith`",
+                "Addition",
+                "yes",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`implement`",
+                "`implementInterface`",
+                "Parity",
+                "yes",
+                "yes",
+                "mapped",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areAssignableTo`",
+                "`areAssignableTo` / `beAssignableTo`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areAssignableFrom`",
+                "`areAssignableFrom` / `beAssignableFrom`",
+                "Addition",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areInterfaces`",
+                "`areInterfaces` / `beInterfaces`",
+                "Addition",
+                "yes",
+                "yes",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areEnums`",
+                "`areEnums` / `beEnums`",
+                "Parity",
+                "yes",
+                "yes",
+                "no",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areAnnotations`",
+                "`areAnnotations`",
+                "Addition",
+                "yes",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areRecords`",
+                "`areRecord` / `beRecord`",
+                "Parity",
+                "yes",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areTopLevelClasses`",
+                "`areTopLevelClasses` / `beTopLevelClasses`",
+                "Addition",
+                "mapped: not nested",
+                "mapped: not nested",
+                "mapped: not nested",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areNestedClasses`",
+                "`areNested` / `beNested`",
+                "Parity",
+                "yes",
+                "mapped",
+                "mapped",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areMemberClasses`",
+                "`areMemberClasses` / `beMemberClasses`",
+                "Addition",
+                "mapped: nested",
+                "no",
+                "mapped: a class in a class body",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areInnerClasses`, `areAnonymousClasses`, `areLocalClasses`",
+                "the same keys, with `be...` twins",
+                "Addition",
+                "no",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`belongToAnyOf(Class...)`",
+                "`belongToAnyOf`: the class or any class nested in it",
+                "Addition",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`containAnyMembersThat`, `...Fields...`, `...Methods...`, `...Constructors...`, `...CodeUnits...`, `...StaticInitializers...`",
+                "the same keys, each with a nested selector",
+                "Addition",
+                "yes; static constructors",
+                "members, fields, methods, constructors",
+                "members, methods, fields, `__init__`",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Class predicates (`ClassesThat`) and their conditions (`ClassesShould`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing key",
+            "Java",
+            ".NET",
+            "TypeScript",
+            "Python",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`accessField`, `accessFieldWhere`",
+                "`accessField: { type, name, mode: any }`",
+                "Addition",
+                "yes",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit GivenClassShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`getField`, `getFieldWhere`",
+                "`accessField` with `mode: get`",
+                "Addition",
+                "yes",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit GivenClassShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`setField`, `setFieldWhere`",
+                "`accessField` with `mode: set`",
+                "Addition",
+                "yes",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`callMethod`, `callMethodWhere`, `callConstructor`, `callConstructorWhere`, `callCodeUnitWhere`",
+                "`callAny`",
+                "Parity",
+                "yes",
+                "yes",
+                "no: bodies are not read",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`accessTargetWhere`, `accessClassesThat`",
+                "`accessAny`",
+                "Addition",
+                "yes",
+                "mapped: resolved calls",
+                "no: bodies are not read",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`onlyAccessClassesThat`, `onlyAccessMembersThat`, `onlyAccessFieldsThat`",
+                "`onlyAccess`",
+                "Addition",
+                "yes",
+                "mapped: resolved calls",
+                "no: bodies are not read",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`onlyCallCodeUnitsThat`, `onlyCallMethodsThat`, `onlyCallConstructorsThat`",
+                "`onlyCall`",
+                "Addition",
+                "yes",
+                "mapped: resolved calls",
+                "no: bodies are not read",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ClassesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ClassesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`dependOnClassesThat`",
+                "`dependOnAny`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`onlyDependOnClassesThat`",
+                "`onlyDependOn`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`transitivelyDependOnClassesThat`",
+                "`transitivelyDependOn`",
+                "Addition",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ShouldClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`onlyHaveDependentClassesThat`",
+                "`onlyHaveDependents`",
+                "Addition",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`onlyBeAccessed().byAnyPackage`, `.byClassesThat`",
+                "`onlyBeAccessedBy`",
+                "Addition",
+                "yes",
+                "mapped: resolved calls",
+                "no: bodies are not read",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ShouldOnlyByClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ShouldOnlyByClassesThatTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`haveOnlyFinalFields`",
+                "`haveOnlyFinalFields`",
+                "Addition",
+                "yes: `initonly`",
+                "mapped: `readonly`",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`haveOnlyPrivateConstructors`",
+                "`haveOnlyPrivateConstructors`",
+                "Addition",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenClassShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenClassShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`containNumberOfElements`",
+                "`containNumberOfElements: { min, max }`, over the selection",
+                "Addition",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "rb-rules/archunit_vocabulary: the_number_of_selected_elements_is_counted_with_both_ends_in",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/archunit_vocabulary.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Class conditions with no predicate form (`ClassesShould`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing key",
+            "Java",
+            ".NET",
+            "TypeScript",
+            "Python",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`haveName` and its matching, starting, ending and containing forms",
+                "`haveName*`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMembersTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMembersTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MembersShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MembersShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`haveFullName`, `haveFullNameMatching`",
+                "`haveFullName*`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMembersTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMembersTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MembersShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MembersShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "visibility, `haveModifier`, `areAnnotatedWith`, `areMetaAnnotatedWith`",
+                "as for classes",
+                "as for classes",
+                "as for classes",
+                "as for classes",
+                "as for classes",
+                "6C"
+              ],
+              "claim": "as for classes",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMembersTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMembersTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MembersShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MembersShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`areDeclaredIn`, `areDeclaredInClassesThat`",
+                "`areDeclaredIn`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMembersDeclaredInClassesThatTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMembersDeclaredInClassesThatTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit GivenMembersTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMembersTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MembersShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MembersShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "fields: `haveRawType`",
+                "`haveType`",
+                "Addition",
+                "yes",
+                "mapped: annotated types",
+                "no: annotations are not recorded",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenFieldsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenFieldsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit FieldsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/FieldsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "fields: `areFinal`",
+                "`areReadOnly`",
+                "Parity",
+                "yes",
+                "yes",
+                "mapped",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-rules/archunit_vocabulary: what_a_java_member_is",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/archunit_vocabulary.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "fields: `beAccessedByMethodsThat`",
+                "`areAccessedBy` / `beAccessedBy`",
+                "Addition",
+                "yes",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit FieldsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/FieldsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "fields and methods: `areStatic`",
+                "`areStatic`",
+                "Parity",
+                "yes",
+                "yes",
+                "yes",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenFieldsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenFieldsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit GivenMethodsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMethodsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit FieldsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/FieldsShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MethodsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MethodsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "methods: `areFinal`",
+                "`haveModifier: final`",
+                "Addition",
+                "mapped: not overridable",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenMethodsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenMethodsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit MethodsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/MethodsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "code units: `haveRawParameterTypes`",
+                "`haveParameterTypes`",
+                "Addition",
+                "yes",
+                "mapped: annotated types",
+                "no: annotations are not recorded",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenCodeUnitsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenCodeUnitsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit CodeUnitsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/CodeUnitsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "code units: `haveRawReturnType`",
+                "`haveReturnType`",
+                "Parity",
+                "yes",
+                "mapped: annotated types",
+                "no: annotations are not recorded",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenCodeUnitsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenCodeUnitsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit CodeUnitsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/CodeUnitsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "code units: `declareThrowableOfType`",
+                "`declareThrows`",
+                "Addition",
+                "no: no checked exceptions",
+                "no",
+                "no",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenCodeUnitsTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenCodeUnitsTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit CodeUnitsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/CodeUnitsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "code units: `onlyBeCalled().byClassesThat`, `.byCodeUnitsThat`, `.byMethodsThat`, `.byConstructorsThat`",
+                "`onlyBeCalledBy`",
+                "Addition",
+                "yes",
+                "mapped: resolved calls",
+                "no: bodies are not read",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit CodeUnitsShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/CodeUnitsShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Member predicates and conditions (`MembersThat`, `FieldsThat`, `CodeUnitsThat`, `MethodsThat` and their `Should` twins)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`slices().matching(\"..(*)..\")` with `(*)` and `(**)`",
+                "`matching`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GivenSlicesTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GivenSlicesTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit SlicesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/SlicesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`slices().assignedFrom(SliceAssignment)`",
+                "none",
+                "Stays",
+                "none"
+              ],
+              "claim": "Stays",
+              "evidence": [
+                {
+                  "label": "rb-cli/lib: cmd::import::java::library::tests::slices_are_made_by_a_pattern",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`namingSlices(\"$1\")`, `as(...)`",
+                "`naming`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ModuleRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModuleRuleTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-cli/lib: cmd::import::java::library::tests::slices_are_made_by_a_pattern",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`beFreeOfCycles`, `notDependOnEachOther`",
+                "the same values of `should`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit SliceRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/SliceRuleTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit SlicesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/SlicesShouldTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`ignoreDependency`",
+                "`ignoreDependency: [{ from, to }]`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit SlicesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/SlicesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ModuleRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModuleRuleTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`that(DescribedPredicate)` over slices",
+                "`where` over the slice name; the caller's own code stays",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-rules/lib: slices::tests::where_keeps_only_the_slices_it_matches",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`cycles.maxNumberToDetect`, `cycles.maxNumberOfDependenciesPerEdge`",
+                "none: every cycle is found",
+                "No equivalent needed",
+                "none"
+              ],
+              "claim": "No equivalent needed",
+              "evidence": [
+                {
+                  "label": "rb-cli/import: java_fixtures_match_their_expected_yaml",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`modules().definedByPackages(...)`",
+                "`matching`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ModuleRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModuleRuleTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`modules().definedByAnnotation(...)`",
+                "`definedBy: { annotation, name }`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ModuleRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModuleRuleTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ModulesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModulesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-rules/modules: an_annotation_defines_names_and_describes_the_slices",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/modules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`modules().definedByRootClasses(...)`",
+                "`definedBy: { rootClasses: <selector> }`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ModuleRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModuleRuleTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-rules/modules: a_root_class_makes_a_slice_of_its_package_and_those_below",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/modules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`modules().definedBy(DescribedFunction)`",
+                "none",
+                "Stays",
+                "none"
+              ],
+              "claim": "Stays",
+              "evidence": [
+                {
+                  "label": "rb-cli/lib: cmd::import::java::library::tests::modules_say_what_they_may_use",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`respectTheirAllowedDependencies(...)`, `...DeclaredIn(...)`",
+                "`respectAllowedDependencies`, from a map or an annotation element",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ModuleRuleTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModuleRuleTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit ModulesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModulesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-rules/modules: a_slice_depends_only_on_those_it_is_allowed_to",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/modules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`ModuleDependencyScope`: all dependencies, between modules, in any package",
+                "`considering: all`, `slices`, `packages: [...]`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "rb-rules/modules: a_slice_depends_only_on_those_it_is_allowed_to",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/modules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`onlyDependOnEachOtherThroughClassesThat`, `...ThroughPackagesDeclaredIn`",
+                "`onlyDependThrough`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ModulesShouldTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ModulesShouldTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-rules/modules: a_dependency_goes_through_what_the_other_slice_exposes",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-rules/tests/modules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Slices (`SlicesRuleDefinition`) and modules (`ModuleRuleDefinition`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`layer(...)`, `optionalLayer(...)`, `definedBy(...)`, `withOptionalLayers`",
+                "`rules.layers[].layers[]` with `name`, `packages`, `optional`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit LayeredArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/LayeredArchitectureTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`mayOnlyBeAccessedByLayers`, `mayNotBeAccessedByAnyLayer`, `mayOnlyAccessLayers`, `mayNotAccessAnyLayer`",
+                "the same keys on a layer",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit LayeredArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/LayeredArchitectureTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`consideringAllDependencies`, `consideringOnlyDependenciesInLayers`, `consideringOnlyDependenciesInAnyPackage`",
+                "`considering: all`, `layers`, `packages: [...]`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit LayeredArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/LayeredArchitectureTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`ignoreDependency`",
+                "`ignoreDependency: [{ from, to }]`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit LayeredArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/LayeredArchitectureTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit OnionArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/OnionArchitectureTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`ensureAllClassesAreContainedInArchitecture`, `...Ignoring`",
+                "`complete: true`, `completeIgnoring: [...]`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit LayeredArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/LayeredArchitectureTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "gate 3: ArchUnit OnionArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/OnionArchitectureTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`onionArchitecture()`: `domainModels`, `domainServices`, `applicationServices`, `adapter`",
+                "`rules.onion`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit OnionArchitectureTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/OnionArchitectureTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Layered and onion architecture (`Architectures`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`adhereToPlantUmlDiagram(...)`",
+                "`diagrams[].adhereTo`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit PlantUmlArchConditionTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/PlantUmlArchConditionTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`consideringAllDependencies`, `consideringOnlyDependenciesInDiagram`, `consideringOnlyDependenciesInAnyPackage`",
+                "`considering: all`, `diagram`, `packages: [...]`",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit PlantUmlArchConditionTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/PlantUmlArchConditionTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`ignoreDependencies`, `ignoreDependenciesWithOrigin`, `ignoreDependenciesWithTarget`",
+                "`ignoreDependencies: [{ from, to }]`, either side optional",
+                "Addition",
+                "6C"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit PlantUmlArchConditionTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/PlantUmlArchConditionTest.yaml",
+                  "upstream": true
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "PlantUML (`PlantUmlArchCondition`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Preset rule",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS`",
+                "`no-standard-streams`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GeneralCodingRulesTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GeneralCodingRulesTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`NO_CLASSES_SHOULD_THROW_GENERIC_EXCEPTIONS`",
+                "`no-generic-exceptions`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING`",
+                "`no-java-util-logging`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`NO_CLASSES_SHOULD_USE_JODATIME`",
+                "`no-jodatime`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`NO_CLASSES_SHOULD_USE_FIELD_INJECTION`",
+                "`no-field-injection`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`DEPRECATED_API_SHOULD_NOT_BE_USED`",
+                "`no-deprecated-api`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GeneralCodingRulesTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GeneralCodingRulesTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`OLD_DATE_AND_TIME_CLASSES_SHOULD_NOT_BE_USED`",
+                "`old-date-and-time-classes-should-not-be-used`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GeneralCodingRulesTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GeneralCodingRulesTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`ASSERTIONS_SHOULD_HAVE_DETAIL_MESSAGE`",
+                "`assertions-should-have-detail-message`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit GeneralCodingRulesTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/GeneralCodingRulesTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`NO_CLASSES_SHOULD_DEPEND_UPPER_PACKAGES`, `dependOnUpperPackages()`",
+                "`no-classes-should-depend-upper-packages`; key `dependOnUpperPackages`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`ProxyRules`, calls to own methods that are annotated",
+                "`no-direct-calls-to-own-transactional-methods`; key `callOwnMethodsAnnotatedWith`",
+                "Parity",
+                "6C"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "gate 3: ArchUnit ProxyRulesTest",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/conformance/archunit/ported/ProxyRulesTest.yaml",
+                  "upstream": true
+                },
+                {
+                  "label": "rb-cli/java_coding_rules: each_rule_finds_what_breaks_it_and_nothing_else",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java_coding_rules.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`testClassesShouldResideInTheSamePackageAsImplementation`",
+                "none: it compares the packages of two classes",
+                "Stays",
+                "none"
+              ],
+              "claim": "Stays",
+              "evidence": [
+                {
+                  "label": "rb-cli/lib: cmd::import::java::library::tests::a_rule_archunit_ships_is_the_presets",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Coding rules (`GeneralCodingRules`, `DependencyRules`, `ProxyRules`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`freeze(rule)` with the text file store",
+                "`options.knownViolations`, imported with `reason: \"frozen\"`",
+                "Parity",
+                "6E"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/import: java_fixtures_match_their_expected_yaml",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/lib: cmd::import::java::freeze::tests::a_line_names_the_object_the_rule_judges",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/lib: cmd::import::java::freeze::tests::a_store_reads_only_its_own_files",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`freeze.refreeze`, and the store shrinking as violations go",
+                "`baseline --baseline-mode shrink-only`",
+                "Parity",
+                "6E"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/baseline: shrink_only_removes_what_no_longer_occurs_and_fails_naming_it",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/baseline.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "the default line matcher, which ignores line numbers",
+                "the violation id, which has no line in it",
+                "Parity",
+                "6E"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-model/lib: violation_id::tests::fixed_vector_guards_baselines",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-model/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`persistIn(ViolationStore)`, `associateViolationLinesVia(ViolationLineMatcher)`",
+                "none",
+                "Stays",
+                "none"
+              ],
+              "claim": "Stays",
+              "evidence": [
+                {
+                  "label": "rb-cli/import: java_fixtures_match_their_expected_yaml",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Freezing (`FreezingArchRule`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`importPath(s)`, `importUrl(s)`, `importLocations`",
+                "`languages.java.classes`",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/discover: classes_jars_and_source_roots_given_in_the_configuration",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`importJar(s)`",
+                "`languages.java.jars`",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/discover: classes_jars_and_source_roots_given_in_the_configuration",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-extract-java/discover: the_jars_of_a_build_are_analysed_when_asked",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-extract-java/extract: packages_and_jars_say_what_is_analysed",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/extract.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`importPackages`, `importPackagesOf`, `importClass(es)`",
+                "`languages.java.packages`",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/extract: packages_and_jars_say_what_is_analysed",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/extract.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`importClasspath`",
+                "the build's own classes; `includeJars: true` adds its jars",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/discover: a_single_maven_module",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-extract-java/discover: a_gradle_build_with_kotlin_scripts",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-extract-java/discover: the_jars_of_a_build_are_analysed_when_asked",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`DO_NOT_INCLUDE_TESTS`, `ONLY_INCLUDE_TESTS`",
+                "`includeTests: false`, `includeTests: only`",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/discover: a_single_maven_module",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`DO_NOT_INCLUDE_TEST_FIXTURES`",
+                "`excludeModules` and `options.exclude`",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/discover: modules_are_left_out_by_their_folder",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`DO_NOT_INCLUDE_JARS`, `DO_NOT_INCLUDE_ARCHIVES`",
+                "`includeJars: false`, the default",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/discover: the_jars_of_a_build_are_analysed_when_asked",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`DO_NOT_INCLUDE_PACKAGE_INFOS`",
+                "`options.exclude`",
+                "Parity",
+                "6B"
+              ],
+              "claim": "Parity",
+              "evidence": [
+                {
+                  "label": "rb-cli/java: an_excluded_file_is_judged_by_no_rule",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/java.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "a custom `ImportOption` or `LocationProvider`",
+                "none",
+                "Stays",
+                "none"
+              ],
+              "claim": "Stays",
+              "evidence": [
+                {
+                  "label": "rb-cli/lib: cmd::import::java::extent::tests::an_import_option_is_read_or_noted",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/src",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`resolveMissingDependenciesFromClassPath`, `classResolver`, `import.dependencyResolutionProcess.*`",
+                "none: a class outside the build is read from its jar or named from the reference",
+                "No equivalent needed",
+                "none"
+              ],
+              "claim": "No equivalent needed",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/extract: an_edge_lands_on_a_file_a_jar_a_jdk_package_or_nowhere",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/extract.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "Maven and Gradle discovery (none in ArchUnit)",
+                "modules, source roots and class directories read from the build files",
+                "Addition",
+                "6B"
+              ],
+              "claim": "Addition",
+              "evidence": [
+                {
+                  "label": "rb-extract-java/discover: a_reactor_with_a_parent_properties_and_a_profile",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-extract-java/discover: a_gradle_build_with_kotlin_scripts",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-extract-java/discover: builds_below_the_root_are_read_as_builds",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-extract-java/tests/discover.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Importer (`ClassFileImporter`, `ImportOption`, `@AnalyzeClasses`)"
+        },
+        {
+          "headers": [
+            "ArchUnit",
+            "Rulebearing",
+            "Status",
+            "Sub-wave"
+          ],
+          "rows": [
+            {
+              "cells": [
+                "`@ArchTest` fields and methods, `ArchTests.in(...)`",
+                "`import archunit` for the rules; `rulebearing-junit5` yields one test per rule",
+                "Parity in effect",
+                "6E, 6F"
+              ],
+              "claim": "Parity in effect",
+              "evidence": [
+                {
+                  "label": "rb-cli/gate3_examples: the_imported_example_tests_find_what_archunit_finds",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/gate3_examples.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "rb-cli/import: java_fixtures_match_their_expected_yaml",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import.rs",
+                  "upstream": false
+                },
+                {
+                  "label": "CI job java-packages",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/.github/workflows/ci.yml",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`@ArchIgnore`",
+                "the rule is imported commented out",
+                "Parity in effect",
+                "6E"
+              ],
+              "claim": "Parity in effect",
+              "evidence": [
+                {
+                  "label": "rb-cli/import: java_fixtures_match_their_expected_yaml",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/crates/rb-cli/tests/import.rs",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            },
+            {
+              "cells": [
+                "`junit.displayName.replaceUnderscoresBySpaces`",
+                "none: the rule's name is the test's name",
+                "No equivalent needed",
+                "none"
+              ],
+              "claim": "No equivalent needed",
+              "evidence": [
+                {
+                  "label": "CI job java-packages",
+                  "proven": false,
+                  "source": "https://github.com/benbahrenburg/rulebearing/blob/main/.github/workflows/ci.yml",
+                  "upstream": false
+                }
+              ],
+              "status": "unproven"
+            }
+          ],
+          "title": "Test support (JUnit 4, 5 and 6)"
+        }
+      ],
+      "tabSha256": "d36dda96a392d3a19a18909098c3b9068756023ba768ce8caa61997eb45138cd",
+      "title": "ArchUnit 1.5.1 coverage"
     }
   ]
 }

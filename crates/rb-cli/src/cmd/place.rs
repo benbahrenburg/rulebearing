@@ -8,10 +8,13 @@
 //! - Decisions: [ADR-0021](../../../../docs/adr/0021-agent-surface-cli-first.md) decision 2,
 //!   [ADR-0014](../../../../docs/adr/0014-no-invented-cross-language-edges.md) (candidates come
 //!   from the language's own modules)
+//! - Plan: [0006, Step 11](../../../../docs/plans/pending/0006-java-archunit.md#step-11-presets-init-place-the-cache-key-the-self-check-the-documentation-6g)
+//!   (`place --language java`)
 //! - Requirement: [FR-CLI-02](../../../../docs/prd.md#fr-cli-02)
 //!
 //! The candidates are every folder holding a module of the language, and every folder above one,
-//! in the graph. At each, a module named `--name` (default `new-module` with the language's
+//! in the graph; for Java, every package under a source root ([`packages`]), and the new module is
+//! in that package and its build module. At each, a module named `--name` (default `new-module` with the language's
 //! extension) is added with an edge to every `--imports` target and an edge from every
 //! `--imported-by` module. Each edge is a static import in the new module's language (for
 //! TypeScript and JavaScript an ES `import`, not dynamic, not type-only) and takes from an edge to
@@ -24,7 +27,7 @@
 //! reachable rules the folder out as surely as one that names it. Exit 0 with the legal folders,
 //! 1 when there is none, 2 when a target is unknown.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use clap::Args;
@@ -49,7 +52,8 @@ pub struct PlaceArgs {
     /// The modules that would import the new module, comma separated
     #[arg(long, value_name = "FILES", value_delimiter = ',')]
     pub imported_by: Vec<String>,
-    /// The new module's language: typescript (ts), javascript (js), dotnet (cs), python (py)
+    /// The new module's language: typescript (ts), javascript (js), dotnet (cs), python (py),
+    /// java
     #[arg(long, value_name = "LANGUAGE")]
     pub language: String,
     /// The new module's file name (default: new-module with the language's extension)
@@ -78,6 +82,46 @@ pub fn language(text: &str) -> Option<Language> {
         "py" => Some(Language::Python),
         other => other.parse().ok(),
     }
+}
+
+/// What a new module in a folder is, beyond its path.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Position {
+    /// Its package, for a language whose folders say it.
+    pub namespaces: Option<Vec<String>>,
+    /// The build module it would be in.
+    pub project: Option<String>,
+}
+
+/// Every package under the source roots the graph shows, by its folder: a Java file's package is
+/// its folder below the root, so the rules over packages and projects judge a new one as they
+/// would after a build. A folder above a source root holds no Java file, and a file directly in
+/// a root would be in no package; neither is a candidate.
+pub fn packages(document: &GraphDocument) -> BTreeMap<String, Position> {
+    let mut out: BTreeMap<String, Position> = BTreeMap::new();
+    for module in &document.modules {
+        let (Some(Language::Java), Some([package]), Some((folder, _))) = (
+            module.language,
+            module.namespaces.as_deref(),
+            module.source.rsplit_once('/'),
+        ) else {
+            continue;
+        };
+        let mut package = package.as_str();
+        let mut folder = folder;
+        if !format!("/{folder}").ends_with(&format!("/{}", package.replace('.', "/"))) {
+            continue;
+        }
+        while !package.is_empty() {
+            out.entry(folder.to_owned()).or_insert_with(|| Position {
+                namespaces: Some(vec![package.to_owned()]),
+                project: module.project.clone(),
+            });
+            package = package.rsplit_once('.').map_or("", |(parent, _)| parent);
+            folder = folder.rsplit_once('/').map_or("", |(parent, _)| parent);
+        }
+    }
+    out
 }
 
 /// The default file name of a new module.
@@ -310,7 +354,15 @@ pub fn run(ctx: &mut Context<'_>, args: &PlaceArgs) -> Outcome {
         }
     };
     let mut verdicts = Vec::new();
-    for folder in candidates(&document, lang) {
+    let places: BTreeMap<String, Position> = if lang == Language::Java {
+        packages(&document)
+    } else {
+        candidates(&document, lang)
+            .into_iter()
+            .map(|folder| (folder, Position::default()))
+            .collect()
+    };
+    for (folder, position) in places {
         let source = if folder.is_empty() {
             file.clone()
         } else {
@@ -322,6 +374,8 @@ pub fn run(ctx: &mut Context<'_>, args: &PlaceArgs) -> Outcome {
         let mut trial = document.clone();
         let mut module = Module::new(source.clone());
         module.language = Some(lang);
+        module.namespaces = position.namespaces;
+        module.project = position.project;
         module.dependencies.clone_from(&imports);
         trial.modules.push(module);
         for importer in &importers {
@@ -395,6 +449,7 @@ mod tests {
             ("csharp", Language::Dotnet),
             ("dotnet", Language::Dotnet),
             ("py", Language::Python),
+            ("java", Language::Java),
         ] {
             assert_eq!(language(text), Some(lang), "{text}");
         }
@@ -405,6 +460,44 @@ mod tests {
         assert_eq!(shown(""), "./");
         assert_eq!(shown("a/b"), "a/b/");
         assert_eq!(normalise(" ./a\\b "), "a/b");
+    }
+
+    #[test]
+    fn a_java_folder_is_a_package_under_its_source_root() {
+        let java = |source: &str, package: &str| {
+            let mut module = Module::new(source.to_owned());
+            module.language = Some(Language::Java);
+            module.namespaces = Some(vec![package.to_owned()]);
+            module.project = Some("core".to_owned());
+            module
+        };
+        let mut jar = java("com.vendor:kit", "com.vendor");
+        jar.project = None;
+        let document = GraphDocument {
+            modules: vec![
+                java("core/src/main/java/com/shop/web/Page.java", "com.shop.web"),
+                java("core/src/main/java/Main.java", ""),
+                java("generated/Odd.java", "com.shop.odd"),
+                jar,
+            ],
+            ..GraphDocument::default()
+        };
+        let found = packages(&document);
+        let shown: Vec<(&str, &str)> = found
+            .iter()
+            .filter_map(|(folder, p)| {
+                Some((folder.as_str(), p.namespaces.as_ref()?.first()?.as_str()))
+            })
+            .collect();
+        assert_eq!(
+            shown,
+            [
+                ("core/src/main/java/com", "com"),
+                ("core/src/main/java/com/shop", "com.shop"),
+                ("core/src/main/java/com/shop/web", "com.shop.web"),
+            ]
+        );
+        assert!(found.values().all(|p| p.project.as_deref() == Some("core")));
     }
 
     #[test]

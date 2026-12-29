@@ -43,6 +43,16 @@ compile "$work/absent" "" -g "$shop/vendor/absent"
 compile "$shop/core/out/classes" "$work/kit" -g "$shop/core/src/main/java"
 compile "$shop/web/out/classes" "$work/kit:$work/absent:$shop/core/out/classes" -g "$shop/web/src/main/java"
 compile "$shop/web/out/test-classes" "$work/kit:$shop/core/out/classes:$shop/web/out/classes" -g "$shop/web/src/test/java"
+
+# Two Java modules in layers, which init, place and the module-info edges are tested on.
+layers="$fixtures/layers"
+compile "$layers/core/out/classes" "" -g "$layers/core/src/main/java"
+rm -rf "$layers/web/out"
+mkdir -p "$layers/web/out/classes"
+find "$layers/web/src/main/java" -name '*.java' | sort > "$work/web-sources"
+"$home/bin/javac" --release 17 -proc:none -g --module-path "$layers/core/out/classes" \
+  -d "$layers/web/out/classes" "@$work/web-sources"
+
 compile "$work/plain" "" -g "$shop/plain/src/main/java"
 compile "$shop/plain/out/classes" "" -g:none "$shop/plain/src/main/java"
 python3 -I - "$work/plain/com/shop/plain/Greeter.class" "$shop/plain/out/classes/com/shop/plain/Greeter.class" <<'PY'

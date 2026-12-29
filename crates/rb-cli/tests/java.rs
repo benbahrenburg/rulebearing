@@ -165,3 +165,68 @@ fn an_uncompiled_build_that_is_only_found_is_a_warning_beside_another_language()
     assert_eq!(alone.status.code(), Some(2));
     Ok(())
 }
+
+/// `ArchUnit`'s `DoNotIncludePackageInfos`, and any other file left out: no rule judges what it
+/// declares, what its code uses does not count, and it is still known as another type's target.
+#[test]
+fn an_excluded_file_is_judged_by_no_rule() -> Result {
+    const ELEMENTS: &str = "rules:
+  elements:
+    - name: every-type
+      severity: error
+      comment: \"adr:0042\"
+      select: { kind: type }
+      should: { haveName: Nothing }
+    - name: every-member
+      severity: error
+      comment: \"adr:0042\"
+      select: { kind: member }
+      should: { haveName: nothing }
+    - name: no-orders
+      severity: error
+      comment: \"adr:0042\"
+      select: { kind: type }
+      should: { not: { dependOnAny: { kind: type, where: { haveName: Order } } } }
+";
+    let exclude =
+        |pattern: &str| format!("{JAVA}options: {{ exclude: \"{pattern}\" }}\n{ELEMENTS}");
+    let dir = repository("exclude", &format!("{JAVA}{ELEMENTS}"))?;
+    let judged = |rule: &str| -> Result<Vec<String>> {
+        let output = cruise(&dir, &["-T", "json", "ui"])?;
+        let result: Value = serde_json::from_slice(&output.stdout)?;
+        Ok(result["summary"]["violations"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|v| v["rule"]["name"] == rule)
+            .filter_map(|v| v["to"].as_str().map(str::to_owned))
+            .collect())
+    };
+    let info = "com.shop.core.package-info".to_owned();
+    let order = |all: &[String]| all.iter().any(|n| n.starts_with("com.shop.core.Order"));
+    let depends = judged("no-orders")?;
+    assert!(judged("every-type")?.contains(&info));
+    assert!(order(&judged("every-member")?));
+
+    std::fs::write(
+        dir.join("rulebearing.yaml"),
+        exclude("package-info|/Order[.]java"),
+    )?;
+    let types = judged("every-type")?;
+    assert!(!types.contains(&info) && !order(&types), "{types:?}");
+    assert!(
+        types.contains(&"com.shop.core.Money".to_owned()),
+        "{types:?}"
+    );
+    let members = judged("every-member")?;
+    assert!(!order(&members), "{members:?}");
+    let others: Vec<String> = depends
+        .iter()
+        .filter(|n| !order(&[(*n).clone()]))
+        .cloned()
+        .collect();
+    assert!(!others.is_empty(), "{depends:?}");
+    assert_eq!(judged("no-orders")?, others, "still another type's target");
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(())
+}

@@ -60,12 +60,13 @@ def results(folder: Path, name: str, items: dict[str, str], **extra: Any) -> Non
 
 
 def ledger_with(folder: Path, rows: list[dict[str, Any]]) -> Path:
-    """A ledger folder whose first tab has one section holding `rows`; the second is empty."""
+    """A ledger folder whose first tab has one section holding `rows`; the others are empty."""
     ledger = folder / "ledger"
-    first, second = cs.TAB_LIST
+    first, *others = cs.TAB_LIST
     section = {"title": "Rules", "headers": ["Attribute", "Rulebearing"], "rows": rows}
     write_json(cs.ledger_path(ledger, first), {"tabSha256": "x", "sections": [section]})
-    write_json(cs.ledger_path(ledger, second), {"sections": []})
+    for tab in others:
+        write_json(cs.ledger_path(ledger, tab), {"sections": []})
     return ledger
 
 
@@ -86,13 +87,15 @@ def test_a_tab_is_its_sections_tables_and_nothing_else() -> None:
 
 
 def test_the_claim_is_the_status_cell_or_the_tabs_lead() -> None:
-    dc, archunit = cs.TAB_LIST
+    dc, archunit, java = cs.TAB_LIST
     headers = ["Attribute", "Applies to", "Rulebearing", "Wave"]
     assert cs.claim_of(dc, headers, ["x", "all", "Kept", "1"]) == "Kept"
     assert cs.claim_of(dc, headers, ["x", "all"]) == "", "a lost cell is never guessed"
     selectors = ["ArchUnitNET", "Rulebearing", "Languages"]
     assert cs.claim_of(archunit, selectors, ["`Types()`", "k", "all"]) == "Parity"
     assert cs.claim_of(archunit, selectors, ["(none)", "k", "TS"]) == "Addition"
+    keys = ["ArchUnit", "Rulebearing key", "Java", ".NET"]
+    assert cs.claim_of(java, keys, ["`areEnums`", "`areEnums`", "Parity", "yes"]) == "Parity"
     sections = cs.parse_tab(SELECTORS)
     lost = sections[1]["rows"][0]
     assert cs.claim_of(archunit, sections[1]["headers"], lost) == "b"
@@ -384,6 +387,18 @@ def test_every_kind_of_evidence_is_labelled_and_linked() -> None:
             True,
         ),
         (
+            {"results": "unported-archunit", "item": "r"},
+            "ArchUnit tests left upstream: r",
+            blob + "conformance/archunit/unported.json",
+            True,
+        ),
+        (
+            {"results": "gate3-archunit", "item": "F"},
+            "gate 3: ArchUnit F",
+            blob + "conformance/archunit/ported/F.yaml",
+            True,
+        ),
+        (
             {"results": "gate2-archunitnet"},
             "gate 2: every ported ArchUnitNET case",
             blob + "conformance/archunitnet/ported",
@@ -442,7 +457,7 @@ def test_the_committed_ledgers_name_only_what_the_tree_holds() -> None:
                 keys.add(key)
                 assert row["evidence"], f"{key} names no evidence"
                 assert "status" not in row, "a status is never written into the ledger"
-    assert len(keys) == 190
+    assert len(keys) == 310
 
 
 def test_a_bad_reference_is_named(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

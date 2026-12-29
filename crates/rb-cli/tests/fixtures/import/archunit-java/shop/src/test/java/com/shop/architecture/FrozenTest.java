@@ -30,6 +30,11 @@ class FrozenTest {
     }
 
     @Test
+    void frozen_in_a_database() {
+        freeze(noClasses().should().bePrivate()).persistIn(new DatabaseStore()).check(classes);
+    }
+
+    @Test
     void only_the_web_uses_orders() {
         com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes().that().belongToAnyOf(Order.class)
                 .should().onlyHaveDependentClassesThat().resideInAPackage("..web..").check(classes);

@@ -35,6 +35,7 @@ use std::fmt::Write as _;
 use rb_model::{GraphDocument, Language, Module};
 
 use crate::cmd::init::{Proposed, quoted, regex_escape};
+use crate::cmd::init_java;
 
 /// The clean-architecture layers, innermost first.
 pub const LAYERS: &[&str] = &["Domain", "Application", "Infrastructure", "Web"];
@@ -140,7 +141,7 @@ pub fn layerings(modules: &[Module]) -> Vec<Layering> {
     }
 }
 
-fn slug(text: &str) -> String {
+pub(crate) fn slug(text: &str) -> String {
     let mut out = String::new();
     for c in text.chars() {
         if c.is_ascii_alphanumeric() {
@@ -221,7 +222,7 @@ pub fn layer_rules(layerings: &[Layering]) -> Vec<Proposed> {
                 "        to: {{ {key}: {}{not_tests} }}",
                 quoted(&layer_pattern(layering, outer))
             );
-            out.push(Proposed { name, yaml });
+            out.push(Proposed::forbidden(name, yaml));
         }
     }
     out
@@ -371,7 +372,7 @@ pub fn package_rules(graph: &BTreeMap<Package, BTreeSet<Package>>) -> Vec<Propos
             "        to: {{ path: {} }}",
             quoted(&format!("^{}/", alternation(&dependents)))
         );
-        out.push(Proposed { name, yaml });
+        out.push(Proposed::forbidden(name, yaml));
     }
     let unconnected = graph.values().all(BTreeSet::is_empty);
     if graph.len() >= 2 && unconnected {
@@ -409,15 +410,16 @@ pub fn package_rules(graph: &BTreeMap<Package, BTreeSet<Package>>) -> Vec<Propos
             quoted(&format!("^({folders})/")),
             quoted("^$1/")
         );
-        out.push(Proposed {
-            name: "top-level-packages-are-independent".into(),
+        out.push(Proposed::forbidden(
+            "top-level-packages-are-independent",
             yaml,
-        });
+        ));
     }
     out
 }
 
-/// Every rule the graph calls for: the .NET layers, then the Python packages.
+/// Every rule the graph calls for: the .NET layers, the Python packages, then the Java layers or
+/// onion ([`crate::cmd::init_java::package_rules`]).
 pub fn graph_rules(document: &GraphDocument) -> Vec<Proposed> {
     let mut out = layer_rules(&layerings(&document.modules));
     let roots: Vec<String> = document
@@ -429,6 +431,14 @@ pub fn graph_rules(document: &GraphDocument) -> Vec<Proposed> {
         .unwrap_or_default();
     if !roots.is_empty() {
         out.extend(package_rules(&package_graph(&document.modules, &roots)));
+    }
+    for mut rule in init_java::package_rules(&document.modules) {
+        // A .NET solution beside the Java build may have the same layers.
+        if out.iter().any(|mine| mine.name == rule.name) {
+            let name = format!("java-{}", rule.name);
+            rule = rule.renamed(&name);
+        }
+        out.push(rule);
     }
     out
 }

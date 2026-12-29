@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 
 use rb_extract_java::{DEPENDENCY_KINDS, DEPENDENCY_TYPES, JavaExtractor, inputs};
 use rb_model::{
-    Attribution, CodeLayer, Dependency, Extraction, Extractor, JavaOptions, MemberElement, Module,
-    TypeElement,
+    Attribution, CodeLayer, Dependency, DependencyType, Extraction, Extractor, JavaOptions,
+    MemberElement, Module, TypeElement,
 };
 
 type Error = Box<dyn std::error::Error>;
@@ -565,5 +565,54 @@ fn the_receipt_and_the_cache_inputs_name_what_was_read() -> Test {
         files,
         ["core/pom.xml", "plain/pom.xml", "pom.xml", "web/pom.xml"].map(|f| root.join(f))
     );
+    Ok(())
+}
+
+#[test]
+fn a_required_module_of_the_build_is_an_edge_between_the_declarations() -> Test {
+    let layers = extract("layers", "{}")?;
+    let web = module(&layers, "web/src/main/java/module-info.java")?;
+    let [edge] = web.dependencies.as_slice() else {
+        return Err(format!("one edge, not {:?}", web.dependencies).into());
+    };
+    assert_eq!(edge.module, "com.shop.core");
+    assert_eq!(edge.resolved, "core/src/main/java/module-info.java");
+    assert_eq!(edge.dependency_types, [DependencyType::Project]);
+    assert_eq!(edge.dependency_kind, None, "no code refers to it");
+    assert_eq!(web.project.as_deref(), Some("web"));
+    assert_eq!(web.namespaces, Some(Vec::new()));
+    assert_eq!(web.attribution, Some(Attribution::SourceFile));
+    let core = module(&layers, "core/src/main/java/module-info.java")?;
+    assert!(core.dependencies.is_empty());
+    // ArchUnit has no class for one, so the code layer has none either.
+    let types = &code(&layers)?.types;
+    assert!(types.iter().all(|t| !t.full_name.contains("module-info")));
+    // A declaration is in no package.
+    let narrowed = extract("layers", r#"{"packages": ["com.shop.web.."]}"#)?;
+    assert!(module(&narrowed, "web/src/main/java/module-info.java").is_err());
+    // The cache reads the graph again when one changes.
+    let read = inputs(&fixtures().join("layers"), &JavaOptions::default())?;
+    let declarations = read
+        .classes
+        .iter()
+        .filter(|c| c.ends_with("module-info.class"));
+    assert_eq!(declarations.count(), 2);
+    Ok(())
+}
+
+#[test]
+fn a_damaged_declaration_is_named() -> Test {
+    let root = std::env::temp_dir().join(format!("rb-java-module-info-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("target/classes"))?;
+    std::fs::write(root.join("pom.xml"), "<project/>")?;
+    std::fs::write(
+        root.join("target/classes/module-info.class"),
+        b"\xCA\xFE\xBA\xBE",
+    )?;
+    let found = JavaExtractor.extract(std::slice::from_ref(&root), &JavaOptions::default());
+    let _ = std::fs::remove_dir_all(&root);
+    let message = found.err().ok_or("an error")?.to_string();
+    assert!(message.contains("module-info.class"), "{message}");
     Ok(())
 }

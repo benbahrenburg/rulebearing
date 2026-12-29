@@ -1,0 +1,15 @@
+<project>
+  <groupId>com.shop</groupId>
+  <artifactId>layers</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>core</module>
+    <module>web</module>
+  </modules>
+  <properties>
+    <maven.compiler.release>17</maven.compiler.release>
+  </properties>
+  <!-- `target` is ignored by git, and the compiled classes are the fixture. -->
+  <build><directory>out</directory></build>
+</project>

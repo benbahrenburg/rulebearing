@@ -1,0 +1,4 @@
+<project>
+  <parent><groupId>com.shop</groupId><artifactId>layers</artifactId><version>1.0</version></parent>
+  <artifactId>core</artifactId>
+</project>

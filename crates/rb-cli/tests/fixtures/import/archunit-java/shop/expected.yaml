@@ -1,6 +1,6 @@
 # Imported from src/test/java by `rulebearing import archunit`.
 # Each rule is preceded by the Java it came from; a rule that cannot be translated is kept, commented out, with the reason.
-# 17 rules read: 14 imported, 3 commented out (1 for the test's own Java, 1 ignored upstream).
+# 18 rules read: 15 imported, 3 commented out (1 for the test's own Java, 1 ignored upstream).
 # 1 tests check no rule (they check the architecture in Java) and stay, commented out.
 # 4 frozen violations read from src/test/resources/frozen. An exception names a class or a member, so it covers every violation of the rule by it, where ArchUnit freezes each line.
 # The store also has a rule not found here: classes should be tidy
@@ -221,11 +221,25 @@ rules:
       should:
         not:
           bePublic: true
+    # freeze(noClasses()
+    #   .should().bePrivate()).persistIn(new DatabaseStore())
+    #   check(classes)   [FrozenTest.java:34]
+    # frozen in a store of the project's own, which is not read
+    - name: frozen-in-a-database
+      comment: "imported from src/test/java/com/shop/architecture/FrozenTest.java:34"
+      select:
+        kind: type
+        language: java
+        where:
+          resideInPackage: com.shop.domain..
+      should:
+        not:
+          bePrivate: true
     # com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes().that().belongToAnyOf(Order.class)
     #   .should().onlyHaveDependentClassesThat().resideInAPackage("..web..")
-    #   check(classes)   [FrozenTest.java:34]
+    #   check(classes)   [FrozenTest.java:39]
     - name: only-the-web-uses-orders
-      comment: "imported from src/test/java/com/shop/architecture/FrozenTest.java:34"
+      comment: "imported from src/test/java/com/shop/architecture/FrozenTest.java:39"
       select:
         kind: type
         language: java
