@@ -1,6 +1,6 @@
 # ADR-0075: The coverage tabs' rows are kept in a tracked ledger with their evidence, and each row's status is computed from the gates' results
 
-- **Status:** Proposed (2026-10-11)
+- **Status:** Accepted (2026-12-29, by the owner: "yes, accept ADR-0075 and ADR-0051 too"; proposed 2026-10-11)
 - **Date:** 2026-10-11
 - **Derives from:** [plan 0004, Step 4](../plans/pending/0004-wave-4-reach.md#21-steps-for-sub-wave-4a-docs-site-playground-cookbook-live-tables) ("`testbeds/scripts/coverage_status.py` reads the conformance results (`target/conformance/*.json` from gate 1 and gate 2) and the two coverage tabs, and writes `site/data/coverage.json` with a status and an evidence link per row ... a row whose evidence is missing renders as unproven regardless of the tab's text. The nightly publishes the file and the scale table alongside"), its [§ 1.5](../plans/pending/0004-wave-4-reach.md#15-architecture-of-what-this-wave-builds) ("Live coverage tables means the Parity status column is written by the nightly from the conformance results rather than by hand"); [ADR-0009](0009-conformance-suites-as-specification.md); [ADR-0039](0039-plans-and-design-kept-local.md); [ADR-0072](0072-the-docs-site-builds-from-docs-and-serves-the-released-schemas.md)
 - **Amends:** [ADR-0039](0039-plans-and-design-kept-local.md), narrowly: the rows of the two coverage tabs (their cells, as exported) are tracked and published, in `conformance/ledger/`. The design, the plans and the tabs' files stay local, as ADR-0039 decides.
