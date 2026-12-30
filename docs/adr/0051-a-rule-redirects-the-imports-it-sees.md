@@ -1,6 +1,6 @@
 # ADR-0051: A rule redirects the imports it sees: `graph.redirect`, grimp's import of an unwalked module
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-29, by the owner: "yes, accept ADR-0075 and ADR-0051 too"; proposed 2026-09-27)
 - **Date:** 2026-09-27
 - **Derives from:** [ADR-0038](0038-a-rule-narrows-the-graph-it-sees.md) (a rule narrows the graph it sees), [ADR-0005](0005-native-config-superset-and-compat.md) (native additions are additive), [ADR-0007](0007-vacuous-rules-fail-by-default.md) (liveness), [ADR-0010](0010-crate-layout-and-extractor-boundary.md) (the engine compares strings the document carries), [ADR-0013](0013-ruff-parser-for-python.md) (the import-linter mapping)
 - **Constrains:** `crates/rb-config/src/model.rs` (`GraphFilter`, `RedirectedImports`), `crates/rb-config/src/normalize.rs`, `crates/rb-rules/src/graph/view.rs`, `crates/rb-rules/src/graph/indexed.rs`, `crates/rb-rules/src/validate.rs`, `crates/rb-rules/src/slices.rs`, `crates/rb-cli/src/cmd/import/import_linter.rs`, `schema/config-v1.json`
