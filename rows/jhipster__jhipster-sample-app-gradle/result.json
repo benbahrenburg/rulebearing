@@ -1,0 +1,15 @@
+{
+  "repo": "jhipster/jhipster-sample-app-gradle",
+  "sha": "650643167588690d116e4c5dbc74f18cae7c2ff3",
+  "role": "greenfield",
+  "tool": "none",
+  "status": "ok",
+  "detail": "init's proposal cruises back with exit 0; the fixture is unchanged",
+  "incumbent": null,
+  "rulebearing": {
+    "wall_seconds": 0.36,
+    "max_rss_kb": 77968,
+    "exit_code": 0,
+    "fastest_seconds": 0.36
+  }
+}

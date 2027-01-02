@@ -1,0 +1,1307 @@
+{
+  "repo": "TNG/ArchUnit-Examples",
+  "sha": "67b4d63ae2d2d4c6109fbe3970853da12fc2dc44",
+  "tool": "archunit",
+  "tests": "example-junit5/src/test/java",
+  "status": "compared",
+  "detail": "",
+  "summary": {
+    "total": 108,
+    "agree": 97,
+    "disagree": 0,
+    "stays": 5,
+    "not-imported": 6,
+    "error": 0
+  },
+  "rules": {
+    "imported": 65,
+    "commentedOut": 9,
+    "withoutTest": []
+  },
+  "outOfScope": 0,
+  "results": [
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.loggers_should_be_private_static_final",
+      "java": "failed",
+      "rules": [
+        "loggers-should-be-private-static-final"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "loggers-should-be-private-static-final"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.no_access_to_standard_streams",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.no_access_to_standard_streams_as_method",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.no_classes_should_access_standard_streams_or_throw_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.no_field_injection",
+      "java": "failed",
+      "rules": [
+        "no-field-injection"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-field-injection"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.no_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-generic-exceptions"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-generic-exceptions"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.no_java_util_logging",
+      "java": "failed",
+      "rules": [
+        "no-java-util-logging"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-java-util-logging"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CodingRulesTest.no_jodatime",
+      "java": "failed",
+      "rules": [
+        "no-jodatime"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-jodatime"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ControllerRulesTest.controllers_should_only_access_secured_fields",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-access-secured-fields"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-access-secured-fields"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ControllerRulesTest.controllers_should_only_access_secured_members",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-access-secured-members"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-access-secured-members"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ControllerRulesTest.controllers_should_only_call_secured_code_units",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-call-secured-code-units"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-call-secured-code-units"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ControllerRulesTest.controllers_should_only_call_secured_constructors",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-call-secured-constructors"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-call-secured-constructors"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ControllerRulesTest.controllers_should_only_call_secured_methods",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-call-secured-methods"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-call-secured-methods"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_by_constructor_calls_between_slices",
+      "java": "failed",
+      "rules": [
+        "no-cycles-by-constructor-calls-between-slices"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-by-constructor-calls-between-slices"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_by_field_access_between_slices",
+      "java": "failed",
+      "rules": [
+        "no-cycles-by-field-access-between-slices"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-by-field-access-between-slices"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_by_inheritance_between_slices",
+      "java": "failed",
+      "rules": [
+        "no-cycles-by-inheritance-between-slices"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-by-inheritance-between-slices"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_by_member_dependencies_between_slices",
+      "java": "failed",
+      "rules": [
+        "no-cycles-by-member-dependencies-between-slices"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-by-member-dependencies-between-slices"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_by_method_calls_between_slices",
+      "java": "failed",
+      "rules": [
+        "no-cycles-by-method-calls-between-slices"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-by-method-calls-between-slices"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_in_complex_scenario",
+      "java": "failed",
+      "rules": [
+        "no-cycles-in-complex-scenario"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-in-complex-scenario"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_in_complex_scenario_with_custom_ignore",
+      "java": "failed",
+      "rules": [
+        "no-cycles-in-complex-scenario-with-custom-ignore"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-in-complex-scenario-with-custom-ignore"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_in_freely_customized_slices",
+      "java": "failed",
+      "rules": [
+        "no-cycles-in-freely-customized-slices"
+      ],
+      "rulebearing": null,
+      "verdict": "stays",
+      "reason": "stays in ArchUnit: the test's own Java, `new SliceAssignment() { @Override public String getDescription() { return \"complex slice one or two\"…`"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.CyclicDependencyRulesTest.no_cycles_in_simple_scenario",
+      "java": "failed",
+      "rules": [
+        "no-cycles-in-simple-scenario"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-cycles-in-simple-scenario"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.DaoRulesTest.DAOs_must_not_throw_SQLException",
+      "java": "failed",
+      "rules": [
+        "da-os-must-not-throw-sql-exception"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "da-os-must-not-throw-sql-exception"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.DaoRulesTest.DAOs_must_reside_in_a_dao_package",
+      "java": "failed",
+      "rules": [
+        "da-os-should-reside-in-a-package-dao"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "da-os-should-reside-in-a-package-dao"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.DaoRulesTest.entities_must_reside_in_a_domain_package",
+      "java": "failed",
+      "rules": [
+        "entities-should-reside-in-a-package-domain"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "entities-should-reside-in-a-package-domain"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.DaoRulesTest.only_DAOs_may_use_the_EntityManager",
+      "java": "failed",
+      "rules": [
+        "only-da-os-may-use-the-entity-manager"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "only-da-os-may-use-the-entity-manager"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.DependencyRulesTest.no_accesses_to_upper_package",
+      "java": "failed",
+      "rules": [
+        "no-accesses-to-upper-package"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-accesses-to-upper-package"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.FrozenRulesTest.no_classes_should_depend_on_service",
+      "java": "failed",
+      "rules": [
+        "no-classes-should-depend-on-service"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-classes-should-depend-on-service"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.FrozenRulesTest.no_classes_should_use_the_EntityManager",
+      "java": "failed",
+      "rules": [
+        "no-classes-should-use-the-entity-manager"
+      ],
+      "rulebearing": "passed",
+      "verdict": "not-imported",
+      "reason": "every violation ArchUnit reports is new in a class with a frozen one: ArchUnit freezes a line, and an imported exception covers the class"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.InterfaceRulesTest.interfaces_must_not_be_placed_in_implementation_packages",
+      "java": "failed",
+      "rules": [
+        "interfaces-must-not-be-placed-in-implementation-packages"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "interfaces-must-not-be-placed-in-implementation-packages"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.InterfaceRulesTest.interfaces_should_not_have_names_ending_with_the_word_interface",
+      "java": "failed",
+      "rules": [
+        "interfaces-should-not-have-names-ending-with-the-word-interface"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "interfaces-should-not-have-names-ending-with-the-word-interface"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.InterfaceRulesTest.interfaces_should_not_have_simple_class_names_containing_the_word_interface",
+      "java": "failed",
+      "rules": [
+        "interfaces-should-not-have-simple-class-names-containing-the-word-interface"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "interfaces-should-not-have-simple-class-names-containing-the-word-interface"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.persistence_should_not_access_services",
+      "java": "failed",
+      "rules": [
+        "persistence-should-not-access-services"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "persistence-should-not-access-services"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.persistence_should_not_depend_on_services",
+      "java": "failed",
+      "rules": [
+        "persistence-should-not-depend-on-services"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "persistence-should-not-depend-on-services"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.services_should_not_access_controllers",
+      "java": "failed",
+      "rules": [
+        "services-should-not-access-controllers"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-not-access-controllers"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.services_should_not_depend_on_controllers",
+      "java": "failed",
+      "rules": [
+        "services-should-not-depend-on-controllers"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-not-depend-on-controllers"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.services_should_only_access_persistence_or_other_services",
+      "java": "failed",
+      "rules": [
+        "services-should-only-access-persistence-or-other-services"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-only-access-persistence-or-other-services"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.services_should_only_be_accessed_by_controllers_or_other_services",
+      "java": "failed",
+      "rules": [
+        "services-should-only-be-accessed-by-controllers-or-other-services"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-only-be-accessed-by-controllers-or-other-services"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.services_should_only_be_depended_on_by_controllers_or_other_services",
+      "java": "failed",
+      "rules": [
+        "services-should-only-be-depended-on-by-controllers-or-other-services"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-only-be-depended-on-by-controllers-or-other-services"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayerDependencyRulesTest.services_should_only_depend_on_persistence_or_other_services",
+      "java": "failed",
+      "rules": [
+        "services-should-only-depend-on-persistence-or-other-services"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-only-depend-on-persistence-or-other-services"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayeredArchitectureTest.layer_dependencies_are_respected",
+      "java": "failed",
+      "rules": [
+        "layer-dependencies-are-respected"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "layer-dependencies-are-respected"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.LayeredArchitectureTest.layer_dependencies_are_respected_with_exception",
+      "java": "failed",
+      "rules": [
+        "layer-dependencies-are-respected-with-exception"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "layer-dependencies-are-respected-with-exception"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.MethodsTest.all_public_methods_in_the_controller_layer_should_return_API_response_wrappers",
+      "java": "failed",
+      "rules": [
+        "all-public-methods-in-the-controller-layer-should-return-api-response-wrappers"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "all-public-methods-in-the-controller-layer-should-return-api-response-wrappers"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.MethodsTest.code_units_in_DAO_layer_should_not_be_Secured",
+      "java": "failed",
+      "rules": [
+        "code-units-in-dao-layer-should-not-be-secured"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "code-units-in-dao-layer-should-not-be-secured"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ModulesTest.modules_should_be_free_of_cycles",
+      "java": "failed",
+      "rules": [
+        "modules-should-be-free-of-cycles"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "modules-should-be-free-of-cycles"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ModulesTest.modules_should_only_depend_on_each_other_through_module_API",
+      "java": "failed",
+      "rules": [
+        "modules-should-only-depend-on-each-other-through-module-api"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "modules-should-only-depend-on-each-other-through-module-api"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ModulesTest.modules_should_respect_their_declared_dependencies__use_annotation_API",
+      "java": "failed",
+      "rules": [
+        "modules-should-respect-their-declared-dependencies-use-annotation-api"
+      ],
+      "rulebearing": null,
+      "verdict": "stays",
+      "reason": "stays in ArchUnit: the test's own Java, `moduleDependency -> { AppModule descriptor = moduleDependency.getOrigin().getDescriptor().getAnnotat…`"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ModulesTest.modules_should_respect_their_declared_dependencies__use_generic_API",
+      "java": "failed",
+      "rules": [
+        "modules-should-respect-their-declared-dependencies-use-generic-api"
+      ],
+      "rulebearing": null,
+      "verdict": "stays",
+      "reason": "stays in ArchUnit: the test's own Java, `new IdentifierFromAnnotation(…)`"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ModulesTest.modules_should_respect_their_declared_dependencies__use_package_API",
+      "java": "failed",
+      "rules": [
+        "modules-should-respect-their-declared-dependencies-use-package-api"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "modules-should-respect-their-declared-dependencies-use-package-api"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ModulesTest.modules_should_respect_their_declared_dependencies__use_root_class_API",
+      "java": "failed",
+      "rules": [
+        "modules-should-respect-their-declared-dependencies-use-root-class-api"
+      ],
+      "rulebearing": null,
+      "verdict": "stays",
+      "reason": "stays in ArchUnit: the test's own Java, `(JavaClass rootClass) -> rootClass.isAnnotatedWith(AppModule.class)`"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ModulesTest.modules_should_respect_their_declared_dependencies_and_exposed_packages",
+      "java": "failed",
+      "rules": [
+        "modules-should-respect-their-declared-dependencies-and-exposed-packages"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "modules-should-respect-their-declared-dependencies-and-exposed-packages"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.NamingConventionTest.classes_named_controller_should_be_in_a_controller_package",
+      "java": "failed",
+      "rules": [
+        "classes-named-controller-should-be-in-a-controller-package"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "classes-named-controller-should-be-in-a-controller-package"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.NamingConventionTest.controllers_should_be_suffixed",
+      "java": "failed",
+      "rules": [
+        "controllers-should-be-suffixed"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-be-suffixed"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.NamingConventionTest.controllers_should_not_have_Gui_in_name",
+      "java": "failed",
+      "rules": [
+        "controllers-should-not-have-gui-in-name"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-not-have-gui-in-name"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.NamingConventionTest.services_should_be_prefixed",
+      "java": "failed",
+      "rules": [
+        "services-should-be-prefixed"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-be-prefixed"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.OnionArchitectureTest.onion_architecture_defined_by_annotations",
+      "java": "failed",
+      "rules": [
+        "onion-architecture-defined-by-annotations"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: a layer is given by packages here, not by a predicate"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.OnionArchitectureTest.onion_architecture_is_respected",
+      "java": "failed",
+      "rules": [
+        "onion-architecture-is-respected"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "onion-architecture-is-respected"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.OnionArchitectureTest.onion_architecture_is_respected_with_exception",
+      "java": "failed",
+      "rules": [
+        "onion-architecture-is-respected-with-exception"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "onion-architecture-is-respected-with-exception"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.PlantUmlArchitectureTest.classes_should_adhere_to_shopping_example_considering_all_dependencies_and_ignoring_some_dependencies",
+      "java": "failed",
+      "rules": [
+        "classes-should-adhere-to-shopping-example-considering-all-dependencies-and-ignoring-some-dependencies"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "classes-should-adhere-to-shopping-example-considering-all-dependencies-and-ignoring-some-dependencies"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.PlantUmlArchitectureTest.classes_should_adhere_to_shopping_example_considering_only_dependencies_in_any_package",
+      "java": "failed",
+      "rules": [
+        "classes-should-adhere-to-shopping-example-considering-only-dependencies-in-any-package"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "classes-should-adhere-to-shopping-example-considering-only-dependencies-in-any-package"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.PlantUmlArchitectureTest.classes_should_adhere_to_shopping_example_considering_only_dependencies_in_diagram",
+      "java": "failed",
+      "rules": [
+        "classes-should-adhere-to-shopping-example-considering-only-dependencies-in-diagram"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "classes-should-adhere-to-shopping-example-considering-only-dependencies-in-diagram"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ProxyRulesTest.no_bypass_of_proxy_logic",
+      "java": "failed",
+      "rules": [
+        "no-bypass-of-proxy-logic"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-bypass-of-proxy-logic"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RestrictNumberOfClassesWithACertainPropertyTest.no_new_classes_should_implement_SomeBusinessInterface",
+      "java": "failed",
+      "rules": [
+        "no-new-classes-should-implement-some-business-interface"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-new-classes-should-implement-some-business-interface"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > loggers_should_be_private_static_final",
+      "java": "failed",
+      "rules": [
+        "loggers-should-be-private-static-final"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "loggers-should-be-private-static-final"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > no_access_to_standard_streams",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > no_access_to_standard_streams_as_method",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > no_classes_should_access_standard_streams_or_throw_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > no_field_injection",
+      "java": "failed",
+      "rules": [
+        "no-field-injection"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-field-injection"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > no_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-generic-exceptions"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-generic-exceptions"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > no_java_util_logging",
+      "java": "failed",
+      "rules": [
+        "no-java-util-logging"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-java-util-logging"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.CodingRulesTest > no_jodatime",
+      "java": "failed",
+      "rules": [
+        "no-jodatime"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-jodatime"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > loggers_should_be_private_static_final",
+      "java": "failed",
+      "rules": [
+        "loggers-should-be-private-static-final"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "loggers-should-be-private-static-final"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > no_access_to_standard_streams",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > no_access_to_standard_streams_as_method",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > no_classes_should_access_standard_streams_or_throw_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > no_field_injection",
+      "java": "failed",
+      "rules": [
+        "no-field-injection"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-field-injection"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > no_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-generic-exceptions"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-generic-exceptions"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > no_java_util_logging",
+      "java": "failed",
+      "rules": [
+        "no-java-util-logging"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-java-util-logging"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > CodingRulesTest > no_jodatime",
+      "java": "failed",
+      "rules": [
+        "no-jodatime"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-jodatime"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > NamingConventionTest > classes_named_controller_should_be_in_a_controller_package",
+      "java": "failed",
+      "rules": [
+        "classes-named-controller-should-be-in-a-controller-package"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "classes-named-controller-should-be-in-a-controller-package"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > NamingConventionTest > controllers_should_be_suffixed",
+      "java": "failed",
+      "rules": [
+        "controllers-should-be-suffixed"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-be-suffixed"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > NamingConventionTest > controllers_should_not_have_Gui_in_name",
+      "java": "failed",
+      "rules": [
+        "controllers-should-not-have-gui-in-name"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-not-have-gui-in-name"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.RuleSetsTest > NamingConventionTest > services_should_be_prefixed",
+      "java": "failed",
+      "rules": [
+        "services-should-be-prefixed"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-be-prefixed"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.SlicesIsolationTest > controllers_should_only_use_their_own_slice",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-use-their-own-slice"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-use-their-own-slice"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.SlicesIsolationTest > controllers_should_only_use_their_own_slice_with_custom_ignore",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-use-their-own-slice-with-custom-ignore"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-use-their-own-slice-with-custom-ignore"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleLibraryTest.SlicesIsolationTest > specific_controllers_should_only_use_their_own_slice",
+      "java": "failed",
+      "rules": [
+        "specific-controllers-should-only-use-their-own-slice"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: which slices take part is said by `where` over their names, not by a predicate"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > loggers_should_be_private_static_final",
+      "java": "failed",
+      "rules": [
+        "loggers-should-be-private-static-final"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "loggers-should-be-private-static-final"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > no_access_to_standard_streams",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > no_access_to_standard_streams_as_method",
+      "java": "failed",
+      "rules": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-access-to-standard-streams-as-method"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > no_classes_should_access_standard_streams_or_throw_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions",
+        "no-classes-should-access-standard-streams-or-throw-generic-exceptions-2"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > no_field_injection",
+      "java": "failed",
+      "rules": [
+        "no-field-injection"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-field-injection"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > no_generic_exceptions",
+      "java": "failed",
+      "rules": [
+        "no-generic-exceptions"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-generic-exceptions"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > no_java_util_logging",
+      "java": "failed",
+      "rules": [
+        "no-java-util-logging"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-java-util-logging"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.CodingRulesTest > no_jodatime",
+      "java": "failed",
+      "rules": [
+        "no-jodatime"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "no-jodatime"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.NamingConventionTest > classes_named_controller_should_be_in_a_controller_package",
+      "java": "failed",
+      "rules": [
+        "classes-named-controller-should-be-in-a-controller-package"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "classes-named-controller-should-be-in-a-controller-package"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.NamingConventionTest > controllers_should_be_suffixed",
+      "java": "failed",
+      "rules": [
+        "controllers-should-be-suffixed"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-be-suffixed"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.NamingConventionTest > controllers_should_not_have_Gui_in_name",
+      "java": "failed",
+      "rules": [
+        "controllers-should-not-have-gui-in-name"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-not-have-gui-in-name"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.RuleSetsTest.NamingConventionTest > services_should_be_prefixed",
+      "java": "failed",
+      "rules": [
+        "services-should-be-prefixed"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "services-should-be-prefixed"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SessionBeanRulesTest.business_interface_implementations_should_be_unique",
+      "java": "failed",
+      "rules": [
+        "business-interface-implementations-should-be-unique"
+      ],
+      "rulebearing": null,
+      "verdict": "stays",
+      "reason": "stays in ArchUnit: the test's own Java, `new DescribedPredicate<JavaClass>(\"have subclass that is a local bean\") { @Override public boolean t…`"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SessionBeanRulesTest.stateless_session_beans_should_not_have_state",
+      "java": "failed",
+      "rules": [
+        "no-stateless-session-bean-should-have-state"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: no rule key says `is`"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SingleClassTest.central_core_should_not_implement_some_business_interface",
+      "java": "failed",
+      "rules": [
+        "central-core-should-not-implement-some-business-interface"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "central-core-should-not-implement-some-business-interface"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SingleClassTest.core_should_only_access_classes_in_core_itself",
+      "java": "failed",
+      "rules": [
+        "core-should-only-access-classes-in-core-itself"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "core-should-only-access-classes-in-core-itself"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SingleClassTest.core_should_only_be_accessed_by_satellites",
+      "java": "failed",
+      "rules": [
+        "core-should-only-be-accessed-by-satellites"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "core-should-only-be-accessed-by-satellites"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SingleClassTest.the_only_class_with_high_security_is_central_core",
+      "java": "failed",
+      "rules": [
+        "the-only-class-with-high-security-is-central-core"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "the-only-class-with-high-security-is-central-core"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SlicesIsolationTest.controllers_should_only_use_their_own_slice",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-use-their-own-slice"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-use-their-own-slice"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SlicesIsolationTest.controllers_should_only_use_their_own_slice_with_custom_ignore",
+      "java": "failed",
+      "rules": [
+        "controllers-should-only-use-their-own-slice-with-custom-ignore"
+      ],
+      "rulebearing": "failed",
+      "failing": [
+        "controllers-should-only-use-their-own-slice-with-custom-ignore"
+      ],
+      "verdict": "agree"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.SlicesIsolationTest.specific_controllers_should_only_use_their_own_slice",
+      "java": "failed",
+      "rules": [
+        "specific-controllers-should-only-use-their-own-slice"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: which slices take part is said by `where` over their names, not by a predicate"
+    },
+    {
+      "test": "com.tngtech.archunit.exampletest.junit5.ThirdPartyRulesTest.third_party_class_should_only_be_instantiated_via_workaround",
+      "java": "failed",
+      "rules": [
+        "third-party-class-should-only-be-instantiated-via-workaround"
+      ],
+      "rulebearing": null,
+      "verdict": "not-imported",
+      "reason": "not imported: no rule key says `originOwner` of an access"
+    }
+  ],
+  "agrees": true
+}

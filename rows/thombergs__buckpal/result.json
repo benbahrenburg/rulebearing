@@ -1,0 +1,10 @@
+{
+  "repo": "thombergs/buckpal",
+  "sha": "dc819c66640be4f42100a622b9e97b1e82ad75a7",
+  "role": "oracle",
+  "tool": "archunit",
+  "status": "idle",
+  "detail": "ArchUnit runs inside the repository's own build; not timed here",
+  "incumbent": null,
+  "rulebearing": null
+}

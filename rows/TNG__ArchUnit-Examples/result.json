@@ -1,0 +1,10 @@
+{
+  "repo": "TNG/ArchUnit-Examples",
+  "sha": "67b4d63ae2d2d4c6109fbe3970853da12fc2dc44",
+  "role": "oracle",
+  "tool": "archunit",
+  "status": "idle",
+  "detail": "ArchUnit runs inside the repository's own build; not timed here",
+  "incumbent": null,
+  "rulebearing": null
+}

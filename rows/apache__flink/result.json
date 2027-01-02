@@ -1,0 +1,15 @@
+{
+  "repo": "apache/flink",
+  "sha": "f8125e1ea085a43ad1c9ee0c3b02a98a9aa870d8",
+  "role": "scale",
+  "tool": "none",
+  "status": "ok",
+  "detail": "modules: java 15280, javascript 6, python 735, typescript 227, unknown 149",
+  "incumbent": null,
+  "rulebearing": {
+    "wall_seconds": 32.91,
+    "max_rss_kb": 6631256,
+    "exit_code": 0,
+    "fastest_seconds": 27.35
+  }
+}

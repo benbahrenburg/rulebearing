@@ -1,0 +1,10 @@
+{
+  "repo": "jhipster/jhipster-lite",
+  "sha": "88cba4a609adc47b47aeec914e7ec4723768d854",
+  "role": "oracle",
+  "tool": "archunit",
+  "status": "idle",
+  "detail": "ArchUnit runs inside the repository's own build; not timed here",
+  "incumbent": null,
+  "rulebearing": null
+}

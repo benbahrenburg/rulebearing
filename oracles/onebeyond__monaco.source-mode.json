@@ -1,0 +1,42 @@
+{
+  "repo": "onebeyond/monaco",
+  "sha": "5700abab4d735e7accdcd0d1fde823845e8c99c3",
+  "files": 72,
+  "sourceEdges": 170,
+  "compiledEdges": 211,
+  "agreeing": 163,
+  "precision": 0.9588,
+  "recall": 0.7725,
+  "target": 0.9,
+  "onlySource": [
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/DependencyInjection/ServiceCollectionExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Application/Services/Contracts/IFileService.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/DependencyInjection/ServiceCollectionExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Application/Services/FileService.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/DeleteCompany.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/Product.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/File/CreateFile.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Application/Persistence/AppDbContext.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/File/CreateFile.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Application/Services/Contracts/IFileService.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/File/CreateFile.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/File.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/Company.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/Product.cs"
+  ],
+  "onlyCompiled": [
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/CreateCompany.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/DeleteCompany.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/EditCompany.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/Extensions/CompanyExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Country/Extensions/CountryExtensions.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/Extensions/CompanyExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/Extensions/CompanyExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/ValueObjects/Address.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/GetCompanyById.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/GetCompanyById.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/Country.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/GetCompanyById.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/ValueObjects/Address.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/GetCompanyPage.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Application/Queries/QueryBase.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/GetCompanyPage.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/Country.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Company/GetCompanyPage.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/ValueObjects/Address.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Country/Extensions/CountryExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Country/GetCountryList.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/Country.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/File/Extensions/FileExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/File/Extensions/FileExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/File.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/File/Extensions/FileExtensions.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/ValueObjects/ImageDimensions.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Product/CreateProduct.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Product/DeleteProduct.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Common.Domain/Model/Entity.cs",
+    "src/Content/Backend/Solution/Monaco.Template.Backend.Application/Features/Product/DeleteProduct.cs -> src/Content/Backend/Solution/Monaco.Template.Backend.Domain/Model/Entities/File.cs"
+  ]
+}

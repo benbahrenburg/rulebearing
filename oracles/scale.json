@@ -1,0 +1,93 @@
+{
+  "run": "53284627306",
+  "rows": [
+    {
+      "repo": "n8n-io/n8n",
+      "mode": "",
+      "sha": "f89687fd8751970cdf8b9cb76761a1258728ca62",
+      "detail": "modules: javascript 1500, python 168, typescript 21244, unknown 4102",
+      "seconds": 13.43,
+      "fastestSeconds": 12.26,
+      "peakMb": 1988,
+      "run": "53284627306"
+    },
+    {
+      "repo": "grafana/grafana",
+      "mode": "",
+      "sha": "423f85091b0a63a21fb571122a933133da1652cd",
+      "detail": "modules: javascript 52, typescript 2077, unknown 351",
+      "seconds": 0.52,
+      "fastestSeconds": 0.52,
+      "peakMb": 177,
+      "run": "53284627306"
+    },
+    {
+      "repo": "elastic/kibana",
+      "mode": "",
+      "sha": "b502e688526bca862855361abf0081d84e65c547",
+      "detail": "modules: javascript 271, typescript 6825, unknown 390",
+      "seconds": 6.99,
+      "fastestSeconds": 6.55,
+      "peakMb": 506,
+      "run": "53284627306"
+    },
+    {
+      "repo": "dotnet/aspnetcore",
+      "mode": "compiled",
+      "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
+      "detail": "modules: dotnet 10202, javascript 264, typescript 207, unknown 69",
+      "seconds": 33.18,
+      "fastestSeconds": 32.93,
+      "peakMb": 5597,
+      "run": "53284627306"
+    },
+    {
+      "repo": "dotnet/aspnetcore",
+      "mode": "source",
+      "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
+      "detail": "modules: dotnet 10202, javascript 264, typescript 207, unknown 69",
+      "seconds": 9.05,
+      "fastestSeconds": 8.94,
+      "peakMb": 528,
+      "run": "53284627306"
+    },
+    {
+      "repo": "jellyfin/jellyfin",
+      "mode": "compiled",
+      "sha": "fd75964da853765d63101b4889f23a4161e2758b",
+      "detail": "modules: dotnet 2317",
+      "seconds": 4.66,
+      "fastestSeconds": 3.68,
+      "peakMb": 980,
+      "run": "53284627306"
+    },
+    {
+      "repo": "home-assistant/core",
+      "mode": "",
+      "sha": "f50d777440e878554ef6872062341d24c6da0289",
+      "detail": "modules: javascript 3, python 22920, typescript 2, unknown 1",
+      "seconds": 7.56,
+      "fastestSeconds": 6.52,
+      "peakMb": 2026,
+      "run": "53284627306"
+    },
+    {
+      "repo": "apache/flink",
+      "mode": "",
+      "sha": "f8125e1ea085a43ad1c9ee0c3b02a98a9aa870d8",
+      "detail": "modules: java 15280, javascript 6, python 735, typescript 227, unknown 149",
+      "seconds": 32.91,
+      "fastestSeconds": 27.35,
+      "peakMb": 6476,
+      "run": "53284627306"
+    }
+  ],
+  "stopHook": {
+    "repo": "dotnet/aspnetcore",
+    "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
+    "p95": 1.418,
+    "edits": 200,
+    "cpus": 4,
+    "run": "53284627306"
+  }
+}
