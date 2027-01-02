@@ -1,85 +1,55 @@
 {
-  "run": "52507082662",
+  "run": "53284627306",
   "rows": [
     {
       "repo": "n8n-io/n8n",
       "mode": "",
       "sha": "f89687fd8751970cdf8b9cb76761a1258728ca62",
       "detail": "modules: javascript 1500, python 168, typescript 21244, unknown 4102",
-      "seconds": 12.41,
-      "fastestSeconds": 12.19,
-      "peakMb": 1976,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 13.22,
-        "fastestSeconds": 13.04,
-        "peakMb": 1954
-      }
+      "seconds": 13.43,
+      "fastestSeconds": 12.26,
+      "peakMb": 1988,
+      "run": "53284627306"
     },
     {
       "repo": "grafana/grafana",
       "mode": "",
       "sha": "423f85091b0a63a21fb571122a933133da1652cd",
       "detail": "modules: javascript 52, typescript 2077, unknown 351",
-      "seconds": 0.73,
-      "fastestSeconds": 0.68,
-      "peakMb": 180,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 0.71,
-        "fastestSeconds": 0.69,
-        "peakMb": 177
-      }
+      "seconds": 0.52,
+      "fastestSeconds": 0.52,
+      "peakMb": 177,
+      "run": "53284627306"
     },
     {
       "repo": "elastic/kibana",
       "mode": "",
       "sha": "b502e688526bca862855361abf0081d84e65c547",
       "detail": "modules: javascript 271, typescript 6825, unknown 390",
-      "seconds": 5.12,
-      "fastestSeconds": 5.11,
-      "peakMb": 505,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 5.11,
-        "fastestSeconds": 5.03,
-        "peakMb": 505
-      }
+      "seconds": 6.99,
+      "fastestSeconds": 6.55,
+      "peakMb": 506,
+      "run": "53284627306"
     },
     {
       "repo": "dotnet/aspnetcore",
       "mode": "compiled",
       "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
       "detail": "modules: dotnet 10202, javascript 264, typescript 207, unknown 69",
-      "seconds": 31.86,
-      "fastestSeconds": 31.53,
-      "peakMb": 5607,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 31.71,
-        "fastestSeconds": 30.97,
-        "peakMb": 5599
-      }
+      "seconds": 33.18,
+      "fastestSeconds": 32.93,
+      "peakMb": 5597,
+      "run": "53284627306"
     },
     {
       "repo": "dotnet/aspnetcore",
       "mode": "source",
       "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
       "detail": "modules: dotnet 10202, javascript 264, typescript 207, unknown 69",
-      "seconds": 9.75,
-      "fastestSeconds": 9.59,
-      "peakMb": 554,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 9.46,
-        "fastestSeconds": 9.23,
-        "peakMb": 550
-      }
+      "seconds": 9.05,
+      "fastestSeconds": 8.94,
+      "peakMb": 528,
+      "run": "53284627306"
     },
     {
       "repo": "jellyfin/jellyfin",
@@ -87,55 +57,37 @@
       "sha": "fd75964da853765d63101b4889f23a4161e2758b",
       "detail": "modules: dotnet 2317",
       "seconds": 4.66,
-      "fastestSeconds": 4.6,
-      "peakMb": 981,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 4.57,
-        "fastestSeconds": 4.45,
-        "peakMb": 982
-      }
+      "fastestSeconds": 3.68,
+      "peakMb": 980,
+      "run": "53284627306"
     },
     {
       "repo": "home-assistant/core",
       "mode": "",
       "sha": "f50d777440e878554ef6872062341d24c6da0289",
       "detail": "modules: javascript 3, python 22920, typescript 2, unknown 1",
-      "seconds": 8.12,
-      "fastestSeconds": 8.07,
-      "peakMb": 2031,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 8.0,
-        "fastestSeconds": 6.98,
-        "peakMb": 2025
-      }
+      "seconds": 7.56,
+      "fastestSeconds": 6.52,
+      "peakMb": 2026,
+      "run": "53284627306"
     },
     {
       "repo": "apache/flink",
       "mode": "",
       "sha": "f8125e1ea085a43ad1c9ee0c3b02a98a9aa870d8",
       "detail": "modules: java 15280, javascript 6, python 735, typescript 227, unknown 149",
-      "seconds": 33.13,
-      "fastestSeconds": 32.9,
-      "peakMb": 6475,
-      "run": "52507082662",
-      "baseline": {
-        "sha": "c2fde5f7361acf2af20d38b74cab291ee6fb91ec",
-        "seconds": 32.77,
-        "fastestSeconds": 27.28,
-        "peakMb": 6475
-      }
+      "seconds": 32.91,
+      "fastestSeconds": 27.35,
+      "peakMb": 6476,
+      "run": "53284627306"
     }
   ],
   "stopHook": {
     "repo": "dotnet/aspnetcore",
     "sha": "b4be275a3b4fd83c304e7377403561a73eb4249e",
-    "p95": 1.803,
+    "p95": 1.418,
     "edits": 200,
     "cpus": 4,
-    "run": "52507082662"
+    "run": "53284627306"
   }
 }
